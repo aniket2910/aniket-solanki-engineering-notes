@@ -1,0 +1,45 @@
+/* Canvas chrome: sheet content, island layout around an open sheet, and the checklist lens. */
+/* Sheet content */
+.detail + .detail { margin-top: 22px; }
+.detail__title { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 8px; }
+.detail__lead { font-size: 15px; line-height: 1.55; color: var(--ink); }
+.bullets { margin: 0; padding-left: 18px; color: var(--ink-2); line-height: 1.5; }
+.bullets li + li { margin-top: 6px; }
+.bullets li::marker { color: var(--ink-4); }
+.sheet__actions { margin-top: 18px; }
+.revision { margin-top: 24px; padding: 12px 14px; border-radius: var(--r-s); background: var(--fill); font-size: 13.5px; color: var(--ink-2); }
+.revision summary { cursor: pointer; font-weight: 600; color: var(--ink); list-style-position: outside; }
+.revision p { margin-top: 10px; }
+.revision h5 { margin: 12px 0 4px; font-size: 11px; color: var(--ink-4); text-transform: uppercase; letter-spacing: 0.05em; }
+.checklist { display: grid; gap: 10px; }
+.checklist .check { font-size: 13.5px; }
+.selfcheck { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.selfcheck li { display: flex; align-items: center; gap: 8px; color: var(--ink-4); }
+.selfcheck li.is-done { color: var(--ink); }
+.selfcheck li.is-done svg { color: var(--accent); }
+
+/* Keep centred islands clear of an open sheet. */
+@media (min-width: 900px) {
+  .canvas.has-sheet .walkthrough, .canvas.has-sheet .toolbar, .canvas.has-sheet .canvas__hint { inset-inline: 12px 384px; }
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+
+@media (max-width: 720px) {
+  .library { width: calc(100% - 24px); bottom: auto; max-height: 45%; top: 64px; }
+  .toolbar { max-width: calc(100% - 24px); overflow-x: auto; }
+  .walkthrough__label { display: none; }
+  .react-flow__controls { display: none; }
+}
+
+/* Design checklist lens */
+.principles { list-style: none; margin: 0; padding: 0; }
+.principle { border-bottom: 1px solid var(--line); }
+.principle__head { display: grid; grid-template-columns: 28px 1fr 14px; align-items: center; gap: 8px; width: 100%; padding: 12px 2px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--ink); }
+.principle__num { font: 500 11px var(--mono); color: var(--ink-4); }
+.principle__title { font-size: 14px; font-weight: 500; line-height: 1.35; }
+.principle__chevron { color: var(--ink-4); transition: transform 0.2s var(--ease); }
+.principle.is-active .principle__chevron { transform: rotate(90deg); color: var(--accent); }
+.principle.is-active .principle__title { color: var(--accent); }
+.principle__how { margin: 0 0 14px 36px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }

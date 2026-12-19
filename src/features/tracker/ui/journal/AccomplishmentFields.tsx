@@ -1,0 +1,70 @@
+import { MultiChips, YesNo } from '../../../../design-system/form/Chips';
+import { Field, NumberInput, Select, TextArea, TextInput } from '../../../../design-system/form/Field';
+import { TagInput } from '../../../../design-system/form/TagInput';
+import { FormSection } from '../../../../design-system/Drawer';
+import { checkBullet, LANES, WIN_KIND } from '../../model/lanes';
+import type { Accomplishment, Lane, Role, WinKind } from '../../model/types';
+import { bulletOf } from '../../model/resume';
+import { PolishBullet } from '../ai/PolishBullet';
+
+const KINDS = Object.entries(WIN_KIND).map(([value, label]) => ({ value, label }));
+const LANE_OPTIONS = (Object.keys(LANES) as Lane[]).map((value) => ({ value, label: LANES[value] }));
+
+type Props = { value: Accomplishment; roles: Role[]; onChange: (patch: Partial<Accomplishment>) => void };
+
+/** What you did, written as situation, action and result, plus the line it becomes on a resume. */
+export function AccomplishmentFields({ value: a, roles, onChange }: Props) {
+  const roleOptions = [{ value: '', label: 'No role' }, ...roles.map((r) => ({ value: r.id, label: `${r.title} · ${r.company}` }))];
+  return (
+    <>
+      <FormSection title="What">
+        <Field label="Title">
+          <TextInput autoFocus value={a.title} onChange={(e) => onChange({ title: e.target.value })} placeholder="Cut checkout load time by two thirds" />
+        </Field>
+        <div className="grid grid-cols-[8rem_6rem_1fr] gap-3">
+          <Field label="Kind">
+            <Select value={a.kind} options={KINDS} onChange={(k) => onChange({ kind: k as WinKind })} />
+          </Field>
+          <Field label="Year">
+            <NumberInput value={a.year} onChange={(v) => onChange({ year: v ?? a.year })} min={1990} max={2100} />
+          </Field>
+          <Field label="Role">
+            <Select value={a.roleId ?? ''} options={roleOptions} onChange={(v) => onChange({ roleId: v || undefined })} />
+          </Field>
+        </div>
+        <YesNo label="One of your strongest?" value={a.strongest} onChange={(v) => onChange({ strongest: v ?? false })} />
+      </FormSection>
+      <FormSection title="The story">
+        <Field label="Situation" hint="What was wrong, or what was needed.">
+          <TextArea className="min-h-20" value={a.situation} onChange={(e) => onChange({ situation: e.target.value })} />
+        </Field>
+        <Field label="What you did">
+          <TextArea className="min-h-20" value={a.action} onChange={(e) => onChange({ action: e.target.value })} />
+        </Field>
+        <Field label="Result">
+          <TextArea className="min-h-20" value={a.result} onChange={(e) => onChange({ result: e.target.value })} />
+        </Field>
+        <Field label="The number" hint="Write it now, while you still remember it.">
+          <TextInput value={a.metric} onChange={(e) => onChange({ metric: e.target.value })} placeholder="p95 load 4.1s → 1.3s" />
+        </Field>
+        <Field label="Skills" hint="Matched against a target's stack when you build a resume.">
+          <TagInput label="Skills" value={a.skills} onChange={(skills) => onChange({ skills })} placeholder="React, performance…" />
+        </Field>
+      </FormSection>
+      <FormSection title="On a resume">
+        <Field label="Bullet" hint={a.bullet.trim() ? undefined : `Empty, so the builder writes: ${bulletOf(a)}`}>
+          <TextArea className="min-h-16" value={a.bullet} onChange={(e) => onChange({ bullet: e.target.value })} />
+        </Field>
+        {checkBullet(a.bullet).map((p) => (
+          <p key={p} className="text-xs text-viz-2">
+            {p}
+          </p>
+        ))}
+        <Field label="Lanes" hint="Which resumes it belongs on.">
+          <MultiChips label="Lanes" options={LANE_OPTIONS} value={a.lanes} onChange={(lanes) => onChange({ lanes })} />
+        </Field>
+        <PolishBullet acc={a} onBullet={(bullet) => onChange({ bullet })} />
+      </FormSection>
+    </>
+  );
+}

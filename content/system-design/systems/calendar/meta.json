@@ -1,0 +1,65 @@
+{
+  "title": "Calendar & Scheduling (Google Calendar)",
+  "summary": "Events, recurring rules, invites, free/busy lookups, reminders and time-zone correctness.",
+  "examples": [
+    "Google Calendar",
+    "Outlook",
+    "Calendly"
+  ],
+  "status": "ready",
+  "difficulty": "Medium",
+  "tags": [
+    "scheduling",
+    "recurrence",
+    "time-zones",
+    "fan-out",
+    "notifications",
+    "sync"
+  ],
+  "requirements": {
+    "functional": [
+      "Create, edit and delete events, including recurring events and single-occurrence exceptions",
+      "Show a day / week / month view across all of a user's calendars",
+      "Invite guests (inside or outside the system); they RSVP and see the organizer's edits",
+      "Find a time when a group of people is free",
+      "Send reminders by push and email before an event",
+      "Sync across devices, including offline edits on mobile"
+    ],
+    "nonFunctional": [
+      "Scale: ~1B users, ~300M DAU, ~35k calendar views/s (100k peak), ~5k event writes/s",
+      "Week view p99 < 200 ms; read : write ≈ 50 : 1",
+      "Reminders delivered within 30 s of due time, despite bursts at :00 and :30",
+      "Read-your-writes for your own edits; guests converge within seconds",
+      "Times correct across time zones and DST; no lost events"
+    ]
+  },
+  "relatedFundamentals": [
+    "interview-framework",
+    "back-of-envelope-estimation",
+    "api-design",
+    "rest-and-http",
+    "choosing-a-database",
+    "database-scaling",
+    "caching",
+    "message-queues-and-kafka",
+    "transactions-and-acid",
+    "concurrency-control",
+    "unique-id-generation",
+    "rate-limiting",
+    "cap-pacelc-consistency",
+    "oauth-oidc-jwt",
+    "reliability-and-observability",
+    "standing-out",
+    "push-notifications",
+    "event-driven-architecture",
+    "change-data-capture",
+    "redis",
+    "web-clients",
+    "mobile-clients",
+    "replication",
+    "resilience-patterns",
+    "data-consistency-patterns",
+    "scaling-thresholds-and-decisions",
+    "security-in-system-design"
+  ]
+}

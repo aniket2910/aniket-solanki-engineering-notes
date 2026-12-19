@@ -1,0 +1,44 @@
+# docker compose up        → the app on http://localhost:5180 with the tracker in Postgres
+# docker compose up db     → just Postgres on localhost:5434, for `npm run dev` with DATABASE_URL (see README)
+# Both ports listen on this machine only. Data lives in the `notes-pg` volume.
+
+name: engineering-notes
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-notes}
+      POSTGRES_DB: notes
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - notes-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notes -d notes"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://notes:${POSTGRES_PASSWORD:-notes}@db:5432/notes
+      # AI (optional). Compose reads these from the project's .env; keys never go into the image.
+      AI_PROVIDER: ${AI_PROVIDER:-none}
+      AI_MODEL: ${AI_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      AI_PREFILTER: ${AI_PREFILTER:-off}
+      AI_PREFILTER_MODEL: ${AI_PREFILTER_MODEL:-}
+    ports:
+      - "127.0.0.1:5180:5180"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  notes-pg:

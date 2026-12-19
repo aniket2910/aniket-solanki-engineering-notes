@@ -1,0 +1,6 @@
+export const REPO_URL = 'https://github.com/aniket2910/aniket-solanki-engineering-notes';
+
+export const NAV = [
+  { to: '/read', label: 'Read' },
+  { to: '/track', label: 'Track' },
+] as const;

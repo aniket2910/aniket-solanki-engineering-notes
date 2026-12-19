@@ -1,0 +1,6 @@
+.queue__lane { min-height: 46px; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+.queue__spaced { margin-top: 14px; }
+.queue__workers { display: grid; gap: 8px; }
+.queue__worker-head { display: flex; justify-content: space-between; align-items: center; }
+.queue__worker-head strong { color: var(--ink); }
+.queue__bar { margin-top: 6px; }

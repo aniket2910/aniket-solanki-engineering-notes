@@ -1,0 +1,15 @@
+/* Desktop app only. main.tsx puts .is-desktop on <html> when window.desktop is set, so none of
+   this applies in the browser. The window uses titleBarStyle 'hiddenInset' (desktop/main.ts):
+   the header doubles as the title bar, so it drags the window, and the brand moves right to
+   clear the traffic lights. Controls inside it stay clickable with no-drag. */
+.is-desktop .app-titlebar {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.is-desktop .app-titlebar :is(a, button, input, select, textarea, [role="button"]) {
+  -webkit-app-region: no-drag;
+}
+/* The traffic lights end about 70px from the left edge; the header already has 20px padding. */
+.is-desktop .app-titlebar > :first-child {
+  margin-left: 64px;
+}

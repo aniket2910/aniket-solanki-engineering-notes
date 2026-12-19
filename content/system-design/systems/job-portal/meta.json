@@ -1,0 +1,32 @@
+{
+  "title": "Job Portal (LinkedIn Jobs / Naukri)",
+  "summary": "Job postings, search with filters, applications pipeline, recommendations and recruiter workflows.",
+  "examples": [
+    "LinkedIn Jobs",
+    "Naukri",
+    "Indeed"
+  ],
+  "status": "planned",
+  "difficulty": "Medium",
+  "tags": [
+    "search",
+    "recommendations",
+    "workflow"
+  ],
+  "requirements": {
+    "functional": [],
+    "nonFunctional": []
+  },
+  "relatedFundamentals": [
+    "search-and-inverted-indexes",
+    "choosing-a-database",
+    "push-notifications",
+    "caching",
+    "api-design",
+    "change-data-capture",
+    "web-clients",
+    "data-consistency-patterns",
+    "scaling-thresholds-and-decisions",
+    "security-in-system-design"
+  ]
+}

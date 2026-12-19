@@ -1,0 +1,17 @@
+.deploy__stages { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 16px; padding: 0; counter-reset: s; }
+.deploy__stages li { padding: 6px 10px; border-radius: 7px; background: var(--fill); font-size: 12px; color: var(--ink-3); transition: all 0.25s var(--ease); }
+.deploy__stages li.is-done { background: var(--accent-soft); color: var(--accent); }
+.deploy__stages li.is-active { background: var(--accent); color: var(--bg); font-weight: 600; }
+.deploy__world { display: grid; grid-template-columns: 200px 1fr; gap: 12px; }
+.deploy__registry code { font-size: 12px; }
+.deploy__pods { display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; }
+.deploy__pod { display: grid; place-items: center; width: 70px; height: 40px; border-radius: 8px; font: 600 12px var(--mono); color: #fff; transition: all 0.3s var(--ease); animation: w-pop 0.3s var(--ease); }
+.deploy__pod.is-v1 { background: var(--viz-3); }
+.deploy__pod.is-v2-pull { background: transparent; color: var(--viz-1); border: 2px dashed var(--viz-1); }
+.deploy__pod.is-v2-ready { background: var(--viz-1); }
+.deploy__pod.is-v1-stop { background: var(--viz-3); opacity: 0.35; text-decoration: line-through; }
+.deploy__caption { margin-top: 16px; padding: 14px 16px; border-radius: var(--r-s); background: var(--fill); min-height: 120px; }
+.deploy__caption strong { display: block; color: var(--ink); font-size: 15px; margin: 2px 0 4px; }
+.deploy__caption p { margin: 0; font-size: 14px; }
+.deploy__actor { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+@media (max-width: 640px) { .deploy__world { grid-template-columns: 1fr; } }

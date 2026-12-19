@@ -1,0 +1,33 @@
+{
+  "title": "Video Streaming (YouTube)",
+  "summary": "Upload, transcode, adaptive streaming via CDN, view counts, comments and recommendations.",
+  "examples": [
+    "YouTube",
+    "Netflix",
+    "Hotstar"
+  ],
+  "status": "planned",
+  "difficulty": "Hard",
+  "tags": [
+    "cdn",
+    "transcoding",
+    "object-storage"
+  ],
+  "requirements": {
+    "functional": [],
+    "nonFunctional": []
+  },
+  "relatedFundamentals": [
+    "cdn-and-object-storage",
+    "batch-and-stream-processing",
+    "message-queues-and-kafka",
+    "web-clients",
+    "mobile-clients",
+    "storage-engines",
+    "caching",
+    "messaging-and-scaling-patterns",
+    "service-architecture-patterns",
+    "scaling-thresholds-and-decisions",
+    "security-in-system-design"
+  ]
+}

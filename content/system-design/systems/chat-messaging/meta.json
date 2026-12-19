@@ -1,0 +1,35 @@
+{
+  "title": "Chat / Messaging (WhatsApp)",
+  "summary": "1:1 and group chat, delivery receipts, offline delivery, presence and end-to-end encryption.",
+  "examples": [
+    "WhatsApp",
+    "Messenger",
+    "Slack"
+  ],
+  "status": "planned",
+  "difficulty": "Hard",
+  "tags": [
+    "websockets",
+    "ordering",
+    "presence"
+  ],
+  "requirements": {
+    "functional": [],
+    "nonFunctional": []
+  },
+  "relatedFundamentals": [
+    "real-time-communication",
+    "push-notifications",
+    "mobile-clients",
+    "nosql-deep-dive",
+    "redis",
+    "message-queues-and-kafka",
+    "replication",
+    "unique-id-generation",
+    "search-and-inverted-indexes",
+    "messaging-and-scaling-patterns",
+    "resilience-patterns",
+    "scaling-thresholds-and-decisions",
+    "security-in-system-design"
+  ]
+}

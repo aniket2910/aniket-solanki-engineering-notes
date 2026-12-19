@@ -1,0 +1,76 @@
+// The career journal (Phase 5): where you worked, what you achieved each year, the stories you
+// tell about it in interviews, and the resume versions you sent out.
+
+/** One job: company, title and dates as "YYYY-MM". No end means you are still there. */
+export interface Role {
+  id: string;
+  company: string;
+  title: string;
+  start: string;
+  end?: string;
+  location: string;
+  summary: string;
+}
+
+/** What kind of entry: work you did, or a promotion, bonus, award or certification you got. */
+export type WinKind = 'work' | 'promotion' | 'bonus' | 'award' | 'certification';
+/** The resume lanes a bullet fits. */
+export type Lane = 'frontend' | 'backend' | 'fullstack' | 'cloud' | 'leadership';
+
+/** One thing you did (or got), written while you still remember the numbers. */
+export interface Accomplishment {
+  id: string;
+  kind: WinKind;
+  year: number;
+  roleId?: string;
+  title: string;
+  situation: string;
+  action: string;
+  result: string;
+  /** The measurable part, for example "p95 load time 4.1s → 1.3s". */
+  metric: string;
+  skills: string[];
+  lanes: Lane[];
+  /** One resume line. When empty, the builder writes one from the action and the result. */
+  bullet: string;
+  strongest: boolean;
+}
+
+/** An interview story built on an accomplishment, and the rounds where you told it. */
+export interface Story {
+  id: string;
+  accomplishmentId?: string;
+  title: string;
+  /** The questions it answers: "a conflict", "a failure", "leading without authority". */
+  prompts: string[];
+  situation: string;
+  task: string;
+  action: string;
+  result: string;
+  roundIds: string[];
+}
+
+/** A resume you sent out. Applications point to it by name. */
+export interface ResumeVersion {
+  id: string;
+  name: string;
+  createdOn: string;
+  targetId?: string;
+  /** Where the file lives: a path on your machine or a link. */
+  link: string;
+  notes: string;
+}
+
+/** What goes at the top and bottom of a resume. Lives in your data file only, never in the repo. */
+export interface Profile {
+  name: string;
+  email: string;
+  phone: string;
+  location: string;
+  links: string[];
+  /** One summary per lane; the document uses the one for the lane you build for. */
+  summaries: Partial<Record<Lane, string>>;
+  /** Lines like "Frontend: React, Next.js, TypeScript". */
+  skills: string[];
+  education: string[];
+}

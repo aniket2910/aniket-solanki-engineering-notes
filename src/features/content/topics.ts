@@ -1,0 +1,27 @@
+import type { IconName } from '../../design-system/Icon';
+
+export type TopicStatus = 'live' | 'next' | 'planned';
+
+export type Topic = {
+  id: string;
+  title: string;
+  blurb: string;
+  icon: IconName;
+  status: TopicStatus;
+  /** The phase in APP_PLAN.md that brings it in. */
+  phase?: number;
+};
+
+/**
+ * Every subject the Read side covers. A topic becomes `live` once its content/ folder
+ * is wired up; until then it shows as coming, so the roadmap is visible from day one.
+ */
+export const topics: Topic[] = [
+  { id: 'dsa', title: 'DSA', blurb: 'Complexity first, then 164 problems with hints, solutions and a code runner.', icon: 'code', status: 'live' },
+  { id: 'system-design', title: 'System Design', blurb: '67 fundamentals through trade-offs, reference designs and a practice canvas.', icon: 'nodes', status: 'live' },
+  { id: 'javascript', title: 'JavaScript', blurb: 'Types, scope and closures, this, async and the event loop, the browser, performance and security.', icon: 'braces', status: 'live' },
+  { id: 'react', title: 'React', blurb: 'Rendering and reconciliation, every hook, state and context, performance, SSR and server components.', icon: 'atom', status: 'live' },
+  { id: 'node', title: 'Node.js', blurb: 'The event loop and libuv, streams and buffers, processes and threads, security and production.', icon: 'server', status: 'live' },
+  { id: 'design-patterns', title: 'Design patterns', blurb: 'OOP, design principles, and the creational, structural and behavioural patterns.', icon: 'layers', status: 'live' },
+  { id: 'docker', title: 'Docker', blurb: 'Images and layers, networking, volumes, compose and production habits.', icon: 'cube', status: 'planned' },
+];

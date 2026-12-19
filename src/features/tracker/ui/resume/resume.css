@@ -1,0 +1,18 @@
+/* I21: printing the resume prints only the resume. The page is rendered a second time into a
+   body-level .print-root that is hidden on screen; everything else is hidden on paper. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+  body > :not(.print-root) {
+    display: none !important;
+  }
+  .print-root {
+    display: block !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+}

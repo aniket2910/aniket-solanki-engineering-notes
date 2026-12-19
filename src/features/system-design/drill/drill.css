@@ -1,0 +1,15 @@
+.drill-card { padding: 36px 40px 32px; border-radius: var(--r-l); background: var(--surface); box-shadow: 0 0 0 1px var(--line), var(--shadow-s); animation: fade-in 0.2s var(--ease); }
+.drill-card__meta { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--ink-3); margin-bottom: 18px; }
+.drill-card__q { font-size: clamp(22px, 3vw, 30px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+.drill-card__a { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.drill-card__a .doc-prose { font-size: 16px; }
+.drill-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.drill-actions kbd { margin-left: 6px; border-color: currentColor; opacity: 0.6; color: inherit; }
+.drill-done { padding: 48px 24px; text-align: center; }
+.drill-done__title { font: 700 26px var(--font-display); margin-bottom: 6px; }
+.drill-done .drill-actions { justify-content: center; }
+.drill-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.drill-filters .chip.is-on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.drill-options { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; font-size: 14px; color: var(--ink-3); }
+@keyframes fade-in { from { opacity: 0; } }
+@media (max-width: 600px) { .drill-card { padding: 24px 20px; } }

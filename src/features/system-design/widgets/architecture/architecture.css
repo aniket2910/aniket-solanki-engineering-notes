@@ -1,0 +1,12 @@
+.arch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.arch--mono { padding: 12px; border-radius: var(--r-m); border: 2px solid var(--line-strong); }
+.arch__mod { display: flex; flex-direction: column; gap: 2px; padding: 14px 12px; border-radius: var(--r-s); border: 1px solid var(--line-strong); background: var(--bg); font-size: 13px; transition: all 0.25s var(--ease); }
+.arch__mod strong { color: var(--ink); }
+.arch__mod span { font-size: 11.5px; color: var(--ink-3); min-height: 1.2em; }
+.arch__mod.is-redeploy { border-color: var(--viz-2); background: color-mix(in srgb, var(--viz-2) 12%, transparent); }
+.arch__mod.is-down { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.arch__mod.is-degraded { border-style: dashed; border-color: var(--viz-3); }
+.arch__mod.is-scaled { border-color: var(--accent); box-shadow: 4px 4px 0 -1px var(--accent-soft), 8px 8px 0 -2px var(--accent-soft); }
+.arch__db { font-size: 11px; color: var(--ink-4); }
+.arch__shared { grid-column: 1 / -1; text-align: center; font-size: 12px; color: var(--ink-3); padding-top: 4px; }
+@media (max-width: 640px) { .arch { grid-template-columns: 1fr 1fr; } }

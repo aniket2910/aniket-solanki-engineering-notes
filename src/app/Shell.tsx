@@ -1,0 +1,61 @@
+import { lazy, Suspense, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Icon } from '../design-system/Icon';
+import { IconButton } from '../design-system/IconButton';
+import { useCommandPalette } from '../features/search/useCommandPalette';
+import { useTheme } from '../shared/hooks/useTheme';
+import { AnimatedOutlet } from './AnimatedOutlet';
+import { Brand } from './Brand';
+import { NAV, REPO_URL } from './config';
+import { NavItem } from './NavItem';
+
+const CommandPalette = lazy(() => import('../features/search/CommandPalette').then((m) => ({ default: m.CommandPalette })));
+
+const END_LINK = 'grid size-8 place-items-center rounded-full text-ink-3 transition-colors duration-150 hover:bg-fill hover:text-ink';
+
+/** Global frame: a quiet translucent bar and the routed page beneath it. */
+export function Shell() {
+  const { theme, toggle } = useTheme();
+  const { pathname } = useLocation();
+  const palette = useCommandPalette();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="app-titlebar sticky top-0 z-20 grid h-13 grid-cols-[1fr_auto_1fr] items-center border-b border-line bg-bg/80 px-5 backdrop-blur-xl backdrop-saturate-150">
+        <Brand />
+        <nav aria-label="Primary" className="flex gap-1">
+          {NAV.map((item) => (
+            <NavItem key={item.to} {...item} />
+          ))}
+        </nav>
+        <div className="flex items-center gap-1 justify-self-end">
+          <button type="button" onClick={palette.show} aria-label="Search (⌘K)" className="mr-1 hidden cursor-pointer items-center gap-2 rounded-full border border-line bg-surface py-1 pr-1.5 pl-3 text-sm text-ink-3 transition-colors hover:border-line-strong hover:text-ink sm:inline-flex">
+            <Icon name="search" size={14} />
+            Search
+            <kbd className="rounded-full bg-fill px-1.5 font-mono text-[11px]">⌘K</kbd>
+          </button>
+          <IconButton icon="search" label="Search" onClick={palette.show} className="sm:hidden" />
+          <a href={REPO_URL} target="_blank" rel="noreferrer" aria-label="GitHub repository" title="GitHub" className={END_LINK}>
+            <Icon name="github" size={17} />
+          </a>
+          <Link to="/settings" aria-label="Settings" title="Settings" className={END_LINK}>
+            <Icon name="sliders" size={17} />
+          </Link>
+          <IconButton icon={theme === 'dark' ? 'sun' : 'moon'} label={theme === 'dark' ? 'Switch to light' : 'Switch to dark'} onClick={toggle} />
+        </div>
+      </header>
+      <main className="flex flex-1 flex-col">
+        <AnimatedOutlet />
+      </main>
+      {palette.open && (
+        <Suspense fallback={null}>
+          <CommandPalette onClose={palette.close} />
+        </Suspense>
+      )}
+    </div>
+  );
+}

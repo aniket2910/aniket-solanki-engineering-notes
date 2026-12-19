@@ -1,0 +1,32 @@
+{
+  "title": "URL Shortener (bit.ly)",
+  "summary": "Generate short codes, redirect at massive read scale, analytics and abuse control — the classic warm-up.",
+  "examples": [
+    "bit.ly",
+    "TinyURL"
+  ],
+  "status": "planned",
+  "difficulty": "Easy",
+  "tags": [
+    "id-generation",
+    "caching",
+    "read-heavy"
+  ],
+  "requirements": {
+    "functional": [],
+    "nonFunctional": []
+  },
+  "relatedFundamentals": [
+    "back-of-envelope-estimation",
+    "unique-id-generation",
+    "caching",
+    "choosing-a-database",
+    "nosql-deep-dive",
+    "rate-limiting",
+    "cdn-and-object-storage",
+    "consistent-hashing",
+    "messaging-and-scaling-patterns",
+    "scaling-thresholds-and-decisions",
+    "security-in-system-design"
+  ]
+}

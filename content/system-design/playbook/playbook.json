@@ -1,0 +1,122 @@
+{
+  "sections": [
+    {
+      "id": "mindset",
+      "title": "Mindset",
+      "lead": "How strong candidates behave in the first five minutes — before any box is drawn.",
+      "items": [
+        {
+          "id": "clarify",
+          "title": "Always clarify; never silently assume",
+          "why": "The prompt is vague on purpose. The interviewer is grading whether you narrow it down before building.",
+          "say": "Before I draw anything, I'd like to pin down scope and scale. Can I ask a few questions?"
+        },
+        {
+          "id": "state-assumptions",
+          "title": "When you must assume, say it out loud and write it down",
+          "why": "An explicit assumption can be corrected; a hidden one becomes a wrong design.",
+          "say": "I'll assume 10M daily users and a read-heavy workload — tell me if that's off."
+        },
+        {
+          "id": "no-single-answer",
+          "title": "There is no single right answer",
+          "why": "You are graded on reasoning and trade-offs, not on matching a reference diagram.",
+          "say": "There are a couple of reasonable approaches here; let me compare them and pick one for our requirements."
+        },
+        {
+          "id": "options",
+          "title": "Offer two options, then commit",
+          "why": "Listing options shows breadth; committing shows judgement. Never leave the choice hanging.",
+          "say": "Option A gives us X at the cost of Y; option B the reverse. Given latency matters most here, I'll go with A."
+        },
+        {
+          "id": "think-aloud",
+          "title": "Think aloud and check in",
+          "why": "Silence gives the interviewer nothing to grade. Checking in lets them steer you to what they care about.",
+          "say": "I'm planning to go deep on matching next — is that the area you'd like to focus on?"
+        },
+        {
+          "id": "numbers",
+          "title": "Use numbers only where they change a decision",
+          "why": "Estimates justify choices (cache, shard, queue). Ten minutes of arithmetic that changes nothing is a red flag.",
+          "say": "That's about 250k writes a second, which rules out a single relational primary for this data."
+        },
+        {
+          "id": "simple-first",
+          "title": "Start simple, then evolve",
+          "why": "Jumping to Kafka and microservices in minute two looks like pattern-matching, not design.",
+          "say": "Let me start with the simplest design that works, then scale the parts the numbers say will break."
+        }
+      ]
+    },
+    {
+      "id": "clarify",
+      "title": "Clarifying questions",
+      "lead": "Pick the ones that matter for the prompt. Each answer should change something in the design.",
+      "items": [
+        { "id": "platform", "title": "Mobile app, web app, or both?", "why": "Mobile means flaky networks (retries, idempotency), push notifications, old app versions (API versioning) and battery limits.", "say": "Is this mobile, web, or both? That affects how I handle retries, push and versioning." },
+        { "id": "features", "title": "What are the 3–5 most important features?", "why": "Scopes the problem so you can cover it end to end in the time available.", "say": "Of everything this product does, which three features should I focus on?" },
+        { "id": "users", "title": "How many users — daily active, and peak concurrent?", "why": "Drives QPS, connection counts, and whether one database is enough.", "say": "Roughly how many daily active users, and what does peak concurrency look like?" },
+        { "id": "traffic", "title": "What's the traffic shape — read/write ratio, peaks, growth?", "why": "Read-heavy suggests caching and replicas; write-heavy suggests partitioning, queues and write-optimised stores.", "say": "Is this read-heavy or write-heavy, and are there predictable peaks like rush hour?" },
+        { "id": "media", "title": "What content do we store — text, images, video?", "why": "Media pushes you to object storage, CDN, transcoding and makes bandwidth the main cost.", "say": "Do users upload images or video, and how large are they?" },
+        { "id": "latency", "title": "What latency is acceptable on the critical path?", "why": "Sets the budget for synchronous calls and tells you what must be in memory.", "say": "What's an acceptable p99 for the main action — 200 ms? 2 seconds?" },
+        { "id": "consistency", "title": "What must never be wrong, and what can be stale?", "why": "Lets you pay for strong consistency only where needed (money, bookings) and use eventual consistency elsewhere.", "say": "Which data must be strictly correct, and where is a few seconds of staleness fine?" },
+        { "id": "availability", "title": "What availability target, and what if we're down?", "why": "99.9% and 99.99% lead to very different redundancy and multi-region decisions.", "say": "Are we targeting three nines or four? What's the business impact of an outage?" },
+        { "id": "geo", "title": "Single region or global? Any data residency rules?", "why": "Multi-region adds replication lag, conflict handling and compliance constraints.", "say": "Are users global, and do we have data residency requirements?" },
+        { "id": "existing", "title": "Existing systems, team size, build vs buy?", "why": "Using a managed service or an existing auth/payment system is often the senior answer.", "say": "Can we use managed services and existing auth/payments, or are we building from scratch?" }
+      ]
+    },
+    {
+      "id": "scale",
+      "title": "Scaling checklist",
+      "lead": "The classic path from one server to millions of users. Walk your design against each line.",
+      "items": [
+        { "id": "vertical-horizontal", "title": "Know when to scale up vs scale out", "why": "Vertical is simple but has a ceiling and is a single point of failure; horizontal needs stateless services and partitioned data.", "say": "I'll scale the stateless tier horizontally and keep the database vertical until the numbers force sharding.", "link": "scaling-zero-to-millions" },
+        { "id": "stateless", "title": "Keep the web tier stateless", "why": "Any instance can serve any request, so you can autoscale and replace instances freely. Sessions go to Redis or signed tokens.", "say": "Services hold no session state, so the load balancer can send any request anywhere.", "link": "scaling-and-load-balancing" },
+        { "id": "lb", "title": "Put a load balancer in front of every replicated tier", "why": "Spreads load, removes unhealthy instances via health checks, enables zero-downtime deploys.", "say": "An L7 load balancer with health checks fronts the API; WebSockets use least-connections.", "link": "scaling-and-load-balancing" },
+        { "id": "redundancy", "title": "Build redundancy at every tier", "why": "Every box on the diagram is a question: what if it dies? Two of everything, across availability zones.", "say": "Nothing here is a single point of failure: N+1 instances across three zones, DB with a standby." },
+        { "id": "replication", "title": "Replicate the database", "why": "A primary for writes, replicas for reads and failover. Know the cost: replication lag and stale reads.", "say": "Writes go to the primary with a synchronous standby; reads that tolerate lag go to replicas.", "link": "database-scaling" },
+        { "id": "cache", "title": "Cache data as much as you safely can", "why": "Memory is ~1000× faster than a network+disk round trip and absorbs read load. Decide invalidation and TTLs.", "say": "Hot reads are cache-aside in Redis with a short TTL; I won't cache balances that must be exact.", "link": "caching" },
+        { "id": "cdn", "title": "Serve static assets from a CDN", "why": "Lower latency for users far away, less load and egress on your origin, protection from spikes.", "say": "Images, JS bundles and map tiles come from the CDN with versioned URLs.", "link": "cdn-and-object-storage" },
+        { "id": "datacenters", "title": "Support multiple data centres", "why": "Survive a region outage and serve users close to them. Costs: replication lag, conflicts, failover drills.", "say": "Each region serves its own cities; GeoDNS routes users, and we can fail over to a standby region." },
+        { "id": "queues", "title": "Decouple with message queues", "why": "Producers and consumers scale and fail independently; spikes are buffered instead of overloading downstream.", "say": "Side effects like receipts and analytics go through Kafka, so a slow consumer never slows the request.", "link": "message-queues-and-kafka" },
+        { "id": "sharding", "title": "Scale the data tier by sharding", "why": "When one primary can't take the writes or the data, split it by a key that keeps queries on one shard.", "say": "I'd shard trips by city: matching never crosses cities, so transactions stay on one shard.", "link": "database-scaling" },
+        { "id": "resharding", "title": "Plan for resharding and hot keys (the celebrity problem)", "why": "Shards grow unevenly and some keys get far more traffic. Use consistent hashing or many logical shards; split or cache hot keys.", "say": "I'll pre-split into 1,024 logical shards, and give hot keys like a celebrity's profile their own cache layer.", "link": "consistent-hashing" },
+        { "id": "denormalize", "title": "Avoid cross-shard joins: denormalise deliberately", "why": "Joins across shards are slow and complex. Duplicate the fields you read together, and keep them in sync with events.", "say": "The trip row stores the driver's name and vehicle, so the trip screen needs one shard read, not a join.", "link": "normalization" },
+        { "id": "split", "title": "Split tiers into services where scale or ownership differ", "why": "Separate deployables only where scaling profile, reliability or team ownership genuinely differ.", "say": "Location ingestion is its own service because its load is a thousand times the rest.", "link": "microservices-vs-monolith" },
+        { "id": "observe", "title": "Monitor everything; automate everything", "why": "Logs, metrics and traces tell you what is happening; CI/CD, autoscaling and alerts let you act without heroics.", "say": "We alert on p99 latency and error rate, trace every request, and deploy through canaries with auto-rollback.", "link": "reliability-and-observability" }
+      ]
+    },
+    {
+      "id": "production",
+      "title": "Production checklist",
+      "lead": "Non-functional concerns to raise in the deep dive or wrap-up. Mention the ones that matter for this system.",
+      "items": [
+        { "id": "performance", "title": "Performance: latency budget on the hot path", "why": "Name the critical path and what keeps it fast: in-memory data, fewer hops, async side effects, pagination.", "say": "The match path stays in memory and city-local; everything else happens asynchronously." },
+        { "id": "api-versioning", "title": "API contracts and versioning", "why": "Mobile clients stay on old versions for years. Version the API (/v1, /v2), only add fields, deprecate with a timeline.", "say": "We version under /v1 and only make additive changes; breaking changes go to /v2 while v1 keeps working.", "link": "api-design" },
+        { "id": "idempotency", "title": "Idempotency and retries", "why": "Networks fail mid-request. Every state-changing call needs a way to be retried safely.", "say": "POST /rides takes an Idempotency-Key, and consumers dedupe on event IDs.", "link": "api-design" },
+        { "id": "failure", "title": "Failure handling", "why": "Timeouts, retries with backoff and jitter, circuit breakers, fallbacks, bulkheads, dead-letter queues.", "say": "Every call has a timeout; retries back off with jitter; a breaker trips if the maps provider degrades, and we fall back to cached ETAs.", "link": "reliability-and-observability" },
+        { "id": "rate-limits", "title": "Rate limiting and abuse protection", "why": "Protects capacity from bursts, buggy clients and abuse; controls cost of expensive calls (SMS, maps).", "say": "Token-bucket limits per user at the gateway, stricter on OTP and ride requests.", "link": "rate-limiting" },
+        { "id": "security", "title": "Security", "why": "Authentication, authorisation, TLS everywhere, secrets management, encryption at rest, input validation, PII handling.", "say": "TLS at the edge and mTLS inside, tokens validated at the gateway, PII encrypted at rest, card data tokenised by the PSP." },
+        { "id": "db-scaling", "title": "Database scaling path", "why": "Indexes → bigger box → cache → replicas → partitioning → sharding. Say which step you're on and why.", "say": "Today indexes and two replicas are enough; at 10× we'd shard by city.", "link": "database-scaling" },
+        { "id": "logging", "title": "Logging", "why": "Structured logs with request IDs let you reconstruct what happened. Centralise them; sample noisy ones.", "say": "Every service logs JSON with the request ID, shipped to a central store." },
+        { "id": "metrics", "title": "Metrics and alerting", "why": "RED (rate, errors, duration) per service, plus business metrics. Alert on symptoms users feel.", "say": "Dashboards for match rate and p99 time-to-match; we page on SLO burn, not on CPU." },
+        { "id": "tracing", "title": "Distributed tracing", "why": "In a multi-service request, traces show where the time and errors are.", "say": "OpenTelemetry traces follow a ride request from the gateway to matching and back." },
+        { "id": "analytics", "title": "Analytics", "why": "Business questions should never query the production database. Stream events to a warehouse.", "say": "Events flow through Kafka into the warehouse; dashboards never touch the OLTP database." },
+        { "id": "automation", "title": "Automation and deployment", "why": "CI/CD, infrastructure as code, autoscaling, canary releases, feature flags, automatic rollback.", "say": "Deploys go canary-first with automatic rollback if error rate rises; autoscaling uses queue depth." },
+        { "id": "cost", "title": "Cost", "why": "Egress, storage tiers and over-provisioning dominate bills. A senior answer mentions them.", "say": "Location history moves to cold storage after 30 days; that's the biggest storage cost." }
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Wrap-up",
+      "lead": "The last five minutes. Leave the interviewer with a clear summary and evidence of judgement.",
+      "items": [
+        { "id": "recap", "title": "Recap the design against the requirements", "why": "Shows every requirement is covered and that you remember the goals.", "say": "To recap: riders get matched within seconds via the in-memory geo index, and assignment is exactly-once through a conditional update." },
+        { "id": "bottlenecks", "title": "Name the next bottleneck and how you'd fix it", "why": "Every design breaks somewhere; knowing where is a senior signal.", "say": "At 10× the next bottleneck is the trips database; I'd shard by city." },
+        { "id": "tradeoffs", "title": "Restate the key trade-offs you made", "why": "Makes your judgement explicit and easy to grade.", "say": "I chose availability over consistency for locations, and the reverse for payments." },
+        { "id": "more-time", "title": "Say what you'd do with more time", "why": "Shows awareness of what you skipped without pretending it doesn't exist.", "say": "With more time I'd cover fraud detection and the driver payout pipeline." }
+      ]
+    }
+  ]
+}

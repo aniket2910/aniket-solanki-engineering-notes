@@ -1,0 +1,68 @@
+{
+  "title": "Ride Booking (Uber / Ola / Rapido)",
+  "summary": "Riders request trips, nearby drivers are matched in seconds, both sides track each other live, and the trip ends with pricing and payment.",
+  "examples": [
+    "Uber",
+    "Ola",
+    "Rapido",
+    "Lyft",
+    "Bolt"
+  ],
+  "status": "ready",
+  "difficulty": "Hard",
+  "tags": [
+    "geospatial",
+    "real-time",
+    "matching",
+    "payments",
+    "websockets"
+  ],
+  "requirements": {
+    "functional": [
+      "Rider sees fare estimate + ETA for pickup → drop, per vehicle type (bike, auto, cab)",
+      "Rider requests a ride; system matches a nearby available driver within seconds",
+      "Driver accepts / declines an offer; a driver is never assigned to two trips",
+      "Rider and driver see each other's live location and trip status",
+      "Trip completes → final fare computed, payment charged, both sides rate each other"
+    ],
+    "nonFunctional": [
+      "Scale: ~20M rides/day, ~1M concurrent online drivers at peak, location every 4s",
+      "Matching p99 < 10s; location updates visible to rider in < 2s",
+      "High availability for request/match (99.99%); degrade gracefully",
+      "Strong consistency for driver assignment and payments; eventual for locations",
+      "Multi-city / multi-region; city-local data locality"
+    ]
+  },
+  "relatedFundamentals": [
+    "interview-framework",
+    "back-of-envelope-estimation",
+    "geospatial-indexing",
+    "networking-osi",
+    "cap-pacelc-consistency",
+    "message-queues-and-kafka",
+    "choosing-a-database",
+    "database-scaling",
+    "caching",
+    "api-design",
+    "microservices-vs-monolith",
+    "scaling-zero-to-millions",
+    "rest-and-http",
+    "transactions-and-acid",
+    "concurrency-control",
+    "rate-limiting",
+    "reliability-and-observability",
+    "real-time-communication",
+    "push-notifications",
+    "mobile-clients",
+    "redis",
+    "replication",
+    "proxies-gateways-and-ingress",
+    "event-driven-architecture",
+    "consensus-and-leader-election",
+    "resilience-patterns",
+    "data-consistency-patterns",
+    "service-architecture-patterns",
+    "scaling-thresholds-and-decisions",
+    "security-in-system-design"
+  ]
+}

@@ -1,0 +1,1498 @@
+{
+  "nodes": [
+    {
+      "id": "estimates",
+      "kind": "note",
+      "label": "Peak: 250k location writes/s · ~1k ride requests/s · 2M WebSockets · 100 MB live location state",
+      "x": 0,
+      "y": 880
+    },
+    {
+      "id": "known-gaps",
+      "kind": "note",
+      "label": "Known gaps (v3): greedy matching is locally optimal · radius ≠ road ETA · offers ignore acceptance likelihood · surge oscillates · cash breaks pay-after-trip",
+      "x": 620,
+      "y": 880
+    },
+    {
+      "id": "rider-app",
+      "kind": "client-mobile",
+      "label": "Rider App",
+      "x": 0,
+      "y": 220,
+      "tech": "iOS / Android",
+      "why": "Riders request trips, see estimates, and track the driver. Uses REST for commands and a WebSocket for live updates.",
+      "tradeoffs": [
+        "Old app versions live for years — APIs must stay backward compatible",
+        "Flaky mobile networks → every command carries an idempotency key"
+      ],
+      "concerns": [
+        {
+          "pillar": "api",
+          "text": "Calls /v1 endpoints and sends its app version in a header, so the server can keep old clients working and force-upgrade only when unavoidable."
+        },
+        {
+          "pillar": "failure",
+          "text": "Every command carries an Idempotency-Key; retries back off exponentially with jitter. On reconnect it resyncs with GET /rides/{id}, because pushes can be missed."
+        },
+        {
+          "pillar": "performance",
+          "text": "Interpolates the driver position between 4-second updates, so the car moves smoothly without extra traffic."
+        }
+      ]
+    },
+    {
+      "id": "driver-app",
+      "kind": "client-mobile",
+      "label": "Driver App",
+      "x": 0,
+      "y": 660,
+      "tech": "iOS / Android",
+      "why": "Streams GPS every ~4 s, receives ride offers, and drives the trip state machine (arrived / start with OTP / complete).",
+      "tradeoffs": [
+        "Battery & data usage → adaptive ping frequency",
+        "GPS spoofing must be detected server-side"
+      ],
+      "concerns": [
+        {
+          "pillar": "scale",
+          "text": "Adaptive pings: every 4 s while moving, less often when parked — roughly a third less write load with no loss of accuracy."
+        },
+        {
+          "pillar": "failure",
+          "text": "Trip actions (arrived, start, complete) are queued while offline and replayed with idempotency keys when the network returns."
+        },
+        {
+          "pillar": "security",
+          "text": "Device attestation plus server-side plausibility checks to catch GPS spoofing."
+        }
+      ]
+    },
+    {
+      "id": "api-gateway",
+      "kind": "api-gateway",
+      "label": "API Gateway",
+      "x": 540,
+      "y": 220,
+      "tech": "Envoy / Kong + JWT",
+      "why": "Single entry for REST commands: authentication, rate limiting (e.g. ride requests per rider), routing to services, request IDs for tracing.",
+      "alternatives": [
+        "Clients calling services directly — leaks internal topology and duplicates auth/rate-limit logic",
+        "BFF per client — useful later when rider and driver apps diverge a lot"
+      ],
+      "tradeoffs": [
+        "One extra network hop",
+        "Must stay thin — no business logic"
+      ],
+      "concerns": [
+        {
+          "pillar": "api",
+          "text": "URL versioning (/v1/…). Within a version only additive changes (new optional fields). Breaking changes ship as /v2 while /v1 keeps working; deprecation is announced with Deprecation/Sunset headers and tracked by usage."
+        },
+        {
+          "pillar": "api",
+          "text": "Validates request schemas and rejects POSTs without an Idempotency-Key before they reach services."
+        },
+        {
+          "pillar": "rate-limit",
+          "text": "Token bucket per rider — e.g. 5 ride requests and 30 estimates a minute — stops retry storms and scripted abuse. OTP/SMS endpoints get stricter limits because every call costs money."
+        },
+        {
+          "pillar": "rate-limit",
+          "text": "Counters live in Redis so every gateway instance shares them. Fail-open for normal endpoints, fail-closed for OTP."
+        },
+        {
+          "pillar": "security",
+          "text": "Validates the JWT once at the edge; services trust identity headers passed over mTLS."
+        },
+        {
+          "pillar": "observability",
+          "text": "Assigns the request ID that flows through every log line and trace."
+        },
+        {
+          "pillar": "scale",
+          "text": "Stateless, so it autoscales on request rate behind the load balancer."
+        }
+      ]
+    },
+    {
+      "id": "ws-gateway",
+      "kind": "websocket-gateway",
+      "label": "WebSocket Gateway",
+      "x": 540,
+      "y": 660,
+      "tech": "Go / Netty, ~50k conns per node",
+      "why": "Holds ~2M persistent connections: ingests driver location pings and pushes offers, status changes and driver positions to riders.",
+      "alternatives": [
+        "Short polling — ~1M mostly-empty requests/s and up to N s latency",
+        "SSE — fine for rider push-only, but drivers need bidirectional",
+        "MQTT broker — good for IoT-style pings; adds another protocol stack"
+      ],
+      "tradeoffs": [
+        "Stateful: needs a connection registry and least-connections load balancing",
+        "Deploys cause reconnect storms → graceful drain + jittered client backoff"
+      ],
+      "concerns": [
+        {
+          "pillar": "scale",
+          "text": "Stateful by nature: a connection registry (user → node) lets any service reach any socket. Scale by adding nodes; each holds ~50k connections."
+        },
+        {
+          "pillar": "failure",
+          "text": "If a node dies its clients reconnect elsewhere and re-register; heartbeats detect half-open connections."
+        },
+        {
+          "pillar": "api",
+          "text": "Every message has an envelope { type, v, payload }, so new event types and versions never break older apps."
+        },
+        {
+          "pillar": "performance",
+          "text": "Compact ~100-byte payloads — matters at 250k messages a second and for riders on 3G."
+        }
+      ]
+    },
+    {
+      "id": "profile-svc",
+      "kind": "service",
+      "label": "Rider & Driver Profiles",
+      "x": 810,
+      "y": 0,
+      "why": "Accounts, vehicles, documents, ratings, payment methods. Low QPS, read-heavy.",
+      "tradeoffs": [
+        "Cache profiles aggressively; they change rarely"
+      ],
+      "concerns": [
+        {
+          "pillar": "data",
+          "text": "Read-heavy and rarely changes, so profiles are cache-aside in Redis (TTL ~10 min) and invalidated on update."
+        },
+        {
+          "pillar": "scale",
+          "text": "A PostgreSQL primary with read replicas easily covers this load — no sharding needed."
+        },
+        {
+          "pillar": "security",
+          "text": "Holds PII (phones, documents): encrypted at rest, access audited, documents in object storage behind signed URLs."
+        }
+      ]
+    },
+    {
+      "id": "profile-db",
+      "kind": "sql-db",
+      "label": "Profiles DB",
+      "x": 1080,
+      "y": 0,
+      "tech": "PostgreSQL + read replicas",
+      "why": "Relational, low write volume, needs constraints (unique phone numbers) — classic SQL fit.",
+      "alternatives": [
+        "Document DB — no real benefit for this well-structured data"
+      ],
+      "concerns": [
+        {
+          "pillar": "data",
+          "text": "Unique constraint on phone number; documents live in object storage, only their keys here."
+        },
+        {
+          "pillar": "failure",
+          "text": "Synchronous standby in another zone for automatic failover."
+        }
+      ]
+    },
+    {
+      "id": "pricing-svc",
+      "kind": "service",
+      "label": "Pricing Service",
+      "x": 810,
+      "y": 110,
+      "why": "Computes fare estimates (route × rate card × surge) and issues an estimate_id that locks the upfront price for ~5 min.",
+      "alternatives": [
+        "Computing price on the client — cannot be trusted",
+        "Pricing at trip end only — riders want upfront prices"
+      ],
+      "tradeoffs": [
+        "Depends on ETA/routing latency → cache routes by cell pair and time bucket",
+        "If surge is unavailable, fall back to 1.0× rather than failing"
+      ],
+      "concerns": [
+        {
+          "pillar": "performance",
+          "text": "Routes are cached by (origin cell, destination cell, time bucket), so most estimates never call the maps provider."
+        },
+        {
+          "pillar": "failure",
+          "text": "Missing surge → 1.0×; maps down → cached route or straight-line × city factor. Pricing never blocks a ride request."
+        },
+        {
+          "pillar": "consistency",
+          "text": "The quote is snapshotted under estimate_id, so the rider pays the price they saw (upfront pricing)."
+        },
+        {
+          "pillar": "rate-limit",
+          "text": "Estimates are cheap for us but cost money upstream (maps calls), hence the per-user limit at the gateway."
+        }
+      ]
+    },
+    {
+      "id": "trip-svc",
+      "kind": "service",
+      "label": "Trip Service",
+      "x": 810,
+      "y": 220,
+      "why": "Owns the trip state machine and is the source of truth. Every transition is a conditional update + outbox event in one transaction.",
+      "alternatives": [
+        "Letting matching own trip state — mixes a latency-critical in-memory component with durable state"
+      ],
+      "tradeoffs": [
+        "Strongly consistent → limited by DB write throughput; shard by city"
+      ],
+      "concerns": [
+        {
+          "pillar": "consistency",
+          "text": "Every transition is UPDATE … WHERE status = <expected>, so duplicate or out-of-order requests become harmless no-ops."
+        },
+        {
+          "pillar": "data",
+          "text": "Writes the outbox row in the same transaction as the state change — no dual-write problem between the DB and Kafka."
+        },
+        {
+          "pillar": "api",
+          "text": "POST /v1/rides requires an Idempotency-Key; a repeated request returns the original ride instead of creating a second one."
+        },
+        {
+          "pillar": "failure",
+          "text": "A sweeper job resolves trips stuck in MATCHING for more than two minutes."
+        },
+        {
+          "pillar": "scale",
+          "text": "Stateless instances, partitioned by city through the database shard key."
+        }
+      ]
+    },
+    {
+      "id": "matching-svc",
+      "kind": "service",
+      "label": "Matching / Dispatch",
+      "x": 810,
+      "y": 330,
+      "tech": "City-partitioned, in-memory",
+      "why": "Finds available drivers near the pickup, ranks by ETA, sends offers with a short timeout, retries the next candidate, expands the radius.",
+      "alternatives": [
+        "Broadcast offer to N drivers — faster but poor driver UX and more contention",
+        "Batched global matching every ~2 s — better efficiency at scale, more complexity"
+      ],
+      "tradeoffs": [
+        "Greedy matching is locally optimal only",
+        "Must be idempotent: crashes mid-offer are recovered by lock TTL + sweeper"
+      ],
+      "concerns": [
+        {
+          "pillar": "scale",
+          "text": "One in-memory shard per city (or region of a mega-city): add shards to scale, and a failure only affects one city."
+        },
+        {
+          "pillar": "consistency",
+          "text": "The Redis offer lock prevents wasted parallel offers; the database conditional update is what actually guarantees no double booking."
+        },
+        {
+          "pillar": "failure",
+          "text": "A leader per city shard with a hot standby. On a crash, offer locks expire (15 s TTL) and the sweeper re-queues trips."
+        },
+        {
+          "pillar": "performance",
+          "text": "Only the top 10–20 candidates get a real ETA call — the expensive step."
+        }
+      ]
+    },
+    {
+      "id": "location-svc",
+      "kind": "service",
+      "label": "Location Service",
+      "x": 810,
+      "y": 660,
+      "why": "Validates GPS pings, updates the live geo index, and publishes every ping to Kafka for tracking, surge and history.",
+      "alternatives": [
+        "Writing pings straight to a DB — 250k writes/s of disposable data"
+      ],
+      "tradeoffs": [
+        "Separate deployable because its scaling profile is ~1000× the rest"
+      ],
+      "concerns": [
+        {
+          "pillar": "scale",
+          "text": "250k writes/s is far beyond PostgreSQL: every row write means WAL, index updates and vacuum work. Current position goes to in-memory Redis; the full stream goes to Kafka."
+        },
+        {
+          "pillar": "data",
+          "text": "Writes are asynchronous: a ping is acknowledged once it is in Redis and on the Kafka topic. History, surge and analytics consume it later at their own pace — SQS or Pub/Sub would work too, Kafka adds replay and many independent consumers."
+        },
+        {
+          "pillar": "performance",
+          "text": "Drops implausible points and collapses duplicates before writing anything."
+        },
+        {
+          "pillar": "failure",
+          "text": "If Kafka is slow the producer buffers briefly; Redis still updates, so matching keeps working."
+        }
+      ]
+    },
+    {
+      "id": "notification-svc",
+      "kind": "service",
+      "label": "Notification Service",
+      "x": 810,
+      "y": 440,
+      "why": "Delivers messages to a user: finds their gateway via the connection registry, falls back to APNs/FCM push or SMS when offline.",
+      "tradeoffs": [
+        "Push notifications are best-effort; clients must resync via REST on reconnect"
+      ],
+      "concerns": [
+        {
+          "pillar": "failure",
+          "text": "Live socket first, then APNs/FCM push, then SMS for critical events. Every message has an ID so the app ignores duplicates."
+        },
+        {
+          "pillar": "scale",
+          "text": "Stateless consumers of trip events; scaled on consumer lag."
+        }
+      ]
+    },
+    {
+      "id": "pricing-cache",
+      "kind": "cache",
+      "label": "Surge & Estimates",
+      "x": 1080,
+      "y": 110,
+      "tech": "Redis",
+      "why": "Surge multiplier per H3 cell (TTL ~2 min) and estimate snapshots (TTL 5 min). Hot, small, short-lived.",
+      "alternatives": [
+        "Storing estimates in Postgres — durability not needed; extra write load"
+      ],
+      "tradeoffs": [
+        "Stampede risk on popular cells → jittered TTLs, single-flight refresh"
+      ],
+      "concerns": [
+        {
+          "pillar": "performance",
+          "text": "Hot surge cells are protected from a cache stampede with single-flight refresh and jittered TTLs."
+        }
+      ]
+    },
+    {
+      "id": "trip-db",
+      "kind": "sql-db",
+      "label": "Trips DB",
+      "x": 1080,
+      "y": 220,
+      "tech": "PostgreSQL, sharded by city_id",
+      "why": "Driver assignment and the trip state machine need ACID transactions and conditional updates. ~1k writes/s peak is comfortable; sharding by city keeps driver + trip on one shard (no 2PC).",
+      "alternatives": [
+        "Cassandra/DynamoDB — scale writes we don't need, lose multi-row transactions",
+        "Spanner/CockroachDB — great if we need global strong consistency, at higher latency/cost"
+      ],
+      "tradeoffs": [
+        "Mega-cities can become hot shards → sub-shard by region",
+        "Archive old trips to keep tables lean"
+      ],
+      "concerns": [
+        {
+          "pillar": "scale",
+          "text": "Sharded by city_id: matching never crosses cities, so the assignment transaction stays on one shard (no two-phase commit). Mega-cities are sub-sharded by region."
+        },
+        {
+          "pillar": "scale",
+          "text": "Read replicas serve trip history and support tools; the primary serves writes and read-your-writes."
+        },
+        {
+          "pillar": "data",
+          "text": "Resharding plan: 1,024 logical shards mapped onto fewer physical nodes, so growth moves whole shards instead of rehashing rows."
+        },
+        {
+          "pillar": "data",
+          "text": "Denormalised on purpose: the trip row carries driver name, vehicle and plate, so the trip screen is one read with no cross-service join."
+        },
+        {
+          "pillar": "failure",
+          "text": "Synchronous standby in-region (RPO ≈ 0) and an asynchronous replica in another region for disaster recovery."
+        },
+        {
+          "pillar": "consistency",
+          "text": "CP: we would rather fail a booking than double-book a driver."
+        }
+      ]
+    },
+    {
+      "id": "driver-state",
+      "kind": "cache",
+      "label": "Offer Locks & Driver State",
+      "x": 1080,
+      "y": 330,
+      "tech": "Redis (SET NX EX)",
+      "why": "One outstanding offer per driver: SET offer:{driver} trip NX EX 15. Prevents wasting offers; the DB conditional update is what actually guarantees correctness.",
+      "alternatives": [
+        "ZooKeeper/etcd locks — stronger, but far lower throughput than needed"
+      ],
+      "tradeoffs": [
+        "Redis locks can be lost on failover → never the only safety net"
+      ],
+      "concerns": [
+        {
+          "pillar": "consistency",
+          "text": "Advisory only: if Redis loses a lock during failover, the database conditional update still prevents double assignment."
+        }
+      ]
+    },
+    {
+      "id": "geo-index",
+      "kind": "geo-index",
+      "label": "Live Driver Geo Index",
+      "x": 1080,
+      "y": 550,
+      "tech": "Redis GEO / H3 cell sets, per-city shards",
+      "why": "Holds the current position of ~1M drivers (~100 MB) and answers 'available drivers near P' in sub-ms via H3 k-ring or GEOSEARCH. TTL removes drivers who go silent.",
+      "alternatives": [
+        "PostGIS — great spatial queries, cannot absorb 250k updates/s",
+        "Quadtree in memory — rebalancing cost with constantly moving points",
+        "Cassandra — durable writes we don't need, no native nearby search"
+      ],
+      "tradeoffs": [
+        "Memory-bound → partition by city",
+        "Must search neighbouring cells to handle cell boundaries",
+        "Not durable — but self-heals within one ping interval"
+      ],
+      "concerns": [
+        {
+          "pillar": "consistency",
+          "text": "AP: a position a few seconds old is acceptable, so we favour availability and speed."
+        },
+        {
+          "pillar": "scale",
+          "text": "About 100 MB per region fits in memory; partitioned by city for headroom and isolation, with replicas."
+        },
+        {
+          "pillar": "failure",
+          "text": "Self-healing: if a node is lost, every online driver re-sends position within 4 s."
+        },
+        {
+          "pillar": "data",
+          "text": "Hot spots (the ride-hailing version of the celebrity problem): airports and stadiums pack drivers into a few cells, so they get a finer H3 resolution and a dedicated FIFO queue."
+        }
+      ]
+    },
+    {
+      "id": "kafka",
+      "kind": "stream",
+      "label": "Event Stream",
+      "x": 1080,
+      "y": 660,
+      "tech": "Kafka: driver-locations (key=driver_id), trip-events (key=trip_id)",
+      "why": "Decouples high-volume producers from many consumers (tracking, surge, history, payments, analytics), keeps per-key ordering, allows replay.",
+      "alternatives": [
+        "RabbitMQ/SQS — no replay, weaker multi-consumer fan-out",
+        "Direct service calls — couples ingestion to every consumer's availability"
+      ],
+      "tradeoffs": [
+        "Operational complexity",
+        "Ordering only per partition",
+        "At-least-once → consumers must be idempotent"
+      ],
+      "concerns": [
+        {
+          "pillar": "scale",
+          "text": "Partitions keyed by driver_id / trip_id; the partition count is sized for peak (e.g. 256) because it caps consumer parallelism."
+        },
+        {
+          "pillar": "failure",
+          "text": "Replication factor 3 with acks=all and min.insync.replicas=2: a broker can die without losing events. Consumers are idempotent because delivery is at-least-once."
+        },
+        {
+          "pillar": "data",
+          "text": "Seven days of retention gives replay: rebuild a broken consumer or backfill a new one."
+        },
+        {
+          "pillar": "observability",
+          "text": "Consumer lag is the key alert — rising lag means stale tracking or surge."
+        }
+      ]
+    },
+    {
+      "id": "conn-registry",
+      "kind": "pub-sub",
+      "label": "Connection Registry + Pub/Sub",
+      "x": 1080,
+      "y": 440,
+      "tech": "Redis (conn:{user} → node) + per-node channels",
+      "why": "Maps each user to the gateway node holding their socket, so any service can push to any user.",
+      "tradeoffs": [
+        "Pub/Sub is fire-and-forget — the REST API remains the source of truth for resync"
+      ],
+      "concerns": [
+        {
+          "pillar": "failure",
+          "text": "Entries expire with the heartbeat, so dead connections disappear on their own."
+        }
+      ]
+    },
+    {
+      "id": "eta-svc",
+      "kind": "ml-model",
+      "label": "ETA / Routing",
+      "x": 1350,
+      "y": 110,
+      "tech": "Road graph + traffic + ML correction",
+      "why": "Ranks candidate drivers by real road ETA (not straight-line distance) and supplies route distance/time for pricing.",
+      "alternatives": [
+        "Haversine distance — ignores rivers, one-ways, traffic"
+      ],
+      "tradeoffs": [
+        "Expensive per call → only for top-N candidates; cache by cell pair + time bucket"
+      ],
+      "concerns": [
+        {
+          "pillar": "failure",
+          "text": "Circuit breaker on the maps provider; when open, fall back to cached or historical ETAs."
+        },
+        {
+          "pillar": "performance",
+          "text": "Cache keyed by cell pair and time bucket; ML correction applied on top of the base route."
+        }
+      ]
+    },
+    {
+      "id": "maps-provider",
+      "kind": "third-party",
+      "label": "Maps Provider",
+      "x": 1620,
+      "y": 110,
+      "tech": "Google Maps / Mapbox / self-hosted OSRM",
+      "why": "Base routing and geocoding; build vs buy — buy first, self-host OSRM to cut cost at scale.",
+      "tradeoffs": [
+        "Per-call cost and rate limits",
+        "Outage → fallback estimates"
+      ],
+      "concerns": [
+        {
+          "pillar": "failure",
+          "text": "Vendor outages are expected: breaker plus cached routes. At scale, self-host OSRM to remove the dependency."
+        },
+        {
+          "pillar": "rate-limit",
+          "text": "Provider quotas apply; our cache and per-user limits keep us under them."
+        }
+      ]
+    },
+    {
+      "id": "payment-svc",
+      "kind": "service",
+      "label": "Payment Service",
+      "x": 1350,
+      "y": 220,
+      "why": "Consumes TripCompleted, captures the charge with idempotency key = trip_id, writes a double-entry ledger, schedules driver payouts. Isolated for PCI and blast radius.",
+      "alternatives": [
+        "Charging synchronously inside the trip-completion request — PSP latency/outages would block drivers from ending trips"
+      ],
+      "tradeoffs": [
+        "Asynchronous → 'payment pending' states and retries (saga with compensations)"
+      ],
+      "concerns": [
+        {
+          "pillar": "consistency",
+          "text": "Captures with idempotency key = trip_id, so duplicate TripCompleted events or retries never double-charge."
+        },
+        {
+          "pillar": "failure",
+          "text": "Saga: capture failures retry with backoff; after N attempts the ride is marked \"payment pending\" and the rider notified. Holds are released on cancellation (compensation)."
+        },
+        {
+          "pillar": "security",
+          "text": "PCI scope is isolated: card data never touches our servers — the PSP tokenises it."
+        },
+        {
+          "pillar": "api",
+          "text": "PSP webhooks are verified by signature and processed idempotently."
+        }
+      ]
+    },
+    {
+      "id": "payment-db",
+      "kind": "sql-db",
+      "label": "Payments & Ledger DB",
+      "x": 1620,
+      "y": 220,
+      "tech": "PostgreSQL (isolated)",
+      "why": "Money needs ACID, unique constraints for idempotency and an append-only audit trail.",
+      "alternatives": [
+        "Any eventually consistent store — unacceptable for balances"
+      ],
+      "concerns": [
+        {
+          "pillar": "data",
+          "text": "Double-entry ledger, append-only; balances are derived, never updated in place."
+        },
+        {
+          "pillar": "consistency",
+          "text": "Serializable isolation for balance-affecting transactions."
+        }
+      ]
+    },
+    {
+      "id": "psp",
+      "kind": "third-party",
+      "label": "Payment Gateway (PSP)",
+      "x": 1620,
+      "y": 330,
+      "tech": "Stripe / Razorpay / UPI",
+      "why": "Cards, wallets, UPI. Never store raw card data — tokens only.",
+      "tradeoffs": [
+        "Timeouts are ambiguous → always reconcile with idempotency keys and webhooks"
+      ],
+      "concerns": [
+        {
+          "pillar": "failure",
+          "text": "A timeout is ambiguous (did it charge?), so we reconcile by idempotency key and webhook rather than retrying blindly."
+        }
+      ]
+    },
+    {
+      "id": "stream-proc",
+      "kind": "worker",
+      "label": "Surge & Analytics Jobs",
+      "x": 1350,
+      "y": 660,
+      "tech": "Flink / Kafka Streams",
+      "why": "Aggregates demand (requests) and supply (available drivers) per H3 cell over sliding windows → surge multipliers; also feeds analytics.",
+      "alternatives": [
+        "Batch job every 15 min — too slow to react to demand spikes"
+      ],
+      "tradeoffs": [
+        "Must smooth across time/cells to avoid flapping prices",
+        "State checkpoints for exactly-once aggregates"
+      ],
+      "concerns": [
+        {
+          "pillar": "failure",
+          "text": "Checkpointed state gives exactly-once aggregates after a restart."
+        },
+        {
+          "pillar": "data",
+          "text": "Sliding windows of 2–5 minutes, smoothed across neighbouring cells so prices do not flap."
+        }
+      ]
+    },
+    {
+      "id": "history-store",
+      "kind": "object-storage",
+      "label": "Location History",
+      "x": 1350,
+      "y": 770,
+      "tech": "S3 (Parquet) / Cassandra",
+      "why": "~2 TB/day of pings for disputes, fraud checks, ETA model training. Append-only and cold — kept out of OLTP.",
+      "tradeoffs": [
+        "Query latency is high — fine for offline use"
+      ],
+      "concerns": [
+        {
+          "pillar": "data",
+          "text": "Partitioned by date and city in Parquet; moved to a cold tier after 30 days — the single biggest storage cost."
+        }
+      ]
+    },
+    {
+      "id": "warehouse",
+      "kind": "warehouse",
+      "label": "Analytics Warehouse",
+      "x": 1620,
+      "y": 660,
+      "tech": "BigQuery / ClickHouse",
+      "why": "Business metrics, city dashboards, experiment analysis, ML features.",
+      "concerns": [
+        {
+          "pillar": "data",
+          "text": "Analytics never query the OLTP databases; events arrive through Kafka."
+        }
+      ]
+    },
+    {
+      "id": "push",
+      "kind": "push-notification",
+      "label": "APNs / FCM / SMS",
+      "x": 540,
+      "y": 440,
+      "why": "Reach users whose app is backgrounded or disconnected (driver arrived, ride confirmed).",
+      "tradeoffs": [
+        "Best-effort, can be delayed"
+      ],
+      "concerns": [
+        {
+          "pillar": "failure",
+          "text": "Best-effort delivery — never the only channel for something that must arrive."
+        }
+      ]
+    },
+    {
+      "id": "cdn",
+      "kind": "cdn",
+      "label": "CDN",
+      "x": 270,
+      "y": 0,
+      "tech": "CloudFront / Cloudflare",
+      "why": "Map tiles, vehicle images and app bundles are served from edge locations close to users, so the origin only handles dynamic API traffic.",
+      "alternatives": [
+        "Serving assets from the app servers — wastes origin capacity and egress, slower for distant users"
+      ],
+      "tradeoffs": [
+        "Egress cost per GB",
+        "Stale assets unless URLs are versioned"
+      ],
+      "concerns": [
+        {
+          "pillar": "performance",
+          "text": "Edge cache hits take tens of milliseconds instead of a cross-country round trip."
+        },
+        {
+          "pillar": "scale",
+          "text": "Absorbs the rush-hour read spike for static content, so origin capacity is spent only on dynamic requests."
+        },
+        {
+          "pillar": "api",
+          "text": "Fingerprinted URLs (tiles/v3/…, app.3f9a.js): cache forever, invalidate by changing the URL."
+        }
+      ]
+    },
+    {
+      "id": "lb-api",
+      "kind": "load-balancer",
+      "label": "Load Balancer (API)",
+      "x": 270,
+      "y": 220,
+      "tech": "L7 · ALB / Envoy, multi-AZ",
+      "why": "Spreads REST traffic across stateless gateway instances in three availability zones, ejects unhealthy instances via health checks and terminates TLS.",
+      "alternatives": [
+        "DNS round robin — clients cache answers and there are no health checks",
+        "L4 load balancer — cheaper, but cannot route by path or apply HTTP-aware retries"
+      ],
+      "tradeoffs": [
+        "Must itself be redundant (managed, multi-AZ)",
+        "One more hop (~1 ms)"
+      ],
+      "concerns": [
+        {
+          "pillar": "scale",
+          "text": "Enables horizontal scaling: add gateway instances behind it and autoscale on request rate."
+        },
+        {
+          "pillar": "failure",
+          "text": "Health checks eject failed instances within seconds; connection draining gives zero-downtime deploys."
+        },
+        {
+          "pillar": "security",
+          "text": "TLS termination and WAF rules at the edge; internal traffic uses mTLS."
+        }
+      ]
+    },
+    {
+      "id": "lb-ws",
+      "kind": "load-balancer",
+      "label": "Load Balancer (WebSocket)",
+      "x": 270,
+      "y": 660,
+      "tech": "L4 · least-connections",
+      "why": "WebSocket connections live for hours, so new sockets must go to the gateway node with the fewest connections, not simply the next one in turn.",
+      "alternatives": [
+        "Round robin — ignores connection lifetime; nodes end up badly uneven after deploys"
+      ],
+      "tradeoffs": [
+        "Sticky by nature: draining a node means moving ~50k clients"
+      ],
+      "concerns": [
+        {
+          "pillar": "scale",
+          "text": "Least-connections keeps ~50k sockets per node evenly spread across ~40 nodes."
+        },
+        {
+          "pillar": "failure",
+          "text": "Deploys drain nodes gradually; clients reconnect with jittered backoff to avoid a reconnect storm."
+        }
+      ]
+    },
+    {
+      "id": "monitoring",
+      "kind": "monitoring",
+      "label": "Observability & Automation",
+      "x": 1620,
+      "y": 880,
+      "tech": "Prometheus · Grafana · OpenTelemetry · ELK",
+      "why": "Metrics, logs and traces from every component, plus alerting and deployment automation. It is how we know the SLOs hold, find where a slow request spent its time, and change the system safely.",
+      "alternatives": [
+        "Ad-hoc logging per service — no correlation across services, no alerting on user-facing symptoms"
+      ],
+      "tradeoffs": [
+        "Metric cardinality and log volume cost money — sample and set retention"
+      ],
+      "concerns": [
+        {
+          "pillar": "observability",
+          "text": "Metrics: RED (rate, errors, duration) per service plus business metrics — match rate, p99 time-to-match, offer acceptance, location lag, payment failures."
+        },
+        {
+          "pillar": "observability",
+          "text": "Logs: structured JSON with the request ID, centralised, PII scrubbed. Traces: OpenTelemetry from gateway to trip to matching."
+        },
+        {
+          "pillar": "observability",
+          "text": "Alerts fire on SLO burn (what riders feel), not on raw CPU."
+        },
+        {
+          "pillar": "operations",
+          "text": "CI/CD with canary releases and automatic rollback when error rate rises; feature flags for risky changes."
+        },
+        {
+          "pillar": "operations",
+          "text": "Infrastructure as code; autoscaling on request rate, connection count and consumer lag."
+        },
+        {
+          "pillar": "operations",
+          "text": "Game days: kill a city shard or a Kafka broker on purpose to prove failover works."
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-rider-api",
+      "from": "rider-app",
+      "to": "lb-api",
+      "label": "REST: estimate / request / cancel"
+    },
+    {
+      "id": "e-rider-ws",
+      "from": "ws-gateway",
+      "to": "rider-app",
+      "label": "push: driver location, status",
+      "async": true
+    },
+    {
+      "id": "e-driver-ws",
+      "from": "driver-app",
+      "to": "lb-ws",
+      "label": "WS: GPS every 4s · offers"
+    },
+    {
+      "id": "e-driver-api",
+      "from": "driver-app",
+      "to": "lb-api",
+      "label": "REST: accept / start / complete"
+    },
+    {
+      "id": "e-api-profile",
+      "from": "api-gateway",
+      "to": "profile-svc"
+    },
+    {
+      "id": "e-profile-db",
+      "from": "profile-svc",
+      "to": "profile-db"
+    },
+    {
+      "id": "e-api-pricing",
+      "from": "api-gateway",
+      "to": "pricing-svc",
+      "label": "fare estimate"
+    },
+    {
+      "id": "e-api-trip",
+      "from": "api-gateway",
+      "to": "trip-svc",
+      "label": "create ride / transitions"
+    },
+    {
+      "id": "e-pricing-eta",
+      "from": "pricing-svc",
+      "to": "eta-svc",
+      "label": "route km & minutes"
+    },
+    {
+      "id": "e-pricing-cache",
+      "from": "pricing-svc",
+      "to": "pricing-cache",
+      "label": "surge(cell) · save estimate"
+    },
+    {
+      "id": "e-eta-maps",
+      "from": "eta-svc",
+      "to": "maps-provider"
+    },
+    {
+      "id": "e-trip-db",
+      "from": "trip-svc",
+      "to": "trip-db",
+      "label": "conditional UPDATE + outbox"
+    },
+    {
+      "id": "e-trip-match",
+      "from": "trip-svc",
+      "to": "matching-svc",
+      "label": "find driver"
+    },
+    {
+      "id": "e-match-geo",
+      "from": "matching-svc",
+      "to": "geo-index",
+      "label": "nearby AVAILABLE (k-ring)"
+    },
+    {
+      "id": "e-match-eta",
+      "from": "matching-svc",
+      "to": "eta-svc",
+      "label": "rank by ETA"
+    },
+    {
+      "id": "e-match-lock",
+      "from": "matching-svc",
+      "to": "driver-state",
+      "label": "SET offer NX EX 15"
+    },
+    {
+      "id": "e-match-notify",
+      "from": "matching-svc",
+      "to": "notification-svc",
+      "label": "send offer"
+    },
+    {
+      "id": "e-notify-registry",
+      "from": "notification-svc",
+      "to": "conn-registry",
+      "label": "lookup node · publish"
+    },
+    {
+      "id": "e-registry-ws",
+      "from": "conn-registry",
+      "to": "ws-gateway",
+      "label": "deliver",
+      "async": true
+    },
+    {
+      "id": "e-notify-push",
+      "from": "notification-svc",
+      "to": "push",
+      "label": "offline fallback"
+    },
+    {
+      "id": "e-ws-location",
+      "from": "ws-gateway",
+      "to": "location-svc",
+      "label": "location pings"
+    },
+    {
+      "id": "e-location-geo",
+      "from": "location-svc",
+      "to": "geo-index",
+      "label": "upsert position (TTL 30s)"
+    },
+    {
+      "id": "e-location-kafka",
+      "from": "location-svc",
+      "to": "kafka",
+      "label": "driver-locations",
+      "async": true
+    },
+    {
+      "id": "e-tripdb-kafka",
+      "from": "trip-db",
+      "to": "kafka",
+      "label": "CDC: trip-events",
+      "async": true
+    },
+    {
+      "id": "e-kafka-stream",
+      "from": "kafka",
+      "to": "stream-proc",
+      "async": true
+    },
+    {
+      "id": "e-stream-surge",
+      "from": "stream-proc",
+      "to": "pricing-cache",
+      "label": "surge per cell"
+    },
+    {
+      "id": "e-stream-wh",
+      "from": "stream-proc",
+      "to": "warehouse",
+      "async": true
+    },
+    {
+      "id": "e-kafka-history",
+      "from": "kafka",
+      "to": "history-store",
+      "label": "archive pings",
+      "async": true
+    },
+    {
+      "id": "e-kafka-notify",
+      "from": "kafka",
+      "to": "notification-svc",
+      "label": "active-trip locations · status",
+      "async": true
+    },
+    {
+      "id": "e-kafka-payment",
+      "from": "kafka",
+      "to": "payment-svc",
+      "label": "TripCompleted",
+      "async": true
+    },
+    {
+      "id": "e-payment-psp",
+      "from": "payment-svc",
+      "to": "psp",
+      "label": "capture (idempotency key = trip_id)"
+    },
+    {
+      "id": "e-payment-db",
+      "from": "payment-svc",
+      "to": "payment-db",
+      "label": "payment + ledger"
+    },
+    {
+      "id": "e-lb-api",
+      "from": "lb-api",
+      "to": "api-gateway",
+      "label": "healthy instance"
+    },
+    {
+      "id": "e-lb-ws",
+      "from": "lb-ws",
+      "to": "ws-gateway",
+      "label": "least connections"
+    },
+    {
+      "id": "e-rider-cdn",
+      "from": "rider-app",
+      "to": "cdn",
+      "label": "map tiles, images"
+    }
+  ],
+  "flows": [
+    {
+      "id": "estimate",
+      "name": "1. Fare estimate",
+      "description": "Rider enters pickup and drop; we show price + pickup ETA per vehicle type.",
+      "steps": [
+        {
+          "edge": "e-rider-api",
+          "text": "Rider app calls POST /fare-estimates."
+        },
+        {
+          "edge": "e-lb-api",
+          "text": "The load balancer terminates TLS and forwards to a healthy gateway instance in any zone."
+        },
+        {
+          "edge": "e-api-pricing",
+          "text": "Gateway authenticates, rate-limits and routes to Pricing."
+        },
+        {
+          "edge": "e-pricing-eta",
+          "text": "Pricing asks ETA/Routing for road distance and duration (cached by cell pair)."
+        },
+        {
+          "edge": "e-eta-maps",
+          "text": "On cache miss, ETA service calls the maps provider."
+        },
+        {
+          "edge": "e-pricing-cache",
+          "text": "Pricing reads surge for the pickup H3 cell and stores the estimate snapshot (TTL 5 min) under estimate_id."
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "name": "2. Request & match a ride",
+      "description": "From tapping 'Book' to a driver being assigned — exactly once.",
+      "steps": [
+        {
+          "edge": "e-rider-api",
+          "text": "Rider calls POST /rides with estimate_id and an Idempotency-Key."
+        },
+        {
+          "edge": "e-lb-api",
+          "text": "The load balancer terminates TLS and forwards to a healthy gateway instance in any zone."
+        },
+        {
+          "edge": "e-api-trip",
+          "text": "Trip service creates the trip with status MATCHING."
+        },
+        {
+          "edge": "e-trip-db",
+          "text": "Trip row + outbox event written in one transaction."
+        },
+        {
+          "edge": "e-trip-match",
+          "text": "Trip service hands the trip to the city's matching shard."
+        },
+        {
+          "edge": "e-match-geo",
+          "text": "Matching reads AVAILABLE drivers of the right vehicle type from nearby H3 cells (k-ring)."
+        },
+        {
+          "edge": "e-match-eta",
+          "text": "Top candidates are ranked by real road ETA."
+        },
+        {
+          "edge": "e-match-lock",
+          "text": "Atomically reserve the best driver for this offer: SET offer:{driver} NX EX 15."
+        },
+        {
+          "edge": "e-match-notify",
+          "text": "Matching asks Notification to deliver the offer."
+        },
+        {
+          "edge": "e-notify-registry",
+          "text": "Notification finds which gateway node holds the driver's socket and publishes to it."
+        },
+        {
+          "edge": "e-registry-ws",
+          "text": "That gateway node receives the message."
+        },
+        {
+          "edge": "e-driver-ws",
+          "text": "Driver sees the offer with a 15 s countdown."
+        },
+        {
+          "edge": "e-driver-api",
+          "text": "Driver taps Accept → POST /offers/{id}/accept."
+        },
+        {
+          "edge": "e-lb-api",
+          "text": "The accept goes through the same load balancer to any gateway instance — they are stateless."
+        },
+        {
+          "edge": "e-api-trip",
+          "text": "Trip service attempts the assignment."
+        },
+        {
+          "edge": "e-trip-db",
+          "text": "One transaction: driver AVAILABLE→ON_TRIP and trip MATCHING→DRIVER_ASSIGNED, both conditional. 0 rows → 409, try next driver."
+        },
+        {
+          "edge": "e-tripdb-kafka",
+          "text": "CDC publishes DriverAssigned to trip-events."
+        },
+        {
+          "edge": "e-kafka-notify",
+          "text": "Notification consumes it…"
+        },
+        {
+          "edge": "e-rider-ws",
+          "text": "…and pushes driver details + ETA to the rider."
+        }
+      ]
+    },
+    {
+      "id": "tracking",
+      "name": "3. Location updates & live tracking",
+      "description": "The 250k writes/second path.",
+      "steps": [
+        {
+          "edge": "e-driver-ws",
+          "text": "Driver app sends {lat, lng, heading, speed, ts} every ~4 s over its WebSocket."
+        },
+        {
+          "edge": "e-lb-ws",
+          "text": "The WebSocket was opened through an L4 balancer that picked the least-loaded gateway node."
+        },
+        {
+          "edge": "e-ws-location",
+          "text": "Gateway forwards pings to the city's Location service partition."
+        },
+        {
+          "edge": "e-location-geo",
+          "text": "Location service validates and upserts the driver in the live geo index (moves H3 cell if needed, TTL 30 s)."
+        },
+        {
+          "edge": "e-location-kafka",
+          "text": "Every ping is also published to Kafka driver-locations, keyed by driver_id."
+        },
+        {
+          "edge": "e-kafka-notify",
+          "text": "For drivers on an active trip, a consumer forwards the position to the rider…"
+        },
+        {
+          "edge": "e-notify-registry",
+          "text": "…via the connection registry…"
+        },
+        {
+          "edge": "e-registry-ws",
+          "text": "…to the rider's gateway node…"
+        },
+        {
+          "edge": "e-rider-ws",
+          "text": "…and the rider's map moves (client interpolates between pings)."
+        },
+        {
+          "edge": "e-kafka-stream",
+          "text": "In parallel, the stream processor aggregates supply/demand per cell…"
+        },
+        {
+          "edge": "e-stream-surge",
+          "text": "…and writes surge multipliers to Redis."
+        },
+        {
+          "edge": "e-kafka-history",
+          "text": "Pings are archived to cold storage for disputes and ETA model training."
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "name": "4. Complete trip & pay",
+      "description": "Ending the trip must never block on the payment provider.",
+      "steps": [
+        {
+          "edge": "e-driver-api",
+          "text": "Driver taps Complete → POST /rides/{id}/complete."
+        },
+        {
+          "edge": "e-lb-api",
+          "text": "The load balancer terminates TLS and forwards to a healthy gateway instance in any zone."
+        },
+        {
+          "edge": "e-api-trip",
+          "text": "Trip service computes the final fare (upfront price unless route changed materially)."
+        },
+        {
+          "edge": "e-trip-db",
+          "text": "Conditional update IN_PROGRESS→COMPLETED; driver back to AVAILABLE; outbox row TripCompleted."
+        },
+        {
+          "edge": "e-tripdb-kafka",
+          "text": "CDC publishes TripCompleted."
+        },
+        {
+          "edge": "e-kafka-payment",
+          "text": "Payment service consumes it (at-least-once)."
+        },
+        {
+          "edge": "e-payment-psp",
+          "text": "Captures the charge with idempotency key = trip_id — duplicates are harmless."
+        },
+        {
+          "edge": "e-payment-db",
+          "text": "Writes the payment and double-entry ledger rows (rider, driver earnings, commission, tax)."
+        },
+        {
+          "edge": "e-kafka-notify",
+          "text": "Receipt and rating prompt are pushed to both apps."
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "id": "scale-out",
+      "title": "Scale out the stateless tiers, scale up the data tier first",
+      "nodes": [
+        "api-gateway",
+        "trip-svc",
+        "pricing-svc",
+        "profile-svc",
+        "trip-db"
+      ],
+      "how": "Gateways and services are stateless, so we add instances (horizontal). Databases start on bigger machines (vertical) because that avoids distributed-data problems — until the numbers force sharding."
+    },
+    {
+      "id": "stateless",
+      "title": "Keep the web tier stateless",
+      "nodes": [
+        "api-gateway",
+        "trip-svc",
+        "pricing-svc",
+        "profile-svc",
+        "notification-svc"
+      ],
+      "how": "No session state in services: identity is a JWT validated at the gateway, and state lives in PostgreSQL and Redis. Any instance can serve any request, so autoscaling and deploys are trivial. The WebSocket tier is the deliberate exception and uses a connection registry."
+    },
+    {
+      "id": "load-balancers",
+      "title": "Load balancers in front of every replicated tier",
+      "nodes": [
+        "lb-api",
+        "lb-ws",
+        "api-gateway",
+        "ws-gateway"
+      ],
+      "how": "An L7 balancer for REST (path routing, TLS, health checks) and an L4 least-connections balancer for long-lived WebSockets."
+    },
+    {
+      "id": "redundancy",
+      "title": "Redundancy at every tier",
+      "nodes": [
+        "lb-api",
+        "lb-ws",
+        "api-gateway",
+        "ws-gateway",
+        "trip-db",
+        "kafka",
+        "geo-index",
+        "matching-svc"
+      ],
+      "how": "N+1 instances across three zones, a synchronous database standby, Kafka replication factor 3, Redis replicas, and a hot standby per matching shard. No box on the diagram is a single point of failure."
+    },
+    {
+      "id": "replication",
+      "title": "Replicate the databases",
+      "nodes": [
+        "trip-db",
+        "profile-db",
+        "payment-db"
+      ],
+      "how": "Primary for writes, a synchronous standby for failover (RPO ≈ 0), async read replicas for history and support. The author of a change reads from the primary for a few seconds (read-your-writes)."
+    },
+    {
+      "id": "cache",
+      "title": "Cache what you safely can",
+      "nodes": [
+        "pricing-cache",
+        "geo-index",
+        "driver-state",
+        "profile-svc"
+      ],
+      "how": "Surge, estimates, profiles, live locations and offer locks are in Redis. Balances and trip state are not cached — they must be exact."
+    },
+    {
+      "id": "cdn",
+      "title": "Static assets on a CDN",
+      "nodes": [
+        "cdn",
+        "rider-app"
+      ],
+      "how": "Map tiles, images and app bundles come from the edge with versioned URLs; the origin serves only dynamic API traffic."
+    },
+    {
+      "id": "regions",
+      "title": "Multiple data centres",
+      "nodes": [
+        "lb-api",
+        "trip-db",
+        "kafka",
+        "matching-svc"
+      ],
+      "how": "Cell-based: each region serves its own cities end to end. GeoDNS routes users; trips replicate asynchronously to a standby region for disaster recovery; profiles replicate globally."
+    },
+    {
+      "id": "queues",
+      "title": "Decouple with a message queue",
+      "nodes": [
+        "kafka",
+        "location-svc",
+        "payment-svc",
+        "notification-svc",
+        "stream-proc"
+      ],
+      "how": "Producers publish facts (DriverLocation, TripCompleted); consumers — payments, notifications, surge, history — scale and fail independently. A slow consumer never slows a rider request."
+    },
+    {
+      "id": "async-writes",
+      "title": "Take heavy writes off the database (async)",
+      "nodes": [
+        "location-svc",
+        "geo-index",
+        "kafka",
+        "history-store"
+      ],
+      "how": "250k location writes a second would overwhelm PostgreSQL (WAL, indexes, vacuum on every row). The current position goes to memory, the stream goes to Kafka, and history is written in batches by a consumer. SQS or Pub/Sub could do the buffering; Kafka adds replay and fan-out."
+    },
+    {
+      "id": "sharding",
+      "title": "Shard the data tier",
+      "nodes": [
+        "trip-db",
+        "geo-index",
+        "matching-svc"
+      ],
+      "how": "Shard by city: the most common queries and the assignment transaction stay inside one shard, and an outage in one city stays there."
+    },
+    {
+      "id": "resharding",
+      "title": "Plan for resharding and hot spots",
+      "nodes": [
+        "trip-db",
+        "geo-index"
+      ],
+      "how": "Many logical shards on fewer physical nodes, so growth means moving shards, not rehashing rows. Hot spots (airports, stadiums — our celebrity problem) get finer cells, dedicated queues and pre-scaled capacity."
+    },
+    {
+      "id": "denormalize",
+      "title": "Avoid cross-shard joins with deliberate denormalisation",
+      "nodes": [
+        "trip-db",
+        "warehouse"
+      ],
+      "how": "The trip row copies driver name, vehicle and plate. Updates to those fields flow through events. Analytical joins happen in the warehouse, never in the OLTP path."
+    },
+    {
+      "id": "split",
+      "title": "Split into services where scale or risk differ",
+      "nodes": [
+        "location-svc",
+        "matching-svc",
+        "payment-svc"
+      ],
+      "how": "Location ingestion (1000× the load), matching (latency-critical, in memory) and payments (compliance, isolation) are separate deployables. The rest could start as one modular service."
+    },
+    {
+      "id": "versioning",
+      "title": "Versioned, idempotent APIs",
+      "nodes": [
+        "api-gateway",
+        "ws-gateway",
+        "trip-svc",
+        "payment-svc"
+      ],
+      "how": "/v1 URLs with additive-only changes; /v2 for breaking changes while v1 lives on. Versioned WebSocket envelopes. Idempotency keys on every state-changing call and on payment captures."
+    },
+    {
+      "id": "rate-limits",
+      "title": "Rate limiting where load or cost spikes",
+      "nodes": [
+        "api-gateway",
+        "pricing-svc",
+        "maps-provider"
+      ],
+      "how": "Per-rider token buckets on ride requests and estimates stop retry storms; strict limits on OTP/SMS because each costs money; our own caching keeps us under the maps provider quota."
+    },
+    {
+      "id": "failure",
+      "title": "Designed for failure",
+      "nodes": [
+        "eta-svc",
+        "maps-provider",
+        "payment-svc",
+        "psp",
+        "notification-svc",
+        "matching-svc"
+      ],
+      "how": "Timeouts everywhere, retries with backoff and jitter, circuit breakers with fallbacks (cached ETAs, 1.0× surge), sagas with compensation for payments, TTL-based lock recovery for matching."
+    },
+    {
+      "id": "security",
+      "title": "Security at the edges and on sensitive data",
+      "nodes": [
+        "lb-api",
+        "api-gateway",
+        "payment-svc",
+        "profile-db"
+      ],
+      "how": "TLS at the edge and mTLS inside, JWT validation at the gateway, PII encrypted at rest, card data tokenised by the PSP so PCI scope stays small."
+    },
+    {
+      "id": "observe",
+      "title": "Monitor everything, automate everything",
+      "nodes": [
+        "monitoring",
+        "kafka",
+        "api-gateway"
+      ],
+      "how": "RED metrics and business metrics, centralised structured logs, end-to-end traces, SLO-based alerts; canary deploys with automatic rollback, infrastructure as code, autoscaling on real signals."
+    }
+  ]
+}

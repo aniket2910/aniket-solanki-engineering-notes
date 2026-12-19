@@ -1,0 +1,34 @@
+{
+  "title": "Social Media Feed (Instagram / Twitter)",
+  "summary": "Post, follow and a ranked home feed with fan-out on write vs read, media at scale and celebrity hot keys.",
+  "examples": [
+    "Instagram",
+    "Twitter/X",
+    "Facebook"
+  ],
+  "status": "planned",
+  "difficulty": "Hard",
+  "tags": [
+    "feed",
+    "fan-out",
+    "media",
+    "ranking"
+  ],
+  "requirements": {
+    "functional": [],
+    "nonFunctional": []
+  },
+  "relatedFundamentals": [
+    "back-of-envelope-estimation",
+    "caching",
+    "redis",
+    "nosql-deep-dive",
+    "message-queues-and-kafka",
+    "batch-and-stream-processing",
+    "cdn-and-object-storage",
+    "web-clients",
+    "messaging-and-scaling-patterns",
+    "scaling-thresholds-and-decisions",
+    "security-in-system-design"
+  ]
+}

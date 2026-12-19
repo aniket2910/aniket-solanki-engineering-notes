@@ -1,0 +1,22 @@
+.pb-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: -24px 0 56px; }
+.pb-section { scroll-margin-top: calc(var(--header-h) + 24px); }
+.pb-section + .pb-section { margin-top: 72px; }
+.pb-section__head { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: baseline; padding-bottom: 16px; border-bottom: 1px solid var(--line-strong); }
+.pb-section__num { font: 500 14px var(--mono); color: var(--accent); }
+.pb-section__head h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.025em; }
+.pb-section__head p { margin-top: 6px; font-size: 16px; color: var(--ink-3); }
+.pb-section__count { font: 500 13px var(--mono); color: var(--ink-4); }
+.pb-list { list-style: none; margin: 0; padding: 0; }
+.pb-item { border-bottom: 1px solid var(--line); }
+.pb-item__row { display: grid; grid-template-columns: 44px 1fr; align-items: center; }
+.pb-item__check { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 7px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--bg); cursor: pointer; transition: all 0.15s var(--ease); }
+.pb-item.is-checked .pb-item__check { background: var(--accent); border-color: var(--accent); }
+.pb-item__title { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; border: 0; background: none; text-align: left; font-size: 17px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.pb-item.is-checked .pb-item__title { color: var(--ink-3); }
+.pb-item__chevron { flex: none; color: var(--ink-4); transition: transform 0.2s var(--ease); }
+.pb-item.is-open .pb-item__chevron { transform: rotate(90deg); }
+.pb-item__body { padding: 0 0 20px 44px; font-size: 15.5px; color: var(--ink-2); line-height: 1.6; animation: fade-in 0.2s var(--ease); }
+.pb-item__say { margin: 12px 0 0; padding: 12px 16px; border-left: 2px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--r-s) var(--r-s) 0; color: var(--ink); font-size: 15px; }
+.pb-item__link { display: inline-block; margin-top: 12px; font-size: 14px; }
+@keyframes fade-in { from { opacity: 0; } }
+@media (max-width: 600px) { .pb-section__head { grid-template-columns: 32px 1fr auto; } .pb-item__body { padding-left: 0; } }

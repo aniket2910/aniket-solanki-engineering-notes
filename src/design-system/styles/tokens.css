@@ -1,0 +1,79 @@
+/* Design tokens: every colour, radius, shadow and font. Tailwind reads them through theme.css. */
+:root {
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, monospace;
+
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --fill: #f4f4f1;
+  --fill-strong: #ebebe7;
+  --line: rgb(0 0 0 / 0.07);
+  --line-strong: rgb(0 0 0 / 0.13);
+
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  --ink-3: #6e6e73;
+  --ink-4: #8e8e93;
+
+  --accent: #2f6f4f;
+  --accent-soft: rgb(47 111 79 / 0.1);
+  --link: #2f6f4f;
+  --danger: #c4372c;
+  --note: #fdf6d8;
+  --note-ink: #5a4a12;
+
+  --viz-1: #3b7d5c;
+  --viz-2: #c0782b;
+  --viz-3: #4b6fae;
+  --viz-4: #a8526e;
+  --viz-5: #7a6bb5;
+
+  --canvas: #f7f7f4;
+  --canvas-dot: #dcdcd6;
+
+  --shadow-s: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-island: 0 0 0 1px var(--line), 0 6px 24px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.04);
+
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 20px;
+  --header-h: 52px;
+  --subheader-h: 52px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0b0b0b;
+  --surface: #161616;
+  --fill: #1d1d1d;
+  --fill-strong: #2a2a2a;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+
+  --ink: #f5f5f7;
+  --ink-2: #d2d2d7;
+  --ink-3: #a1a1a6;
+  --ink-4: #7c7c80;
+
+  --accent: #6fcf97;
+  --accent-soft: rgb(111 207 151 / 0.12);
+  --link: #6fcf97;
+  --danger: #ff6961;
+  --note: #2e2a1a;
+  --note-ink: #efe2a8;
+
+  --viz-1: #6fcf97;
+  --viz-2: #f0a35e;
+  --viz-3: #7fa6ef;
+  --viz-4: #e58aa8;
+  --viz-5: #b0a2f0;
+
+  --canvas: #0f0f0f;
+  --canvas-dot: #262626;
+
+  --shadow-s: none;
+  --shadow-island: 0 0 0 1px var(--line), 0 10px 30px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}

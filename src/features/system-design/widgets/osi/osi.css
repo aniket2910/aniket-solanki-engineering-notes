@@ -1,0 +1,15 @@
+.osi { display: grid; grid-template-columns: 240px 1fr; gap: 20px; }
+.osi__stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.osi__layer { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 8px; background: var(--fill); font-size: 13px; transition: background 0.2s, color 0.2s; }
+.osi__layer.is-active { background: var(--accent); color: var(--bg); }
+.osi__layer.is-active .osi__n, .osi__layer.is-active .osi__pdu { color: var(--bg); }
+.osi__layer.is-done { opacity: 0.55; }
+.osi__n { font: 600 11px var(--mono); color: var(--ink-4); }
+.osi__name { font-weight: 500; }
+.osi__pdu { font-size: 11px; color: var(--ink-4); }
+.osi__packet { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 14px; }
+.osi__hdr, .osi__payload { padding: 6px 9px; border-radius: 6px; font: 600 11.5px var(--mono); animation: w-pop 0.25s var(--ease); }
+.osi__hdr { background: var(--viz-3); color: #fff; }
+.osi__payload { background: var(--viz-1); color: #fff; }
+.osi__title { font-size: 16px; margin-bottom: 4px; }
+@media (max-width: 640px) { .osi { grid-template-columns: 1fr; } }

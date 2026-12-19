@@ -1,0 +1,87 @@
+/* Canvas: full-bleed paper with floating islands (library, toolbar, sheet, walkthrough). */
+.canvas { position: relative; flex: 1; min-height: 0; background: var(--canvas); }
+.stage { position: absolute; inset: 0; }
+.stage .react-flow__viewport { transition: opacity 0.2s var(--ease); }
+.stage.is-fitting .react-flow__viewport { opacity: 0; }
+
+.react-flow {
+  --xy-background-color: var(--canvas);
+  --xy-background-pattern-color: var(--canvas-dot);
+  --xy-edge-stroke: var(--ink-4);
+  --xy-edge-stroke-width: 1.25;
+  --xy-edge-stroke-selected: var(--ink);
+  --xy-edge-label-background-color: var(--canvas);
+  --xy-edge-label-color: var(--ink-3);
+  --xy-connectionline-stroke: var(--accent);
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--fill);
+  --xy-controls-button-color: var(--ink-2);
+  --xy-controls-button-color-hover: var(--ink);
+  --xy-controls-button-border-color: var(--line);
+  --xy-controls-box-shadow: var(--shadow-island);
+}
+.react-flow__controls { border-radius: var(--r-s); overflow: hidden; }
+.react-flow__controls-button svg { fill: currentColor; }
+.react-flow__edge-text { font-size: 10.5px; font-weight: 500; }
+/* Reference boards stay quiet: labels appear on hover, selection, or when a flow is playing. */
+.canvas--reference .react-flow__edge-textwrapper { opacity: 0; transition: opacity 0.15s; }
+.canvas--reference .react-flow__edge:hover .react-flow__edge-textwrapper,
+.canvas--reference .react-flow__edge.selected .react-flow__edge-textwrapper,
+.canvas--reference .react-flow__edge.edge--current .react-flow__edge-textwrapper { opacity: 1; }
+.react-flow__edge.edge--async .react-flow__edge-path { stroke-dasharray: 5 4; }
+.react-flow__edge.edge--dim { opacity: 0.12; }
+.react-flow__edge.edge--flow .react-flow__edge-path { stroke: var(--ink-2); stroke-width: 1.6; }
+.react-flow__edge.edge--current .react-flow__edge-path { stroke: var(--accent); stroke-width: 2.4; }
+.react-flow__edge.edge--current .react-flow__edge-text { fill: var(--accent); font-weight: 600; }
+
+/* Node */
+.node {
+  display: flex; align-items: center; gap: 10px; width: 188px; padding: 9px 12px 9px 9px;
+  border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-s); transition: opacity 0.25s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.node:hover { box-shadow: 0 4px 14px rgb(0 0 0 / 0.08); }
+.node.is-selected { border-color: var(--ink); box-shadow: 0 0 0 3px var(--accent-soft); }
+.node.is-dimmed { opacity: 0.22; }
+.node.is-focused { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.node__icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--fill); color: var(--ink-2); }
+.node.is-focused .node__icon { background: var(--accent-soft); color: var(--accent); }
+.node__text { display: flex; flex-direction: column; min-width: 0; }
+.node__label { font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.node__caption { font-size: 11px; line-height: 1.3; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.node--note { width: 220px; padding: 12px 14px; background: var(--note); border-color: transparent; color: var(--note-ink); }
+.node--note .node__label { color: var(--note-ink); font-weight: 500; white-space: pre-wrap; }
+.node__handle { width: 8px !important; height: 8px !important; min-width: 0 !important; background: var(--surface) !important; border: 1.5px solid var(--ink-3) !important; opacity: 0; transition: opacity 0.15s; }
+.canvas--practice .node:hover .node__handle, .canvas--practice .react-flow__node.selected .node__handle, .react-flow.connecting .node__handle { opacity: 1; }
+
+/* Islands */
+.toolbar { position: absolute; top: 12px; inset-inline: 12px; margin-inline: auto; width: fit-content; max-width: calc(100% - 24px); z-index: 5; display: flex; align-items: center; gap: 2px; padding: 4px; }
+.timer { display: flex; align-items: center; gap: 2px; }
+.timer__read { display: flex; flex-direction: column; align-items: flex-start; padding: 0 6px 0 2px; line-height: 1.1; }
+.timer__clock { font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
+.timer__phase { font-size: 10.5px; color: var(--ink-3); }
+.timer.is-low .timer__clock { color: var(--danger); }
+
+.library { position: absolute; top: 12px; left: 12px; bottom: 64px; z-index: 5; width: 216px; display: flex; flex-direction: column; overflow: hidden; animation: fade-in 0.2s var(--ease); }
+.library__search { display: flex; align-items: center; gap: 8px; margin: 8px; padding: 0 10px; height: 34px; border-radius: var(--r-s); background: var(--fill); color: var(--ink-3); }
+.library__search input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 13px; outline: none; color: var(--ink); }
+.library__list { flex: 1; overflow-y: auto; padding: 0 6px 10px; }
+.library__group { margin: 12px 8px 4px; font-size: 11px; font-weight: 600; color: var(--ink-4); }
+.library__item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 7px; background: none; font-size: 13px; color: var(--ink-2); text-align: left; cursor: grab; }
+.library__item:hover { background: var(--fill); color: var(--ink); }
+.library__item:active { cursor: grabbing; }
+.library__item svg { color: var(--ink-3); flex: none; }
+.library__empty { padding: 12px 8px; font-size: 13px; color: var(--ink-3); }
+
+.walkthrough { position: absolute; bottom: 16px; inset-inline: 12px; margin-inline: auto; width: fit-content; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; max-width: calc(100% - 24px); animation: rise-in 0.25s var(--ease); }
+.walkthrough__label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.walkthrough__flows { display: flex; gap: 6px; overflow-x: auto; }
+.walkthrough--playing { width: min(640px, calc(100% - 24px)); padding: 10px 8px; gap: 6px; }
+.walkthrough__body { flex: 1; min-width: 0; padding: 0 6px; }
+.walkthrough__meta { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--accent); }
+.walkthrough__text { font-size: 14px; line-height: 1.4; color: var(--ink); margin-top: 2px; min-height: 2.8em; }
+
+.canvas__hint { position: absolute; top: 16px; inset-inline: 0; margin-inline: auto; width: fit-content; z-index: 4; margin-block: 0; padding: 6px 14px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-island); font-size: 13px; color: var(--ink-3); pointer-events: none; }
+.canvas__empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; pointer-events: none; color: var(--ink-4); font-size: 14px; max-width: 340px; margin: auto; }
+.canvas__empty-title { font: 600 22px var(--font-display); color: var(--ink-3); }
+

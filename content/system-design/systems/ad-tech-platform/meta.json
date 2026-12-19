@@ -1,0 +1,34 @@
+{
+  "title": "Ad Tech Platform (Real-time Bidding)",
+  "summary": "Ad serving under 100ms, real-time bidding, budget pacing, click/impression counting and fraud detection.",
+  "examples": [
+    "Google Ads",
+    "Meta Ads",
+    "The Trade Desk"
+  ],
+  "status": "planned",
+  "difficulty": "Hard",
+  "tags": [
+    "low-latency",
+    "counting",
+    "streaming",
+    "analytics"
+  ],
+  "requirements": {
+    "functional": [],
+    "nonFunctional": []
+  },
+  "relatedFundamentals": [
+    "batch-and-stream-processing",
+    "message-queues-and-kafka",
+    "storage-engines",
+    "redis",
+    "rate-limiting",
+    "change-data-capture",
+    "back-of-envelope-estimation",
+    "messaging-and-scaling-patterns",
+    "resilience-patterns",
+    "scaling-thresholds-and-decisions",
+    "security-in-system-design"
+  ]
+}

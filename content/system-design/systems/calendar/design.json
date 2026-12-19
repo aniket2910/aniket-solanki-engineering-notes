@@ -1,0 +1,1098 @@
+{
+  "nodes": [
+    {
+      "id": "estimates",
+      "kind": "note",
+      "label": "Peak: ~100k week-view reads/s · ~15k event writes/s · reminder bursts ~300k/s at :00/:30 · ~1 PB over 5 years",
+      "x": 0,
+      "y": 1000
+    },
+    {
+      "id": "known-gaps",
+      "kind": "note",
+      "label": "Known gaps (v3): fan-out on write hurts 50k-guest events · guest copies can drift · busy cache stale for seconds · whole-event ETag conflicts · push reminders not guaranteed",
+      "x": 620,
+      "y": 1000
+    },
+    {
+      "id": "mobile",
+      "kind": "client-mobile",
+      "label": "Mobile app",
+      "x": 0,
+      "y": 240,
+      "tech": "iOS / Android",
+      "why": "Offline-capable client: caches a few months of instances locally and syncs deltas with a sync token.",
+      "alternatives": [
+        "Thin client that always fetches — breaks offline and wastes battery"
+      ],
+      "tradeoffs": [
+        "Local cache means handling offline edit conflicts (ETags)"
+      ],
+      "concerns": [
+        {
+          "pillar": "failure",
+          "text": "Schedules local notifications as a backup to server push reminders."
+        },
+        {
+          "pillar": "api",
+          "text": "Sends If-Match: <etag> on updates; on 412 refetches and merges."
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "kind": "client-web",
+      "label": "Web app",
+      "x": 0,
+      "y": 440,
+      "tech": "SPA",
+      "why": "Most-used surface at work; keeps a WebSocket open for change tickles.",
+      "concerns": [
+        {
+          "pillar": "performance",
+          "text": "Week view rendered from one ranged call with singleEvents=true."
+        }
+      ]
+    },
+    {
+      "id": "caldav",
+      "kind": "client-web",
+      "label": "Other calendar apps",
+      "x": 0,
+      "y": 640,
+      "tech": "CalDAV / ICS",
+      "why": "Outlook, Apple Calendar and others sync via open standards, so we must speak iCalendar and CalDAV.",
+      "alternatives": [
+        "Proprietary API only — locks out users on other clients"
+      ],
+      "tradeoffs": [
+        "Standards limit what fields we can round-trip"
+      ]
+    },
+    {
+      "id": "cdn",
+      "kind": "cdn",
+      "label": "CDN",
+      "x": 300,
+      "y": 60,
+      "tech": "CloudFront / Cloud CDN",
+      "why": "Serves the web app bundle and static assets close to users.",
+      "concerns": [
+        {
+          "pillar": "performance",
+          "text": "Versioned, immutable asset URLs cached for a year."
+        }
+      ]
+    },
+    {
+      "id": "lb",
+      "kind": "load-balancer",
+      "label": "Load balancer",
+      "x": 300,
+      "y": 440,
+      "tech": "L7 (REST/CalDAV) + L4 (WS)",
+      "why": "Spreads traffic over gateway instances in several zones; health-checks remove bad ones.",
+      "concerns": [
+        {
+          "pillar": "failure",
+          "text": "Multi-zone; unhealthy targets drained automatically."
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "kind": "auth",
+      "label": "Auth (OAuth 2.0)",
+      "x": 560,
+      "y": 60,
+      "tech": "OIDC provider",
+      "why": "Issues scoped tokens for first- and third-party apps (calendar.readonly, freebusy).",
+      "tradeoffs": [
+        "Narrow scopes add friction for integrators"
+      ],
+      "concerns": [
+        {
+          "pillar": "security",
+          "text": "Third-party apps get only the scopes the user granted."
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "kind": "api-gateway",
+      "label": "API gateway",
+      "x": 560,
+      "y": 320,
+      "tech": "Envoy / managed gateway",
+      "why": "Single entry: token validation, rate limits, routing, request IDs.",
+      "alternatives": [
+        "Each service exposed directly — duplicated auth and limits"
+      ],
+      "tradeoffs": [
+        "Extra hop (~1–2 ms)"
+      ],
+      "concerns": [
+        {
+          "pillar": "api",
+          "text": "Routes /v1 and /v2 side by side; additive changes only within a version."
+        },
+        {
+          "pillar": "rate-limit",
+          "text": "Per-user and per-app limits; invite creation limited per sender to curb spam."
+        },
+        {
+          "pillar": "security",
+          "text": "Validates OAuth tokens once; services trust the propagated identity."
+        },
+        {
+          "pillar": "observability",
+          "text": "Stamps a request ID carried through Kafka headers to every consumer."
+        }
+      ]
+    },
+    {
+      "id": "push-gw",
+      "kind": "websocket-gateway",
+      "label": "Push gateway",
+      "x": 560,
+      "y": 620,
+      "tech": "WebSocket",
+      "why": "Holds web connections and sends payload-free 'calendar changed' tickles.",
+      "alternatives": [
+        "Clients poll for changes — billions of empty requests"
+      ],
+      "tradeoffs": [
+        "Stateful tier; needs a connection registry"
+      ],
+      "concerns": [
+        {
+          "pillar": "scale",
+          "text": "Stateful exception: connection registry maps user → gateway node."
+        },
+        {
+          "pillar": "failure",
+          "text": "Missed tickles are harmless — the next delta sync catches up."
+        }
+      ]
+    },
+    {
+      "id": "event-svc",
+      "kind": "service",
+      "label": "Event service",
+      "x": 900,
+      "y": 160,
+      "tech": "Go / Java",
+      "why": "CRUD for events, recurrence edits (this / following / all), ETag checks; writes event + outbox in one transaction.",
+      "alternatives": [
+        "Separate services per entity — splits transactions that must be atomic"
+      ],
+      "tradeoffs": [
+        "Owns the trickiest logic (series splits) in one place"
+      ],
+      "concerns": [
+        {
+          "pillar": "api",
+          "text": "Idempotency-Key on create; If-Match ETag on update → 412 on stale edits."
+        },
+        {
+          "pillar": "consistency",
+          "text": "'This and following' ends the old series and creates the new one in a single transaction."
+        },
+        {
+          "pillar": "data",
+          "text": "Outbox row written with the change — no dual write to Kafka."
+        },
+        {
+          "pillar": "scale",
+          "text": "Stateless; routes to the shard owning calendar_id."
+        }
+      ]
+    },
+    {
+      "id": "freebusy-svc",
+      "kind": "service",
+      "label": "Free/busy service",
+      "x": 900,
+      "y": 360,
+      "why": "Merges busy intervals for N people and ranks slots inside each person's working hours in their own zone.",
+      "alternatives": [
+        "Query every calendar's instances on demand — cross-shard fan-out on the hot path"
+      ],
+      "tradeoffs": [
+        "Seconds of staleness after edits; fine for suggestions"
+      ],
+      "concerns": [
+        {
+          "pillar": "security",
+          "text": "Checks ACL per user; returns 'unknown', never 'free', when not allowed."
+        },
+        {
+          "pillar": "failure",
+          "text": "Cache miss or outage → falls back to instance tables (slower)."
+        }
+      ]
+    },
+    {
+      "id": "sync-svc",
+      "kind": "service",
+      "label": "Sync service",
+      "x": 900,
+      "y": 560,
+      "tech": "incl. CalDAV adapter",
+      "why": "Delta sync by sync token; maps CalDAV REPORT/PUT onto the same model.",
+      "tradeoffs": [
+        "Tombstones must be kept until tokens expire"
+      ],
+      "concerns": [
+        {
+          "pillar": "api",
+          "text": "Expired sync token → 410 Gone → client does a full resync."
+        },
+        {
+          "pillar": "performance",
+          "text": "Reads change_log by (calendar_id, seq > token) — one index range."
+        }
+      ]
+    },
+    {
+      "id": "events-db",
+      "kind": "sql-db",
+      "label": "Events DB",
+      "x": 1240,
+      "y": 160,
+      "tech": "Spanner / sharded PostgreSQL",
+      "why": "Source of truth: events, overrides, attendees, change_log and outbox, sharded by calendar_id.",
+      "alternatives": [
+        "Document store — fine for single events, weak for multi-row series edits",
+        "Single PostgreSQL — runs out at ~1 PB"
+      ],
+      "tradeoffs": [
+        "Cross-calendar operations are async (guest copies) rather than transactional"
+      ],
+      "concerns": [
+        {
+          "pillar": "data",
+          "text": "Stores wall-clock time + IANA zone; UTC is derived per instance."
+        },
+        {
+          "pillar": "scale",
+          "text": "Sharded by calendar_id; hot shared calendars get extra replicas."
+        },
+        {
+          "pillar": "failure",
+          "text": "Synchronous standby per shard; reads served from replicas during failover."
+        }
+      ]
+    },
+    {
+      "id": "instances",
+      "kind": "sql-db",
+      "label": "Instance index",
+      "x": 1240,
+      "y": 360,
+      "tech": "same shards",
+      "why": "Materialised occurrences for a rolling 1–2 year window, indexed on (calendar_id, start_utc) for fast range reads.",
+      "alternatives": [
+        "Expand RRULEs on every read — CPU on every view",
+        "Store every occurrence forever — infinite series"
+      ],
+      "tradeoffs": [
+        "Derived data to keep in sync; far-future queries expand lazily"
+      ],
+      "concerns": [
+        {
+          "pillar": "performance",
+          "text": "Week view = one index range scan per calendar."
+        },
+        {
+          "pillar": "consistency",
+          "text": "Derived from rules + overrides; can always be rebuilt."
+        }
+      ]
+    },
+    {
+      "id": "busy-cache",
+      "kind": "cache",
+      "label": "Busy-interval cache",
+      "x": 1240,
+      "y": 560,
+      "tech": "Redis",
+      "why": "Per-user sorted busy intervals for the next ~8 weeks, no titles.",
+      "tradeoffs": [
+        "Stale for a few seconds after an edit"
+      ],
+      "concerns": [
+        {
+          "pillar": "performance",
+          "text": "10 users' availability in one pipelined round trip."
+        },
+        {
+          "pillar": "security",
+          "text": "Holds only intervals — free/busy is a separate privacy level."
+        }
+      ]
+    },
+    {
+      "id": "reminder-store",
+      "kind": "nosql-db",
+      "label": "Reminder buckets",
+      "x": 1240,
+      "y": 760,
+      "tech": "Bigtable / Cassandra",
+      "why": "Reminders keyed by fire-minute bucket so a worker reads 'everything due at 10:00' in one scan.",
+      "alternatives": [
+        "DB poll for 'due now' — huge scan exactly at :00"
+      ],
+      "concerns": [
+        {
+          "pillar": "scale",
+          "text": "Partitioned by (bucket, user hash) so a :00 bucket spreads across nodes."
+        }
+      ]
+    },
+    {
+      "id": "kafka",
+      "kind": "stream",
+      "label": "Change events",
+      "x": 1560,
+      "y": 160,
+      "tech": "Kafka",
+      "why": "Outbox/CDC feed of every event change; four independent consumers.",
+      "alternatives": [
+        "Service calls each consumer synchronously — slow writes, tight coupling"
+      ],
+      "tradeoffs": [
+        "Consumers lag by seconds; owner reads their own writes from the primary"
+      ],
+      "concerns": [
+        {
+          "pillar": "api",
+          "text": "Messages are {type, v, payload} with a schema registry."
+        },
+        {
+          "pillar": "failure",
+          "text": "At-least-once; every consumer is idempotent and has a DLQ."
+        }
+      ]
+    },
+    {
+      "id": "expander",
+      "kind": "worker",
+      "label": "Recurrence expander",
+      "x": 1560,
+      "y": 360,
+      "why": "Turns rules + overrides into instances for the window, refreshes busy intervals, extends the horizon nightly.",
+      "tradeoffs": [
+        "Bug here shows wrong times — canary by time zone"
+      ],
+      "concerns": [
+        {
+          "pillar": "operations",
+          "text": "Re-runs affected zones automatically when the tz database updates."
+        }
+      ]
+    },
+    {
+      "id": "invite-svc",
+      "kind": "service",
+      "label": "Invite service",
+      "x": 1560,
+      "y": 560,
+      "why": "Fans organizer edits out to guest copies; RSVPs flow back; external guests get iMIP email.",
+      "alternatives": [
+        "Shared event referenced by all guests — every week view reads organizers' shards"
+      ],
+      "tradeoffs": [
+        "Write amplification for huge events; copies converge asynchronously"
+      ],
+      "concerns": [
+        {
+          "pillar": "consistency",
+          "text": "Copies apply only higher sequence numbers — retries and reordering are no-ops."
+        },
+        {
+          "pillar": "scale",
+          "text": "Above ~500 guests, store a reference instead of copies."
+        },
+        {
+          "pillar": "failure",
+          "text": "Repair job compares copies with the source for recently changed events."
+        }
+      ]
+    },
+    {
+      "id": "scheduler",
+      "kind": "scheduler",
+      "label": "Reminder scheduler",
+      "x": 1560,
+      "y": 760,
+      "why": "Upserts reminders on change; pre-loads the next minutes' buckets; hands due reminders to delivery.",
+      "alternatives": [
+        "Delayed messages per reminder — hard to cancel or reschedule"
+      ],
+      "tradeoffs": [
+        "1-minute bucket precision"
+      ],
+      "concerns": [
+        {
+          "pillar": "performance",
+          "text": "Pre-loads buckets minutes ahead; delivery workers pre-scaled before :00/:30."
+        },
+        {
+          "pillar": "failure",
+          "text": "Buckets claimed with leases; dedup on (user, event, instance, channel)."
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "kind": "search",
+      "label": "Search index",
+      "x": 1880,
+      "y": 160,
+      "tech": "Elasticsearch",
+      "why": "Full-text over titles, descriptions and guests, filtered by ACL.",
+      "tradeoffs": [
+        "Index lags writes by seconds"
+      ],
+      "concerns": [
+        {
+          "pillar": "security",
+          "text": "Every query filtered by the caller's calendar ACLs."
+        }
+      ]
+    },
+    {
+      "id": "push",
+      "kind": "push-notification",
+      "label": "Push (APNs / FCM)",
+      "x": 1880,
+      "y": 660,
+      "why": "Delivers reminders and change tickles to phones.",
+      "tradeoffs": [
+        "No delivery guarantee — device schedules a local backup"
+      ],
+      "concerns": [
+        {
+          "pillar": "failure",
+          "text": "Circuit breaker; reminders due soon fall back to email."
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "kind": "third-party",
+      "label": "Email (SMTP / iMIP)",
+      "x": 1880,
+      "y": 860,
+      "why": "Reminder emails and iCalendar invites for guests on other systems.",
+      "tradeoffs": [
+        "Bounces and slow mail servers"
+      ],
+      "concerns": [
+        {
+          "pillar": "failure",
+          "text": "Retries with backoff; bounces surfaced to the organizer."
+        }
+      ]
+    },
+    {
+      "id": "monitoring",
+      "kind": "monitoring",
+      "label": "Observability",
+      "x": 1880,
+      "y": 1000,
+      "tech": "Prometheus · OpenTelemetry",
+      "why": "Metrics, logs and traces across the write path and every consumer.",
+      "concerns": [
+        {
+          "pillar": "observability",
+          "text": "SLOs: week view p99 < 200 ms, reminder lateness p99 < 30 s, guest propagation < 60 s."
+        },
+        {
+          "pillar": "operations",
+          "text": "Canary deploys per region; autoscaling delivery ahead of :00 peaks."
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-web-cdn",
+      "from": "web",
+      "to": "cdn",
+      "label": "app bundle"
+    },
+    {
+      "id": "e-mobile-lb",
+      "from": "mobile",
+      "to": "lb",
+      "label": "REST: events, sync"
+    },
+    {
+      "id": "e-web-lb",
+      "from": "web",
+      "to": "lb",
+      "label": "REST + WS"
+    },
+    {
+      "id": "e-caldav-lb",
+      "from": "caldav",
+      "to": "lb",
+      "label": "CalDAV / ICS"
+    },
+    {
+      "id": "e-lb-gw",
+      "from": "lb",
+      "to": "gateway"
+    },
+    {
+      "id": "e-lb-push",
+      "from": "lb",
+      "to": "push-gw",
+      "label": "WebSocket"
+    },
+    {
+      "id": "e-gw-auth",
+      "from": "gateway",
+      "to": "auth",
+      "label": "validate token"
+    },
+    {
+      "id": "e-gw-event",
+      "from": "gateway",
+      "to": "event-svc",
+      "label": "create / edit / read range"
+    },
+    {
+      "id": "e-gw-freebusy",
+      "from": "gateway",
+      "to": "freebusy-svc",
+      "label": "find a time"
+    },
+    {
+      "id": "e-gw-sync",
+      "from": "gateway",
+      "to": "sync-svc",
+      "label": "delta sync"
+    },
+    {
+      "id": "e-event-db",
+      "from": "event-svc",
+      "to": "events-db",
+      "label": "event + outbox (1 txn)"
+    },
+    {
+      "id": "e-event-instances",
+      "from": "event-svc",
+      "to": "instances",
+      "label": "range read"
+    },
+    {
+      "id": "e-freebusy-cache",
+      "from": "freebusy-svc",
+      "to": "busy-cache",
+      "label": "busy intervals"
+    },
+    {
+      "id": "e-freebusy-instances",
+      "from": "freebusy-svc",
+      "to": "instances",
+      "label": "fallback beyond window"
+    },
+    {
+      "id": "e-sync-db",
+      "from": "sync-svc",
+      "to": "events-db",
+      "label": "changes since token"
+    },
+    {
+      "id": "e-db-kafka",
+      "from": "events-db",
+      "to": "kafka",
+      "label": "CDC / outbox",
+      "async": true
+    },
+    {
+      "id": "e-kafka-expander",
+      "from": "kafka",
+      "to": "expander",
+      "async": true
+    },
+    {
+      "id": "e-expander-instances",
+      "from": "expander",
+      "to": "instances",
+      "label": "write window",
+      "async": true
+    },
+    {
+      "id": "e-expander-cache",
+      "from": "expander",
+      "to": "busy-cache",
+      "label": "refresh busy",
+      "async": true
+    },
+    {
+      "id": "e-kafka-invite",
+      "from": "kafka",
+      "to": "invite-svc",
+      "async": true
+    },
+    {
+      "id": "e-invite-db",
+      "from": "invite-svc",
+      "to": "events-db",
+      "label": "guest copies / RSVPs",
+      "async": true
+    },
+    {
+      "id": "e-invite-email",
+      "from": "invite-svc",
+      "to": "email",
+      "label": "iMIP invite",
+      "async": true
+    },
+    {
+      "id": "e-kafka-scheduler",
+      "from": "kafka",
+      "to": "scheduler",
+      "async": true
+    },
+    {
+      "id": "e-scheduler-store",
+      "from": "scheduler",
+      "to": "reminder-store",
+      "label": "upsert / preload buckets"
+    },
+    {
+      "id": "e-scheduler-push",
+      "from": "scheduler",
+      "to": "push",
+      "label": "reminder",
+      "async": true
+    },
+    {
+      "id": "e-scheduler-email",
+      "from": "scheduler",
+      "to": "email",
+      "label": "reminder email",
+      "async": true
+    },
+    {
+      "id": "e-kafka-search",
+      "from": "kafka",
+      "to": "search",
+      "label": "index",
+      "async": true
+    },
+    {
+      "id": "e-kafka-pushgw",
+      "from": "kafka",
+      "to": "push-gw",
+      "label": "change tickle",
+      "async": true
+    },
+    {
+      "id": "e-pushgw-web",
+      "from": "push-gw",
+      "to": "web",
+      "label": "calendar.changed",
+      "async": true
+    },
+    {
+      "id": "e-push-mobile",
+      "from": "push",
+      "to": "mobile",
+      "label": "reminder / tickle",
+      "async": true
+    },
+    {
+      "id": "e-event-mon",
+      "from": "event-svc",
+      "to": "monitoring",
+      "label": "metrics, traces",
+      "async": true
+    },
+    {
+      "id": "e-scheduler-mon",
+      "from": "scheduler",
+      "to": "monitoring",
+      "label": "lateness",
+      "async": true
+    }
+  ],
+  "flows": [
+    {
+      "id": "create",
+      "name": "1. Create a recurring meeting",
+      "description": "Organizer creates a weekly meeting with three guests.",
+      "steps": [
+        {
+          "edge": "e-web-lb",
+          "text": "Web app sends POST /v1/calendars/{id}/events with an Idempotency-Key and an RRULE."
+        },
+        {
+          "edge": "e-lb-gw",
+          "text": "Load balancer forwards to a healthy gateway."
+        },
+        {
+          "edge": "e-gw-auth",
+          "text": "Gateway validates the OAuth token and applies rate limits."
+        },
+        {
+          "edge": "e-gw-event",
+          "text": "Routed to the Event service."
+        },
+        {
+          "edge": "e-event-db",
+          "text": "Master event (wall-clock + zone + RRULE), attendees and an outbox row are written in one transaction."
+        },
+        {
+          "edge": "e-db-kafka",
+          "text": "CDC publishes event.created to Kafka."
+        },
+        {
+          "edge": "e-kafka-expander",
+          "text": "Expander consumes it…"
+        },
+        {
+          "edge": "e-expander-instances",
+          "text": "…writes instances for the next 1–2 years…"
+        },
+        {
+          "edge": "e-expander-cache",
+          "text": "…and refreshes the organizer's busy intervals."
+        },
+        {
+          "edge": "e-kafka-invite",
+          "text": "Invite service consumes the same event…"
+        },
+        {
+          "edge": "e-invite-db",
+          "text": "…writes a copy into each internal guest's calendar (sequence 0)…"
+        },
+        {
+          "edge": "e-invite-email",
+          "text": "…and emails an iCalendar invite to the external guest."
+        },
+        {
+          "edge": "e-kafka-pushgw",
+          "text": "Guests' open clients get a 'calendar changed' tickle."
+        }
+      ]
+    },
+    {
+      "id": "week",
+      "name": "2. Open the week view",
+      "description": "The most frequent request: show this week across my calendars.",
+      "steps": [
+        {
+          "edge": "e-web-cdn",
+          "text": "App bundle loads from the CDN."
+        },
+        {
+          "edge": "e-web-lb",
+          "text": "GET events?timeMin&timeMax&singleEvents=true."
+        },
+        {
+          "edge": "e-lb-gw",
+          "text": "Forwarded to the gateway."
+        },
+        {
+          "edge": "e-gw-event",
+          "text": "Event service handles the range read."
+        },
+        {
+          "edge": "e-event-instances",
+          "text": "One index range scan per calendar on (calendar_id, start_utc) — no recurrence expansion at read time."
+        }
+      ]
+    },
+    {
+      "id": "findtime",
+      "name": "3. Find a time for 8 people",
+      "description": "Organizer asks for slots next week that work for everyone.",
+      "steps": [
+        {
+          "edge": "e-web-lb",
+          "text": "POST /v1/freebusy with 8 users and a range."
+        },
+        {
+          "edge": "e-lb-gw",
+          "text": "Forwarded to the gateway."
+        },
+        {
+          "edge": "e-gw-freebusy",
+          "text": "Free/busy service checks ACLs for each user."
+        },
+        {
+          "edge": "e-freebusy-cache",
+          "text": "Fetches 8 busy-interval lists in one pipelined call, merges them and ranks gaps inside each person's working hours."
+        },
+        {
+          "edge": "e-freebusy-instances",
+          "text": "Only for ranges beyond ~8 weeks: falls back to instance tables."
+        }
+      ]
+    },
+    {
+      "id": "reminder",
+      "name": "4. Reminder fires at 09:50",
+      "description": "A 10:00 meeting reminds every attendee 10 minutes before.",
+      "steps": [
+        {
+          "edge": "e-kafka-scheduler",
+          "text": "When the event was created, the scheduler consumed the change…"
+        },
+        {
+          "edge": "e-scheduler-store",
+          "text": "…and upserted reminders into the 09:50 bucket. At 09:47 it pre-loads that bucket."
+        },
+        {
+          "edge": "e-scheduler-push",
+          "text": "At 09:50 it re-checks the event still exists and the user hasn't declined, then sends push."
+        },
+        {
+          "edge": "e-push-mobile",
+          "text": "Phone shows the reminder; dismissing it syncs to other devices."
+        },
+        {
+          "edge": "e-scheduler-email",
+          "text": "Email channel (or fallback if push is degraded)."
+        },
+        {
+          "edge": "e-scheduler-mon",
+          "text": "Lateness is recorded against the 30 s SLO."
+        }
+      ]
+    },
+    {
+      "id": "sync",
+      "name": "5. Offline edit syncs from mobile",
+      "description": "An edit made on a plane reaches the server and other devices.",
+      "steps": [
+        {
+          "edge": "e-mobile-lb",
+          "text": "Back online, the app sends PATCH with If-Match: <etag>."
+        },
+        {
+          "edge": "e-lb-gw",
+          "text": "Forwarded to the gateway."
+        },
+        {
+          "edge": "e-gw-event",
+          "text": "Event service compares ETags: match → apply; mismatch → 412 and the app merges."
+        },
+        {
+          "edge": "e-event-db",
+          "text": "Change and outbox row committed; change_log seq increments."
+        },
+        {
+          "edge": "e-db-kafka",
+          "text": "CDC publishes the change."
+        },
+        {
+          "edge": "e-kafka-pushgw",
+          "text": "Other devices get a tickle…"
+        },
+        {
+          "edge": "e-pushgw-web",
+          "text": "…and the web app calls delta sync with its sync token."
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "id": "stateless",
+      "title": "Keep the web tier stateless",
+      "how": "Identity is an OAuth token checked at the gateway; state lives in the DB and caches, so any instance serves any request. The push gateway is the deliberate stateful exception.",
+      "nodes": [
+        "gateway",
+        "event-svc",
+        "freebusy-svc",
+        "sync-svc"
+      ]
+    },
+    {
+      "id": "lb",
+      "title": "Load balance every tier",
+      "how": "L7 for REST/CalDAV and L4 for WebSockets, across zones with health checks.",
+      "nodes": [
+        "lb"
+      ]
+    },
+    {
+      "id": "redundancy",
+      "title": "Redundancy at every tier",
+      "how": "Multi-zone services, synchronous standby per DB shard, Kafka RF=3, Redis replicas.",
+      "nodes": [
+        "lb",
+        "gateway",
+        "events-db",
+        "kafka",
+        "busy-cache"
+      ]
+    },
+    {
+      "id": "replication",
+      "title": "Replicate the database",
+      "how": "Read replicas serve week views; a user's reads go to the primary for a few seconds after they write (read-your-writes).",
+      "nodes": [
+        "events-db",
+        "instances"
+      ]
+    },
+    {
+      "id": "cache",
+      "title": "Cache the hot reads",
+      "how": "Busy intervals for ~8 weeks make free/busy a single round trip.",
+      "nodes": [
+        "busy-cache"
+      ]
+    },
+    {
+      "id": "cdn",
+      "title": "Serve static content from a CDN",
+      "how": "Web bundles and assets with immutable versioned URLs.",
+      "nodes": [
+        "cdn"
+      ]
+    },
+    {
+      "id": "multi-dc",
+      "title": "Multiple data centres",
+      "how": "Home region per user/org; cross-region invites via mirrored Kafka topics.",
+      "nodes": [
+        "events-db",
+        "kafka"
+      ]
+    },
+    {
+      "id": "queue",
+      "title": "Decouple with a message queue",
+      "how": "One change feed, four independent consumers that scale and fail separately.",
+      "nodes": [
+        "kafka"
+      ]
+    },
+    {
+      "id": "async",
+      "title": "Move heavy writes off the request path",
+      "how": "Instances, guest copies, reminders and search indexing happen after the commit, not inside it.",
+      "nodes": [
+        "expander",
+        "invite-svc",
+        "scheduler",
+        "search"
+      ]
+    },
+    {
+      "id": "outbox",
+      "title": "No dual writes",
+      "how": "The outbox row is written in the same transaction as the event; CDC publishes it.",
+      "nodes": [
+        "event-svc",
+        "events-db"
+      ]
+    },
+    {
+      "id": "shard",
+      "title": "Shard the data tier",
+      "how": "Events by calendar_id; reminders by (bucket, user hash).",
+      "nodes": [
+        "events-db",
+        "instances",
+        "reminder-store"
+      ]
+    },
+    {
+      "id": "hotkeys",
+      "title": "Handle hot keys",
+      "how": "Huge events become references above ~500 guests; :00 buckets are spread by user hash.",
+      "nodes": [
+        "invite-svc",
+        "reminder-store"
+      ]
+    },
+    {
+      "id": "denorm",
+      "title": "Denormalise for reads",
+      "how": "Materialised instances and per-guest copies keep week views on one shard.",
+      "nodes": [
+        "instances",
+        "invite-svc"
+      ]
+    },
+    {
+      "id": "split",
+      "title": "Split services where scaling differs",
+      "how": "Expansion, fan-out, reminders and availability have very different load shapes.",
+      "nodes": [
+        "expander",
+        "invite-svc",
+        "scheduler",
+        "freebusy-svc"
+      ]
+    },
+    {
+      "id": "versioning",
+      "title": "Version the API",
+      "how": "/v1 with additive changes; versioned Kafka messages with a schema registry; iCalendar/CalDAV for interop.",
+      "nodes": [
+        "gateway",
+        "event-svc",
+        "kafka"
+      ]
+    },
+    {
+      "id": "idempotency",
+      "title": "Make writes idempotent",
+      "how": "Idempotency keys on create, sequence numbers on guest copies, dedup keys on reminders.",
+      "nodes": [
+        "event-svc",
+        "invite-svc",
+        "scheduler"
+      ]
+    },
+    {
+      "id": "ratelimit",
+      "title": "Rate limit",
+      "how": "Per user, per app, and per sender for invites (anti-spam).",
+      "nodes": [
+        "gateway"
+      ]
+    },
+    {
+      "id": "failure",
+      "title": "Plan for failure",
+      "how": "Circuit breakers with fallbacks (push → email, cache → instances), leases on reminder buckets, DLQs.",
+      "nodes": [
+        "push",
+        "email",
+        "scheduler",
+        "freebusy-svc"
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Security & privacy",
+      "how": "Scoped OAuth, ACLs enforced in services and search, free/busy holds no titles.",
+      "nodes": [
+        "auth",
+        "gateway",
+        "busy-cache",
+        "search"
+      ]
+    },
+    {
+      "id": "monitoring",
+      "title": "Monitor and automate",
+      "how": "SLOs on view latency, reminder lateness and propagation delay; pre-scaling before :00; canary deploys.",
+      "nodes": [
+        "monitoring"
+      ]
+    }
+  ]
+}

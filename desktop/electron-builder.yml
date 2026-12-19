@@ -1,0 +1,43 @@
+# Packages the desktop app for macOS. `npm run desktop:dist` (desktop/dist.mjs) builds with this config
+# outside iCloud and copies release/Engineering Notes-<version>-arm64.dmg into the repo.
+# The web version (npm start, Docker) does not use this file.
+
+appId: com.aniketsolanki.engineeringnotes
+productName: Engineering Notes
+copyright: Copyright © 2026 Aniket Solanki
+
+directories:
+  output: release
+  buildResources: desktop
+
+# Only the compiled main process and preload go into app.asar. desktop/build.mjs bundles every npm
+# package main needs into main.mjs, so no node_modules are shipped (react and the rest live in dist/).
+files:
+  - package.json
+  - desktop/out/**
+  - "!desktop/out/**/*.map"
+  - "!node_modules/**"
+npmRebuild: false
+
+# Plain folders next to app.asar, where desktop/paths.ts looks for them (process.resourcesPath).
+extraResources:
+  - from: dist
+    to: dist
+  - from: content
+    to: content
+
+mac:
+  target:
+    - target: dmg
+      arch: arm64
+  icon: desktop/icon.icns
+  category: public.app-category.productivity
+  # Ad-hoc signature: enough to run on this Mac. Sharing it with others needs a Developer ID
+  # certificate and notarization (DESKTOP_PLAN.md, Later).
+  identity: "-"
+  hardenedRuntime: false
+  notarize: false
+  darkModeSupport: true
+
+dmg:
+  title: Engineering Notes
