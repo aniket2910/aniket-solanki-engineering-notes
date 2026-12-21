@@ -1,6 +1,8 @@
 // The career journal (Phase 5): where you worked, what you achieved each year, the stories you
 // tell about it in interviews, and the resume versions you sent out.
 
+import type { CardPrefs } from '../../me/model/card.ts';
+
 /** One job: company, title and dates as "YYYY-MM". No end means you are still there. */
 export interface Role {
   id: string;
@@ -61,16 +63,40 @@ export interface ResumeVersion {
   notes: string;
 }
 
+/** A link with the text it shows as, for example "GitHub" → https://github.com/you. */
+export interface ProfileLink {
+  label: string;
+  url: string;
+}
+
 /** What goes at the top and bottom of a resume. Lives in your data file only, never in the repo. */
 export interface Profile {
   name: string;
   email: string;
   phone: string;
   location: string;
-  links: string[];
+  links: ProfileLink[];
   /** One summary per lane; the document uses the one for the lane you build for. */
   summaries: Partial<Record<Lane, string>>;
   /** Lines like "Frontend: React, Next.js, TypeScript". */
   skills: string[];
   education: string[];
+  /** The professional card's finish, headline and stack (Me → Card). */
+  card?: CardPrefs;
+}
+
+/** Which part of an interview an answer belongs to. */
+export type AnswerTopic = 'intro' | 'gap' | 'resume' | 'behavioral' | 'hr' | 'salary' | 'ask' | 'other';
+
+/** Your own answer to an interview question, in Markdown: personal, so it lives in your data, never in the repo. */
+export interface Answer {
+  id: string;
+  topic: AnswerTopic;
+  question: string;
+  /** Other ways the same question gets asked. */
+  also: string[];
+  answer: string;
+  /** The story it draws on, if any. */
+  storyId?: string;
+  updatedOn: string;
 }

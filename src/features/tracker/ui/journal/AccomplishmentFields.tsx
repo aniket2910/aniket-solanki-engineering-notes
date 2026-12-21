@@ -60,8 +60,8 @@ export function AccomplishmentFields({ value: a, roles, onChange }: Props) {
             {p}
           </p>
         ))}
-        <Field label="Lanes" hint="Which resumes it belongs on.">
-          <MultiChips label="Lanes" options={LANE_OPTIONS} value={a.lanes} onChange={(lanes) => onChange({ lanes })} />
+        <Field label="Suits these roles" hint="Which kinds of resume it belongs on.">
+          <MultiChips label="Suits these roles" options={LANE_OPTIONS} value={a.lanes} onChange={(lanes) => onChange({ lanes })} />
         </Field>
         <PolishBullet acc={a} onBullet={(bullet) => onChange({ bullet })} />
       </FormSection>

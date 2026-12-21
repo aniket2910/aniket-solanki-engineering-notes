@@ -1,5 +1,5 @@
 // npm run seed:demo: fills the tracker with the made-up demo journey, so you can look around.
-// Writes wherever the app would (data/tracker.json, TRACKER_DATA_DIR or DATABASE_URL).
+// Writes to the app's Postgres (DATABASE_URL, or the `docker compose up -d db` one; see server/db.ts).
 // Refuses to replace a tracker that already has data unless you pass --force.
 
 import { pickRepo } from '../server/pickRepo.ts';

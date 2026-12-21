@@ -7,7 +7,7 @@
 //   GET     /api/ai/usage    the last calls, with estimated tokens sent and recalled
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { isLocal, readBody, send, type Next } from '../http.ts';
+import { isTrusted, readBody, send, type Next } from '../http.ts';
 import { loadSettings, publicView, saveSettings } from './config.ts';
 import { pickProvider } from './pick.ts';
 import { AiError } from './provider.ts';
@@ -53,7 +53,7 @@ export function aiHandler(repo?: Repo, contentDir?: string) {
   return async (req: IncomingMessage, res: ServerResponse, next: Next) => {
     const path = (req.url ?? '').split('?')[0];
     if (!path.startsWith('/api/ai/')) return next();
-    if (!isLocal(req)) return send(res, 403, { error: 'Local only' });
+    if (!isTrusted(req)) return send(res, 403, { error: 'Local only' });
     try {
       await route(req, res, path, mem, repo);
     } catch (err) {

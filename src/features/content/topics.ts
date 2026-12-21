@@ -23,5 +23,6 @@ export const topics: Topic[] = [
   { id: 'react', title: 'React', blurb: 'Rendering and reconciliation, every hook, state and context, performance, SSR and server components.', icon: 'atom', status: 'live' },
   { id: 'node', title: 'Node.js', blurb: 'The event loop and libuv, streams and buffers, processes and threads, security and production.', icon: 'server', status: 'live' },
   { id: 'design-patterns', title: 'Design patterns', blurb: 'OOP, design principles, and the creational, structural and behavioural patterns.', icon: 'layers', status: 'live' },
+  { id: 'interview-communication', title: 'Interview communication', blurb: 'How to answer out loud: intro, gaps, resume bullets, behavioral, the HR call, salary and questions to ask.', icon: 'chat', status: 'live' },
   { id: 'docker', title: 'Docker', blurb: 'Images and layers, networking, volumes, compose and production habits.', icon: 'cube', status: 'planned' },
 ];

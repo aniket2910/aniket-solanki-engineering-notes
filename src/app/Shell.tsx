@@ -4,10 +4,12 @@ import { Icon } from '../design-system/Icon';
 import { IconButton } from '../design-system/IconButton';
 import { useCommandPalette } from '../features/search/useCommandPalette';
 import { useTheme } from '../shared/hooks/useTheme';
+import { whenIdle } from '../shared/lib/whenIdle';
 import { AnimatedOutlet } from './AnimatedOutlet';
 import { Brand } from './Brand';
 import { NAV, REPO_URL } from './config';
 import { NavItem } from './NavItem';
+import { preloadPages } from './routes';
 
 const CommandPalette = lazy(() => import('../features/search/CommandPalette').then((m) => ({ default: m.CommandPalette })));
 
@@ -22,6 +24,9 @@ export function Shell() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  // After the first page is on screen, fetch the other pages' code in the background.
+  useEffect(() => whenIdle(() => void preloadPages()), []);
 
   return (
     <div className="flex min-h-screen flex-col">

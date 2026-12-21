@@ -143,12 +143,11 @@ vite.config.ts.timestamp-*
 .vite/
 
 
-.antigravitycli
 
 visualizer/
 
-.clinerules
-SYSTEM_PROTOCOL.md
+# Your private profile (experience, answers, resume seeds): local only, never committed
+private/
 # Tracker data (V2): personal, never committed
 data/
 
@@ -158,3 +157,6 @@ Prep Info/
 # Desktop app (Electron): compiled main process and packaged builds
 desktop/out/
 release/
+
+# macOS Finder metadata
+.DS_Store

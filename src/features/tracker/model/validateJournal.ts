@@ -1,5 +1,8 @@
 // Validation for the career journal part of the document. Old files without it get empty lists.
 
+import { parseAnswers } from '../../me/model/answers.ts';
+import { parseCard } from '../../me/model/card.ts';
+import { parseLinks } from '../../me/model/links.ts';
 import { LANES, WIN_KIND } from './lanes.ts';
 import type { Accomplishment, Lane, Profile, ResumeVersion, Role, Story, WinKind } from './journalTypes.ts';
 
@@ -65,10 +68,11 @@ export function parseJournal(input: Record<string, unknown>) {
     email: str(p.email),
     phone: str(p.phone),
     location: str(p.location),
-    links: strings(p.links),
+    links: parseLinks(p.links),
     summaries: Object.fromEntries(Object.entries(sums).filter(([k, v]) => k in LANES && typeof v === 'string' && v)) as Profile['summaries'],
     skills: strings(p.skills),
     education: strings(p.education),
+    ...(parseCard(p.card) ? { card: parseCard(p.card) } : {}),
   };
-  return { roles, accomplishments, stories, resumes, profile };
+  return { roles, accomplishments, stories, resumes, profile, answers: parseAnswers(input.answers) };
 }

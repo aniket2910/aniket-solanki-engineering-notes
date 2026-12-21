@@ -1,26 +1,27 @@
 import type { Plugin } from 'vite';
 import { aiHandler } from './ai/api.ts';
 import { trackerHandler } from './api.ts';
-import { pickRepo } from './pickRepo.ts';
+import { trackerRepo } from './pickRepo.ts';
+import { stateHandler } from './state.ts';
 
 /**
- * Serves the tracker and AI APIs from the Vite dev and preview servers, so `npm run dev` is all it takes.
- * Data goes to ./data (git-ignored), TRACKER_DATA_DIR, or Postgres when DATABASE_URL is set.
+ * Serves the tracker, app-state and AI APIs from the Vite dev and preview servers, so `npm run dev`
+ * is all it takes once Postgres is up (`docker compose up -d db`, or DATABASE_URL). See server/db.ts.
  */
 export function trackerApi(): Plugin {
-  let repo: ReturnType<typeof pickRepo> | undefined;
-  const store = () => (repo ??= pickRepo());
-  let handler: ReturnType<typeof trackerHandler> | undefined;
-  const get = () => (handler ??= trackerHandler(store()));
-  const ai = aiHandler(store);
+  const tracker = trackerHandler(trackerRepo);
+  const state = stateHandler();
+  const ai = aiHandler(trackerRepo);
   return {
     name: 'tracker-api',
     configureServer(server) {
-      server.middlewares.use(get());
+      server.middlewares.use(tracker);
+      server.middlewares.use(state);
       server.middlewares.use(ai);
     },
     configurePreviewServer(server) {
-      server.middlewares.use(get());
+      server.middlewares.use(tracker);
+      server.middlewares.use(state);
       server.middlewares.use(ai);
     },
   };

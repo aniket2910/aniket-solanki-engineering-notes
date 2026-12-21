@@ -19,6 +19,17 @@ files:
   - "!node_modules/**"
 npmRebuild: false
 
+# Electron fuses, flipped in the packaged binary (Electron's security checklist): the app cannot be
+# started as a plain Node process, NODE_OPTIONS and --inspect are ignored, cookies are encrypted, and
+# only the signed app.asar is loaded, checked against its hash.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableCookieEncryption: true
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+
 # Plain folders next to app.asar, where desktop/paths.ts looks for them (process.resourcesPath).
 extraResources:
   - from: dist

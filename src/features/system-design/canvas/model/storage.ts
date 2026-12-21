@@ -1,5 +1,5 @@
 import type { SystemDesignSpec } from '../../content/types';
-import { safeStorage } from '@/shared/lib/safeStorage';
+import { boards } from '../../sync/state';
 import { isDesignSpec } from './serializer';
 
 /** Where practice boards are persisted. Swap the implementation (e.g. a backend) without touching UI code. */
@@ -9,19 +9,15 @@ export interface BoardStorage {
   clear(key: string): void;
 }
 
-const PREFIX = 'sdp:board:';
-
-export const localBoardStorage: BoardStorage = {
-  load(key) {
-    try {
-      const parsed: unknown = JSON.parse(safeStorage.get(PREFIX + key) ?? 'null');
-      return isDesignSpec(parsed) ? parsed : null;
-    } catch {
-      return null;
-    }
-  },
-  save: (key, spec) => safeStorage.set(PREFIX + key, JSON.stringify(spec)),
-  clear: (key) => safeStorage.remove(PREFIX + key),
+/** Boards in Postgres (sync/state.ts), shared by the web and desktop apps. Wait for boards.useStatus() before load(). */
+export const syncedBoardStorage: BoardStorage = {
+  load: (key) => boards.get()[key] ?? null,
+  save: (key, spec) => boards.update((all) => ({ ...all, [key]: spec })),
+  clear: (key) =>
+    boards.update((all) => {
+      const { [key]: _, ...rest } = all;
+      return rest;
+    }),
 };
 
 /** Download a board as a JSON file. */

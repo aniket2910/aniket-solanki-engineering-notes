@@ -2,7 +2,8 @@
 // fixed size, so changing the embedding model needs no migration (exact search, which is plenty
 // for a personal index of a few thousand rows).
 
-import pg from 'pg';
+import type pg from 'pg';
+import { databaseUrl, describe, pool as sharedPool } from '../db.ts';
 import type { MemKind } from './records.ts';
 import type { VectorStore } from './vectors.ts';
 
@@ -20,17 +21,17 @@ const SCHEMA = `
 
 const literal = (v: number[]) => `[${v.join(',')}]`;
 
-export async function pgVectors(url: string): Promise<VectorStore> {
-  const pool = new pg.Pool({ connectionString: url, max: 2 });
+export async function pgVectors(): Promise<VectorStore> {
+  const pool: pg.Pool = sharedPool();
   try {
     await pool.query(SCHEMA);
   } catch (err) {
-    await pool.end();
-    throw new Error(`pgvector is not available in this database (${err instanceof Error ? err.message : 'error'}). Use the pgvector/pgvector image, or unset DATABASE_URL to keep vectors in a file.`);
+    const msg = err instanceof Error ? err.message : 'error';
+    if (/extension|vector/i.test(msg)) throw new Error(`pgvector is not available in this database (${msg}). Use the pgvector/pgvector image (docker-compose.yml does).`);
+    throw err;
   }
-  const { host, pathname } = new URL(url);
   return {
-    where: `pgvector ${host}${pathname}`,
+    where: describe(databaseUrl()).replace(/^Postgres/, 'pgvector'),
     async hashes() {
       const { rows } = await pool.query<{ id: string; hash: string }>('select id, hash from memory_vectors');
       return new Map(rows.map((r) => [r.id, r.hash]));

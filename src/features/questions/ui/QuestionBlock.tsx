@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Button } from '../../../design-system/Button';
 import { Markdown } from '../../system-design/docs/Markdown';
-import type { Question } from '../parse';
+import type { Level, Question } from '../parse';
 import { LevelBadge } from './LevelBadge';
 
-type Props = { q: Question; n: number; quiz: boolean };
+type Props = { q: Question; n: number; quiz: boolean; labels?: Record<Level, string> };
 
 /** One question and its answer. In quiz mode the answer waits behind a button. */
-export function QuestionBlock({ q, n, quiz }: Props) {
+export function QuestionBlock({ q, n, quiz, labels }: Props) {
   const [shown, setShown] = useState(false);
   const open = !quiz || shown;
   return (
@@ -17,7 +17,7 @@ export function QuestionBlock({ q, n, quiz }: Props) {
         <div className="flex min-w-0 flex-col gap-2">
           <h2 className="text-2xl font-semibold tracking-tight text-ink">{q.text}</h2>
           <div className="flex flex-wrap items-center gap-2">
-            <LevelBadge level={q.level} />
+            <LevelBadge level={q.level} label={labels?.[q.level]} />
             {q.also.map((a) => (
               <span key={a} className="text-xs text-ink-4">
                 Also asked: {a}

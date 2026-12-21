@@ -1,10 +1,12 @@
-// File › Import tracker.json…: the file work behind the menu item, kept free of Electron so it can
-// be tested with plain Node. The dialogs live in menu.ts.
-// fileRepo (server/repo.ts) reads tracker.json from disk on every request and keeps nothing in
-// memory, so once the file is replaced a window reload is all the app needs to show it.
+// File › Import tracker.json…: brings a tracker backup (or an old data/tracker.json) into Postgres,
+// kept free of Electron so it can be tested with plain Node. The dialogs live in menu.ts.
+// The server reads Postgres on every request, so after the write a window reload shows it, and the
+// web app shows it too on its next focus.
 
-import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import type { TrackerRepo } from '../server/repo.ts';
+import type { TrackerData } from '../src/features/tracker/model/types.ts';
 import { parseTracker } from '../src/features/tracker/model/validate.ts';
 
 export interface ImportCheck {
@@ -33,37 +35,25 @@ export async function checkTrackerFile(path: string): Promise<ImportCheck & { ra
 const stamp = (d: Date) => d.toISOString().replace(/[:.]/g, '-');
 
 /**
- * Backs up the current tracker.json (if any) as tracker.backup-<time>.json, then writes the
- * imported document in its place. Its revision is moved past the current one, so a save still in
- * flight from the window (based on the old revision) is refused instead of overwriting the import.
+ * Saves what Postgres holds now as tracker.backup-<time>.json in `backupDir` (when it has anything),
+ * then stores the imported document there. Its revision is moved past the current one, so a save
+ * still in flight from either app (based on the old revision) is refused instead of overwriting it.
  * Returns the backup's path, or undefined when there was nothing to back up.
  */
-export async function importTracker(source: string, dataDir: string, now = new Date()): Promise<{ backup?: string }> {
+export async function importTracker(source: string, backupDir: string, repo: TrackerRepo, now = new Date()): Promise<{ backup?: string }> {
   const checked = await checkTrackerFile(source);
   if (!checked.ok || !checked.raw) throw new Error(checked.message);
-  await mkdir(dataDir, { recursive: true });
-  const file = join(dataDir, 'tracker.json');
+  const current = await repo.read();
 
   let backup: string | undefined;
-  let currentRev = 0;
-  try {
-    const current = parseTracker(JSON.parse(await readFile(file, 'utf8')));
-    currentRev = current?.rev ?? 0;
-  } catch {
-    // Missing or unreadable: nothing to compare revisions with. It is still backed up below if present.
-  }
-  try {
-    backup = join(dataDir, `tracker.backup-${stamp(now)}.json`);
-    await copyFile(file, backup);
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
-    backup = undefined;
+  if (current.rev > 0 || current.applications.length || current.targets.length) {
+    await mkdir(backupDir, { recursive: true });
+    backup = join(backupDir, `tracker.backup-${stamp(now)}.json`);
+    await writeFile(backup, `${JSON.stringify(current, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
   }
 
   const importedRev = typeof checked.raw.rev === 'number' ? checked.raw.rev : 0;
-  const next = { ...checked.raw, rev: Math.max(importedRev, currentRev) + 1 };
-  const tmp = `${file}.${process.pid}.tmp`;
-  await writeFile(tmp, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
-  await rename(tmp, file);
+  const next = parseTracker({ ...checked.raw, rev: Math.max(importedRev, current.rev) + 1 }) as TrackerData;
+  if (!(await repo.write(next, current.rev))) throw new Error('The tracker changed while importing. Try again.');
   return { backup };
 }

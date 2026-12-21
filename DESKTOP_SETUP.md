@@ -15,8 +15,9 @@ And while I read, I apply. When a job post turns up, the tracker is in the same 
 - **macOS.** It is built and tested on Apple Silicon. Electron also runs on Intel Macs, Windows and Linux, but those are untested; see [ROADMAP.md](ROADMAP.md).
 - **Node.js 22 or newer** and **npm**.
 - **Git**.
+- **Docker**, for the Postgres database the desktop app and the web app share. Start it once with `npm run db` (see [WEB_SETUP.md](WEB_SETUP.md#2-start-postgres)).
 
-No database, no Docker, no API key.
+No API key.
 
 ## 1. Clone and install
 
@@ -40,7 +41,7 @@ npm install
 npm run desktop
 ```
 
-This builds the UI, compiles the Electron main process and opens the app window. The window starts its own local server on a free port, bound to `127.0.0.1`, so nothing outside your Mac can reach it. Close the window and quit (⌘Q) to stop it.
+This builds the UI, compiles the Electron main process and opens the app window. The window starts its own local server on `127.0.0.1:51880` (the same port every launch, so the page keeps its theme and view settings; another free port, remembered in `server.json`, if something else holds it), so nothing outside your Mac can reach it. Closing the window quits the app: the server stops, the database connections close and the memory is given back. Opening it again (Dock, Spotlight or `npm run desktop`) while it runs focuses the window that is already open.
 
 The tracker starts **empty**. **Look around with demo data** on the Track page fills it with a made-up job search, and **Settings → Start over** empties it again.
 
@@ -54,12 +55,11 @@ This runs the Vite dev server and opens the Electron window on it, so edits to t
 
 ## Where your data goes
 
-| Command | Your tracker lives in |
-|---|---|
-| `npm run desktop` | `~/Library/Application Support/Engineering Notes/` (**File › Open Data Folder** opens it) |
-| `npm run desktop:dev` | `data/tracker.json` in the repo, the same file `npm run dev` uses |
+In the same Postgres database as the web app: the tracker, DSA progress, system-design boards and the AI memory. The two apps always show the same data. Whatever you change in one shows up in the other when you switch to its window. See [WEB_SETUP.md](WEB_SETUP.md#where-your-data-goes) for the tables and how a save made in both apps at once is handled.
 
-The desktop app never uses Postgres, even if `DATABASE_URL` is set in your shell. Your AI settings (Settings → AI) go to a `.env` file in the same Application Support folder. If you used the web app first, **File › Import tracker.json…** brings your `data/tracker.json` over (the current desktop tracker is backed up first).
+By default it connects to `postgres://notes:notes@localhost:5434/notes`, the database `npm run db` starts. For another one, add `DATABASE_URL=...` to the `.env` in `~/Library/Application Support/Engineering Notes/` (**File › Open Data Folder** opens it). Your AI settings (Settings → AI) are saved to that same file. If Postgres is not running, the window still opens and says so. Start it, then switch back to the window.
+
+**File › Import tracker.json…** puts a tracker backup (or an old `tracker.json` from before Postgres) into the database for both apps. The current one is saved as a backup file in the data folder first.
 
 ## What is different from the web app
 

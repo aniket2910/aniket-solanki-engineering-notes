@@ -13,7 +13,7 @@ The goal is a Mac desktop app built from the same code as the web app. The web a
 | How you run it | `npm run dev`, `npm start`, or `docker compose up` | Double-click **Engineering Notes.app** |
 | UI | React + Vite build in a browser tab | The same React build in an Electron window |
 | Server | `server/main.ts` in Node or Docker | The same server code, started inside Electron's main process |
-| Tracker storage | `data/tracker.json`, or Postgres when `DATABASE_URL` is set | JSON file in `~/Library/Application Support/Engineering Notes/` (no Postgres, no Docker) |
+| Tracker storage | Postgres (`npm run db`, or `DATABASE_URL`) | The same Postgres as the web app (changed 2026-12-20; it used a JSON file in Application Support before) |
 | AI settings | `.env` in the project folder | `.env` in the same Application Support folder |
 | Study content | Bundled by Vite, plus `content/` on disk for memory | Same: bundled by Vite, plus `content/` shipped inside the app |
 
@@ -27,7 +27,7 @@ The goal is a Mac desktop app built from the same code as the web app. The web a
 
 1. **Electron starts** and runs `desktop/main.ts` in the main process, which is Node.js.
 2. Main sets the paths **before** loading the server: `TRACKER_DATA_DIR` and `AI_ENV_FILE` point into Application Support, and `DATABASE_URL` is removed so the app always uses file storage.
-3. Main **starts the existing HTTP server** on `127.0.0.1` with port `0`, so the OS picks a free port. This avoids clashing with a web version already running on 5180.
+3. Main **starts the existing HTTP server** on `127.0.0.1:51880`, away from the web version's 5180. The port stays the same between launches because the page's localStorage belongs to its origin; a random port made the app forget the theme and view settings every launch (changed 2026-12-20, `desktop/port.ts`).
 4. Main opens a `BrowserWindow` and loads `http://127.0.0.1:<port>`. The React app's `fetch('/api/...')` calls keep working unchanged because the page and the API share an origin.
 5. The renderer (Chromium) shows the React app with `contextIsolation: true`, `nodeIntegration: false` and `sandbox: true`. A tiny preload script exposes only `window.desktop = { isDesktop: true }`.
 
@@ -75,7 +75,7 @@ Each phase ends with something you can run.
 ### D3. Package as a Mac app
 
 - [x] `desktop/electron-builder.yml`: `appId` `com.aniketsolanki.engineeringnotes`, `productName` `Engineering Notes`, a `dmg` for `arm64`, category Productivity, dark mode support.
-- [x] `desktop/build.mjs` now bundles every npm package the main process uses (the Anthropic SDK and the rest) into `main.mjs`, so `app.asar` holds only `main.mjs`, `preload.cjs` and `package.json`, with no `node_modules`.
+- [x] `desktop/build.mjs` now bundles every npm package the main process uses (`pg` and the rest) into `main.mjs`, so `app.asar` holds only `main.mjs`, `preload.cjs` and `package.json`, with no `node_modules`.
 - [x] `extraResources`: `dist/` and `content/` as plain folders in the app's Resources, where `desktop/paths.ts` looks.
 - [x] App icon: `desktop/icon.svg` (the favicon on the macOS icon grid), turned into `desktop/icon.icns` by `desktop/make-icon.sh`, which uses `desktop/render-icon.swift` so the corners stay transparent.
 - [x] `npm run desktop:dist` (`desktop/dist.mjs`) builds in a temp folder and copies the `.dmg` to `release/`. The temp folder is needed because iCloud adds extended attributes to files on the Desktop, and `codesign` refuses them.
@@ -117,6 +117,28 @@ Each phase ends with something you can run.
 | `package.json` | `desktop:dev`, `desktop:build` scripts, electron-builder config, dev dependencies |
 | `.gitignore` | `desktop/out/`, `release/` |
 | `README.md` | A "Desktop app (macOS)" section |
+
+## Hardening and memory review (2026-12-20)
+
+The main process is a composition root (`desktop/main.ts`) over single-purpose modules, each under 120 lines like the rest of the code:
+
+| File | What it owns |
+| --- | --- |
+| `security.ts` | Electron's security checklist: permissions denied except clipboard writing, no `<webview>`, no new windows, no navigation away from the app (links open in the browser) |
+| `window.ts` | The window: `contextIsolation`, `sandbox`, no Node in the page, background throttling, reload once if the page process crashes |
+| `port.ts` | The stable port |
+| `windowState.ts`, `menu.ts`, `paths.ts`, `shellPath.ts`, `importTracker.ts` | As before |
+
+- **Closing the window quits.** Before, the app stayed alive with no window, the Mac default for document apps. It kept the server, the database pool and Chromium in memory, and the Dock reopened a window whenever the app was switched to. A single-window app quits on close, as System Settings does.
+- **Clean shutdown:** on quit the server stops taking requests and the Postgres pool is closed before the process exits.
+- **APIs refuse other websites.** `isTrusted` in `server/http.ts` checks the Host (DNS rebinding) and also the Origin and `Sec-Fetch-Site` headers. Before, any page open in a browser could send a POST to the local server and start AI calls on your key. Tested in `scripts/tracker/api.test.ts`.
+- **Content-Security-Policy** on the page (`server/static.ts`): scripts from the app's own origin only. The inline theme script moved to `public/theme-init.js` so that rule holds.
+- **Electron fuses** in the packaged app (`electron-builder.yml`): no run-as-Node, no `NODE_OPTIONS`, no inspector, ASAR integrity checked.
+- **No AI vendor SDK:** every provider (Anthropic, OpenAI-compatible, Ollama) is an adapter behind one `Provider` interface (`server/ai/provider.ts`) that speaks plain HTTPS with `fetch`. The Anthropic SDK (1.7 MB of the 1.8 MB bundle) is gone: one less third-party package in the supply chain, and nothing vendor-specific loads unless you pick that provider. `main.mjs` went from 1.7 MB to 61 KB.
+- **Privacy defaults:** cleaning emails, phone numbers and pay figures out of your text before it goes to a cloud model is on unless you turn it off; images load only from the app (a pasted job description can't call a tracker); raw HTML in Markdown is shown as text.
+- **No black flash between pages** (web and desktop): the Suspense boundary stays mounted and navigation is a React transition, so the current page stays until the next is ready; the other pages' code is fetched when the browser is idle (`preloadPages`); Track's tabs no longer remount the layout.
+
+Measured after a tour of every page: main process 162 MB, page 224 MB, GPU 82 MB, utility 45 MB, about 510 MB in all. Chromium accounts for most of it, and any Electron app (VS Code, Slack, Figma) has the same four processes. The page's own JavaScript heap was 17 MB.
 
 Untouched: `Dockerfile`, `docker-compose.yml`, `server/pgRepo.ts`, `server/vitePlugin.ts`, and all of `src/` except the voice hook and the title bar hooks above.
 

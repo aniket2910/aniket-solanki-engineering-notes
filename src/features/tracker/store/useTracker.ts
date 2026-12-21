@@ -1,5 +1,7 @@
 // One tracker store for the whole app. Edits apply at once (optimistic) and are saved in the
-// background, one save at a time, always sending the latest document.
+// background, one save at a time, always sending the latest document. When the window comes back
+// into focus it checks Postgres for a newer revision (saved by the other app or another tab), so
+// switching between the web and desktop apps shows the latest data instead of a stale copy.
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { emptyTracker } from '../model/empty';
@@ -16,7 +18,7 @@ export type TrackerState = {
   message: string;
 };
 
-let state: TrackerState = { phase: 'loading', data: emptyTracker(), kind: 'browser', where: '', saving: false, message: '' };
+let state: TrackerState = { phase: 'loading', data: emptyTracker(), kind: 'postgres', where: '', saving: false, message: '' };
 let store: TrackerStore | null = null;
 let booting: Promise<void> | null = null;
 let dirty = false;
@@ -34,8 +36,28 @@ function boot() {
       store = s;
       set({ phase: 'ready', data, kind: s.kind, where: s.where });
     })
-    .catch((err: unknown) => set({ phase: 'error', message: err instanceof Error ? err.message : 'Could not load the tracker' }));
+    .catch((err: unknown) => {
+      booting = null; // try again on the next focus
+      set({ phase: 'error', message: err instanceof Error ? err.message : 'Could not load the tracker' });
+    });
   return booting;
+}
+
+/** On focus: retry a failed load, or adopt a newer revision when nothing local is waiting to save. */
+async function refresh() {
+  if (state.phase === 'error') return void boot();
+  if (!store || dirty || inFlight) return;
+  try {
+    const latest = await store.load();
+    if (latest.rev > state.data.rev && !dirty && !inFlight) set({ data: latest });
+  } catch {
+    /* offline for a moment: the next save or focus tries again */
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('focus', () => void refresh());
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void refresh());
 }
 
 async function flush() {
@@ -51,7 +73,7 @@ async function flush() {
   } catch (err) {
     if (err instanceof ConflictError) {
       dirty = false;
-      set({ data: err.latest, message: 'The tracker changed in another tab, so it was reloaded. Your last change was not saved.' });
+      set({ data: err.latest, message: 'The tracker changed in another tab or app, so it was reloaded. Your last change was not saved.' });
     } else {
       dirty = true;
       set({ message: err instanceof Error ? err.message : 'Save failed' });

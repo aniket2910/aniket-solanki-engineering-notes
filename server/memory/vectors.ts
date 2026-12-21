@@ -1,8 +1,6 @@
-// I22: where the embeddings live. A small JSON file next to the tracker file by default;
-// pgvector when the tracker is in Postgres (pgVectors.ts). Both answer the same questions.
+// I22: what an embeddings store answers. The app's store is pgvector, next to the tracker
+// (pgVectors.ts); tests use an in-memory one (memoryVectors below).
 
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import type { MemKind } from './records.ts';
 
 export interface Stored {
@@ -39,35 +37,20 @@ export function cosine(a: number[], b: number[]): number {
   return na && nb ? dot / Math.sqrt(na * nb) : 0;
 }
 
-/** Everything in one file, read once and kept in memory; a few thousand records stay small and fast. */
-export function fileVectors(dir: string, label = 'data/vectors.json'): VectorStore {
-  const file = join(dir, 'vectors.json');
-  let cache: Map<string, Stored> | undefined;
-  const load = async () =>
-    (cache ??= new Map(
-      ((await readFile(file, 'utf8').then(JSON.parse, () => [])) as Stored[]).filter((x) => x && typeof x.id === 'string' && Array.isArray(x.vector)).map((x) => [x.id, x]),
-    ));
-  const save = async () => {
-    await mkdir(dir, { recursive: true });
-    const tmp = `${file}.${process.pid}.tmp`;
-    await writeFile(tmp, JSON.stringify([...(await load()).values()]), 'utf8');
-    await rename(tmp, file);
-  };
+/** Everything in memory, gone when the process ends. For tests only: the app uses pgvector. */
+export function memoryVectors(label = 'memory'): VectorStore {
+  const m = new Map<string, Stored>();
   return {
     where: label,
-    hashes: async () => new Map([...(await load()).values()].map((x) => [x.id, x.hash])),
+    hashes: async () => new Map([...m.values()].map((x) => [x.id, x.hash])),
     async put(items) {
-      const m = await load();
       for (const x of items) m.set(x.id, x);
-      await save();
     },
     async remove(ids) {
-      const m = await load();
       ids.forEach((id) => m.delete(id));
-      await save();
     },
     async search(vector, k, kinds) {
-      return [...(await load()).values()]
+      return [...m.values()]
         .filter((x) => !kinds || kinds.includes(x.kind))
         .map(({ vector: v, hash: _h, ...rest }) => ({ ...rest, score: cosine(vector, v) }))
         .sort((a, b) => b.score - a.score)
@@ -75,7 +58,7 @@ export function fileVectors(dir: string, label = 'data/vectors.json'): VectorSto
     },
     async count() {
       const out: Partial<Record<MemKind, number>> = {};
-      for (const x of (await load()).values()) out[x.kind] = (out[x.kind] ?? 0) + 1;
+      for (const x of m.values()) out[x.kind] = (out[x.kind] ?? 0) + 1;
       return out;
     },
   };

@@ -15,7 +15,8 @@ import { useHistory } from './hooks/useHistory';
 import { usePlacement } from './hooks/usePlacement';
 import { useSelection } from './hooks/useSelection';
 import { specToBoard } from './model/serializer';
-import { localBoardStorage, type BoardStorage } from './model/storage';
+import { syncedBoardStorage, type BoardStorage } from './model/storage';
+import { boards } from '../sync/state';
 import { EMPTY_BOARD } from './model/types';
 import './canvas.css';
 import './canvas-chrome.css';
@@ -31,6 +32,11 @@ interface PracticeCanvasProps {
 
 /** A whiteboard for interview practice: library, timer, brief, autosave. */
 export function PracticeCanvas(props: PracticeCanvasProps) {
+  // Saved boards come from Postgres; open the board once they are here, so it starts from your copy.
+  const status = boards.useStatus();
+  if (status !== 'ready' && !props.storage) {
+    return <div className="canvas canvas--practice canvas__status">{status === 'error' ? `Boards could not load: ${boards.error()}` : 'Loading your board…'}</div>;
+  }
   return (
     <ReactFlowProvider>
       <PracticeBoard {...props} />
@@ -38,7 +44,7 @@ export function PracticeCanvas(props: PracticeCanvasProps) {
   );
 }
 
-function PracticeBoard({ storageKey, meta, reference, storage = localBoardStorage, clean = false }: PracticeCanvasProps) {
+function PracticeBoard({ storageKey, meta, reference, storage = syncedBoardStorage, clean = false }: PracticeCanvasProps) {
   const initial = useMemo(() => {
     const saved = storage.load(storageKey);
     return saved ? specToBoard(saved) : EMPTY_BOARD;

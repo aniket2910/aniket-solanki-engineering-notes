@@ -1,6 +1,7 @@
 // Everything the ⌘K palette can find: DSA problems and concepts, System Design topics, systems and
 // playbook lines, interview questions, plus the main pages. Built once, when the palette first opens.
 
+import { mePath } from '@/features/me/paths';
 import { allItems, concepts, dsaPath, notes } from '@/features/dsa/data';
 import { questionPath, subjects } from '@/features/questions/bank';
 import type { ContentRepository } from '@/features/system-design/content/repository';
@@ -18,7 +19,13 @@ const PAGES: SearchItem[] = [
   { id: 'p-play', title: 'Interview playbook', subtitle: 'Questions to ask, checklists, what to say', group: 'Go to', to: `${SD}/playbook`, keywords: 'checklist clarify questions mindset' },
   { id: 'p-drill', title: 'Drill', subtitle: 'Flashcards from every interview question', group: 'Go to', to: `${SD}/drill`, keywords: 'practice quiz flashcards questions' },
   { id: 'p-canvas', title: 'Canvas', subtitle: 'Blank practice board', group: 'Go to', to: `${SD}/canvas`, keywords: 'playground whiteboard draw' },
-  { id: 'p-track', title: 'Track', subtitle: 'Your job search and career journal', group: 'Go to', to: '/track', keywords: 'jobs applications tracker' },
+  { id: 'p-track', title: 'Track', subtitle: 'Your job search', group: 'Go to', to: '/track', keywords: 'jobs applications tracker' },
+  { id: 'p-me', title: 'Me', subtitle: 'Your private profile', group: 'Go to', to: mePath.home, keywords: 'profile about me private' },
+  { id: 'p-me-exp', title: 'Experience', subtitle: 'Me · each year\'s work and wins', group: 'Go to', to: mePath.experience, keywords: 'journal accomplishments wins roles stories star' },
+  { id: 'p-me-skills', title: 'Skills', subtitle: 'Me · resume skill groups', group: 'Go to', to: mePath.skills, keywords: 'skills stack' },
+  { id: 'p-me-ans', title: 'My answers', subtitle: 'Me · intro, gap, behavioral, HR, salary', group: 'Go to', to: mePath.answers, keywords: 'introduction tell me about yourself behavioral hr salary practice' },
+  { id: 'p-me-resume', title: 'Resume', subtitle: 'Me · builder, preview and PDF', group: 'Go to', to: mePath.resume, keywords: 'cv pdf builder template arrange drag' },
+  { id: 'p-me-card', title: 'Professional card', subtitle: 'Me · your card in 3D, as an image', group: 'Go to', to: mePath.card, keywords: 'card business linkedin share image' },
 ];
 
 function dsaItems(): SearchItem[] {

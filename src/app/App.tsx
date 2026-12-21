@@ -1,13 +1,12 @@
-import { lazy } from 'react';
 import { MotionConfig } from 'motion/react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
-import { readRoutes, trackRoutes } from './routes';
+import { meRoutes, page, readRoutes, trackRoutes } from './routes';
 import { Shell } from './Shell';
 
-const HomePage = lazy(() => import('../pages/HomePage'));
-const ReadPage = lazy(() => import('../pages/ReadPage'));
-const SettingsPage = lazy(() => import('../pages/SettingsPage'));
-const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
+const HomePage = page(() => import('../pages/HomePage'));
+const ReadPage = page(() => import('../pages/ReadPage'));
+const SettingsPage = page(() => import('../pages/SettingsPage'));
+const NotFoundPage = page(() => import('../pages/NotFoundPage'));
 
 /** HashRouter keeps the static build working on any host without server rewrites. */
 export function App() {
@@ -20,6 +19,7 @@ export function App() {
             <Route path="read" element={<ReadPage />} />
             {readRoutes}
             {trackRoutes}
+            {meRoutes}
             <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

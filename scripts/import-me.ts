@@ -1,0 +1,57 @@
+// npm run me:import -- private: loads your private profile pack into your local database, for the
+// web and desktop apps. The folder is git-ignored and holds:
+//   answers/*.md   your interview answers, in the question-bank format, with `topic:` in the front matter
+//                  (intro, gap, resume, behavioral, hr, salary, ask, other)
+//   me.json        optional: { profile, accomplishments } (an accomplishment may give `roleTitle`)
+// Re-running updates answers and accomplishments with the same question or title instead of
+// duplicating them. What the database held before is saved to data/tracker.backup-<time>.json first.
+
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { isTopic } from '../src/features/me/model/answers.ts';
+import { mergeMe, type MePack } from '../src/features/me/model/mergeMe.ts';
+import { isoToday } from '../src/features/tracker/model/empty.ts';
+import { parseSection } from '../src/features/questions/parse.ts';
+import { parseFrontMatter } from '../src/features/system-design/content/frontMatter.ts';
+import { pickRepo } from '../server/pickRepo.ts';
+
+const dir = resolve(process.argv[2] ?? 'private');
+
+async function readAnswers(): Promise<NonNullable<MePack['answers']>> {
+  const folder = join(dir, 'answers');
+  if (!existsSync(folder)) return [];
+  const out: NonNullable<MePack['answers']> = [];
+  for (const file of (await readdir(folder)).filter((f) => f.endsWith('.md')).sort()) {
+    const raw = await readFile(join(folder, file), 'utf8');
+    const topic = parseFrontMatter(raw).data.topic;
+    const section = parseSection(file, raw);
+    for (const q of section.questions) {
+      out.push({ topic: isTopic(topic) ? topic : 'other', question: q.text, also: q.also, answer: q.answer, updatedOn: isoToday() });
+    }
+  }
+  return out;
+}
+
+try {
+  if (!existsSync(dir)) throw new Error(`No folder at ${dir}. Create it (it is git-ignored) with answers/*.md and/or me.json.`);
+  const json = join(dir, 'me.json');
+  const pack: MePack = existsSync(json) ? JSON.parse(await readFile(json, 'utf8')) : {};
+  pack.answers = [...(pack.answers ?? []), ...(await readAnswers())];
+
+  const repo = await pickRepo();
+  const current = await repo.read();
+  await mkdir('data', { recursive: true });
+  const backup = join('data', `tracker.backup-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+  await writeFile(backup, JSON.stringify(current, null, 2));
+
+  const { data, added } = mergeMe(current, pack);
+  const ok = await repo.write({ ...data, rev: current.rev + 1 }, current.rev);
+  if (!ok) throw new Error('The tracker changed while importing. Run it again.');
+  console.log(`✔ ${repo.where}: ${data.answers.length} answers (${added.answers} new), ${data.accomplishments.length} accomplishments (${added.accomplishments} new).`);
+  console.log(`  The previous tracker was saved as ${backup}.`);
+  process.exit(0);
+} catch (err) {
+  console.error(`✖ ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+}

@@ -58,7 +58,8 @@ export async function loadSettings(): Promise<AiSettings> {
     openaiKey: get('openaiKey'),
     openaiBaseUrl: get('openaiBaseUrl') || 'https://api.openai.com/v1',
     ollamaUrl: get('ollamaUrl') || 'http://localhost:11434',
-    prefilter: get('prefilter') === 'on',
+    // Privacy by default: personal details are cleaned out unless you turned it off yourself.
+    prefilter: get('prefilter') !== 'off',
     prefilterModel: get('prefilterModel'),
     embedModel: get('embedModel'),
   };

@@ -1,5 +1,6 @@
 // `npm run screenshots`: regenerates docs/screenshots/*.png from the real app, in headless Chrome.
-// Starts the production server on a throwaway data folder (your own tracker is never touched),
+// Starts the production server on a throwaway Postgres database, notes_screenshots on the
+// `docker compose up -d db` server (your own `notes` database is never touched),
 // captures the empty-tracker screens, seeds the made-up demo data, then captures the rest.
 // Desktop shots set the same `window.desktop` flag desktop/preload.ts sets in Electron, so the
 // page renders exactly as it does inside the Mac app; the frame then draws the window around it.
@@ -10,6 +11,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import pg from 'pg';
 import { launchChrome } from './cdp.mjs';
 import { frameHtml } from './frame.mjs';
 import { SHOTS } from './shots.mjs';
@@ -23,14 +25,24 @@ const H = 900;
 const OUT_WIDTH = 1200;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// The server runs from a throwaway folder that links to dist/ and content/, so the tracker lands in
-// its own data/tracker.json and the screens show the same path a fresh clone shows.
+// A fresh database for every run. SCREENSHOTS_DATABASE_URL picks another; it is dropped and recreated.
+const shotsDb = new URL(process.env.SCREENSHOTS_DATABASE_URL ?? 'postgres://notes:notes@localhost:5434/notes_screenshots');
+const dbName = shotsDb.pathname.slice(1);
+if (!/^[a-z0-9_]+$/.test(dbName) || dbName === 'notes') throw new Error(`Refusing to recreate database "${dbName}" for screenshots`);
+const admin = new pg.Client({ connectionString: Object.assign(new URL(shotsDb), { pathname: '/postgres' }).toString() });
+await admin.connect();
+await admin.query(`drop database if exists ${dbName} with (force)`);
+await admin.query(`create database ${dbName}`);
+await admin.end();
+
+// The server runs from a throwaway folder that links to dist/ and content/, so it reads no .env of yours.
 const work = mkdtempSync(join(tmpdir(), 'en-shots-'));
 for (const dir of ['dist', 'content']) symlinkSync(join(root, dir), join(work, dir));
 // A provider is set only so the AI controls (the assistant bar, the debrief button) are visible.
 writeFileSync(join(work, '.env'), 'AI_PROVIDER=claude-code\n');
 const env = { ...process.env, PORT: String(PORT) };
-for (const key of ['DATABASE_URL', 'TRACKER_DATA_DIR', 'AI_ENV_FILE', 'NOTES_CONTENT_DIR']) delete env[key];
+for (const key of ['AI_ENV_FILE', 'NOTES_CONTENT_DIR']) delete env[key];
+env.DATABASE_URL = shotsDb.toString();
 const node = ['--experimental-strip-types', '--no-warnings'];
 
 function startServer() {

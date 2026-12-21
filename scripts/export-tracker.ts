@@ -1,6 +1,5 @@
-// npm run tracker:export [-- <file>]: writes the tracker to a JSON file in the format
-// data/tracker.json uses, for moving it into the desktop app (File › Import tracker.json…).
-// Reads from wherever the app would: Postgres when DATABASE_URL is set, otherwise the JSON file.
+// npm run tracker:export [-- <file>]: writes the tracker from Postgres to a JSON backup file, the
+// same format Settings › Export backup gives. npm run tracker:import brings one back.
 // The default output is tracker-export.json in the current folder. Refuses to overwrite an existing file.
 
 import { existsSync } from 'node:fs';

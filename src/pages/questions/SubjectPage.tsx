@@ -4,7 +4,6 @@ import { Page, PageHeader } from '../../design-system/Page';
 import { Stagger, StaggerItem } from '../../design-system/Stagger';
 import { questionPath, subjectOf } from '../../features/questions/bank';
 import { countByLevel, LEVELS } from '../../features/questions/parse';
-import { LEVEL_LABEL } from '../../features/questions/ui/LevelBadge';
 import NotFoundPage from '../NotFoundPage';
 
 /** A subject's sections, each with how many questions it holds at each level. */
@@ -27,7 +26,7 @@ export default function SubjectPage() {
                   <span className="text-lg font-semibold text-ink transition-colors group-hover:text-accent">{sec.title}</span>
                   {sec.summary && <span className="text-sm text-ink-3">{sec.summary}</span>}
                   <span className="text-xs text-ink-4">
-                    {sec.questions.length} questions · {LEVELS.filter((l) => counts[l]).map((l) => `${counts[l]} ${LEVEL_LABEL[l].toLowerCase()}`).join(', ')}
+                    {sec.questions.length} questions · {LEVELS.filter((l) => counts[l]).map((l) => `${counts[l]} ${s.levels[l].toLowerCase()}`).join(', ')}
                   </span>
                 </span>
                 <Icon name="chevronRight" size={16} className="text-ink-4 transition-transform group-hover:translate-x-1" />

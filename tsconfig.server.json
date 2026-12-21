@@ -13,5 +13,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["server", "desktop", "scripts/check-tracker.ts", "scripts/tracker", "scripts/seed-demo.ts", "scripts/export-tracker.ts", "vite.config.ts"]
+  "include": ["server", "desktop", "scripts/check-tracker.ts", "scripts/tracker", "scripts/seed-demo.ts", "scripts/export-tracker.ts", "scripts/import-tracker.ts", "vite.config.ts"]
 }

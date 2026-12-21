@@ -1,31 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import { safeStorage } from '@/shared/lib/safeStorage';
+import { useCallback, useMemo } from 'react';
+import { playbookDone } from '../sync/state';
 
-const KEY = 'sdp:playbook';
-
-/** Which playbook items you've ticked — remembered in this browser only. */
+/** Which playbook items you've ticked, kept in Postgres and shared by the web and desktop apps. */
 export function usePlaybookProgress() {
-  const [done, setDone] = useState<Set<string>>(() => {
-    try {
-      return new Set(JSON.parse(safeStorage.get(KEY) ?? '[]') as string[]);
-    } catch {
-      return new Set();
-    }
-  });
+  const ids = playbookDone.use();
+  const done = useMemo(() => new Set(ids), [ids]);
 
-  useEffect(() => safeStorage.set(KEY, JSON.stringify([...done])), [done]);
-
-  const toggle = useCallback(
-    (id: string) =>
-      setDone((prev) => {
-        const next = new Set(prev);
-        if (next.has(id)) next.delete(id);
-        else next.add(id);
-        return next;
-      }),
-    [],
-  );
-  const reset = useCallback(() => setDone(new Set()), []);
+  const toggle = useCallback((id: string) => playbookDone.update((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id])), []);
+  const reset = useCallback(() => playbookDone.update(() => []), []);
 
   return { done, toggle, reset };
 }

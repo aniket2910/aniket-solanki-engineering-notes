@@ -1,14 +1,13 @@
-// The tracker's data, as one JSON document. The local API stores it in data/tracker.json;
-// without the API (a static build) it lives in this browser instead.
+// The tracker's data as one JSON document, stored in your local Postgres (or this browser in a static build).
 
-import type { Accomplishment, Profile, ResumeVersion, Role, Story } from './journalTypes.ts';
+import type { Accomplishment, Answer, Profile, ResumeVersion, Role, Story } from './journalTypes.ts';
 import type { Prep, Research } from './aiTypes.ts';
 import type { Offer } from './offer.ts';
 import type { WeeklyRead } from './weeklyRead.ts';
 import type { Round } from './roundTypes.ts';
 export type { Debrief, Difficulty, Link, Prep, PrepRound, QuickDraft, Research, Review } from './aiTypes.ts';
 export type { Question, Round, RoundKind, Topic, Went } from './roundTypes.ts';
-export type { Accomplishment, Lane, Profile, ResumeVersion, Role, Story, WinKind } from './journalTypes.ts';
+export type { Accomplishment, Answer, AnswerTopic, Lane, Profile, ProfileLink, ResumeVersion, Role, Story, WinKind } from './journalTypes.ts';
 export type WorkMode = 'remote' | 'hybrid' | 'onsite';
 export type CompanySize = 'startup' | 'scaleup' | 'enterprise';
 export type Source = 'referral' | 'linkedin' | 'career-page' | 'recruiter' | 'job-board' | 'other';
@@ -112,6 +111,7 @@ export interface TrackerData {
   stories: Story[];
   resumes: ResumeVersion[];
   profile: Profile;
+  answers: Answer[]; // Me → Answers
   /** I24: the written weekly reads, newest first. */
   reads: WeeklyRead[];
   /** An application with no reply this many days after applying is flagged as maybe ghosted. */

@@ -10,11 +10,11 @@ You’ve probably spent countless late nights grinding through endless LeetCode 
 
 This repository is built to be a sanctuary from the noise. It’s where I lay out real engineering problems and break them down to their absolute core. But I don't know everything, and I make mistakes too. If you spot a bug or a typo, or if you have a cleaner way to solve something, please correct me! Follow the PR template, share your solutions, and let's make this a space where we learn and grow together.
 
-To build this revision guide, I pair-programmed with the **Antigravity AI** tool. My goal was simple: strip away the dry, boring, and over-engineered academic jargon. Instead, I wanted to keep it simple, visual, and minimal—focusing on intuitive real-world analogies and clean TypeScript code. It's designed to help you quickly review, keep your momentum high, and actually enjoy the preparation process without losing interest.
+I build this app by pair-programming with **Claude Code**: I decide what it should be and how it is designed, and I review every change. My goal was simple: strip away the dry, boring, and over-engineered academic jargon. Instead, I wanted to keep it simple, visual, and minimal—focusing on intuitive real-world analogies and clean TypeScript code. It's designed to help you quickly review, keep your momentum high, and actually enjoy the preparation process without losing interest.
 
 I will be gradually covering all the major engineering topics here, so please stay tuned. 
 
-In this incredible AI era, a huge thank you to the tools that make our daily engineering workflows easier and keep our creative sparks alive—like **Antigravity, ChatGPT, Claude, and GitHub Copilot**.
+In this incredible AI era, a huge thank you to the tools that make our daily engineering workflows easier and keep our creative sparks alive—like **Claude, Claude Code, ChatGPT and GitHub Copilot**.
 
 Take a deep breath. You’ve got this. Let's make this preparation journey a little more human.
 
@@ -47,14 +47,14 @@ Both are the same code. The desktop app starts the same server inside an Electro
 |---|---|---|
 | Start | `npm run dev` | `npm run desktop` |
 | Opens in | Your browser, http://localhost:5180 | Its own Mac window |
-| Tracker saved to | `data/tracker.json` in the repo (git-ignored) | `~/Library/Application Support/Engineering Notes/` |
+| Data saved to | Postgres (`npm run db`), shared with desktop | The same Postgres, shared with web |
 | Setup guide | [WEB_SETUP.md](WEB_SETUP.md) | [DESKTOP_SETUP.md](DESKTOP_SETUP.md) |
 
 ![The desktop app: a DSA problem in its own Mac window](docs/screenshots/desktop-read.png)
 
 ## Quick start
 
-You need **Node.js 22+**, npm and Git.
+You need **Node.js 22+**, npm, Git and Docker.
 
 ```bash
 git clone https://github.com/aniket2910/aniket-solanki-engineering-notes.git
@@ -62,6 +62,12 @@ git clone https://github.com/aniket2910/aniket-solanki-engineering-notes.git
 
 ```bash
 cd aniket-solanki-engineering-notes && npm install
+```
+
+Start the Postgres database both apps share (Docker, on this machine only):
+
+```bash
+npm run db
 ```
 
 Then either the web app:
@@ -112,7 +118,7 @@ Complexity first, then 164 problems grouped by pattern, each with the idea in on
 
 ### Read: question banks
 
-JavaScript, React, Node.js and design patterns, 317 questions in all. Every question is tagged basic, intermediate or advanced and answered the way you would say it in the room: one line first, then a picture to think with, why it matters, and code. Hide the answers to test yourself.
+JavaScript, React, Node.js and design patterns, 317 questions in all, plus **Interview communication**: how to answer out loud, from the introduction and career gaps to defending resume bullets, behavioral stories, the HR call, salary negotiation and the questions to ask. Every question is tagged basic, intermediate or advanced and answered the way you would say it in the room: one line first, then a picture to think with, why it matters, and code. Hide the answers to test yourself.
 
 | | |
 |---|---|
@@ -144,9 +150,22 @@ Each application keeps its rounds, interview prep, fit against your target, and 
 | ![Targets](docs/screenshots/track-targets.png) | ![Insights](docs/screenshots/track-insights.png) |
 | **Targets:** the role, pay floor and ideal, locations and must-haves for the year. Every application is checked against them. | **Insights:** how far applications got, how they ended, offers side by side, and a weekly read. |
 | ![The career journal](docs/screenshots/track-journal.png) | ![The resume builder](docs/screenshots/track-resume.png) |
-| **Journal:** your roles and the year's wins as situation, action, result and the number. | **Resume:** pick a lane, tick the bullets, tailor it to a job, save as PDF. |
+| **Me → Experience:** your roles and each year's wins as situation, action, result and the number. | **Me → Resume:** pick a lane, tick the bullets, tailor it to a job, download the PDF. |
 
 ![Settings: storage, backups, AI provider](docs/screenshots/settings.png)
+
+### Me: your private profile
+
+Everything about you in one place, kept in your local database and never in the repo:
+
+- **Profile:** the resume header (name, contact, links with a display name and a URL), summaries and education.
+- **Experience:** each year's work and wins, the roles they came from, and STAR stories.
+- **Skills:** the one place your skills live, as groups you drag into the order resumes print them. Saves as you type.
+- **Answers:** your own words for the introduction, why you left, every resume bullet with its follow-ups, behavioral, HR, salary and the questions to ask. Hide the answers and say them out loud.
+- **Resume:** pick or tailor the bullets, then arrange them beside a live preview: drag header items, bullets and skill groups into order, choose which ones this resume shows, and move a bullet under another role for one resume only. Choose a template (Classic, Compact or Traditional) and download a real-text PDF built in the app, no AI and no print dialog. Every bullet is checked against the rules (a number in it, one line, no dashes, no "I", a strong opener) and the X/Y/Z formula is on the Rules tab.
+- **Card:** a professional card in 3D that tilts and turns over, in Graphite, Aurora or Ivory, with your headline and stack. Download it as an image to attach anywhere.
+
+Have your answers and experience as files already? Put them in `private/` (git-ignored) and run `npm run me:import -- private`. See [Your data stays yours](#your-data-stays-yours).
 
 ### The desktop app
 
@@ -179,11 +198,14 @@ The ordered list, with what is done and what is next: [ROADMAP.md](ROADMAP.md).
 
 ## Your data stays yours
 
-- The tracker is saved to `data/tracker.json` (web) or Application Support (desktop). `data/` is git-ignored, so your applications never reach the repo.
+- Everything (tracker, DSA progress, system-design boards, AI memory) is saved in a local Postgres in Docker, on this machine only, and shared by the web and desktop apps. None of it is in the repo.
 - AI settings and keys go to a git-ignored `.env`.
+- `private/` is git-ignored too: keep files about you there (answers as Markdown, profile and experience as `me.json`) and load them with `npm run me:import -- private`. It backs up the database first and can be re-run safely.
 - **Settings → Export backup** gives you everything as one JSON file; **Import backup** reads it back; **Start over** empties it.
 
 ## For contributors
+
+What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 How it was built, phase by phase: [APP_PLAN.md](APP_PLAN.md) for the app and [DESKTOP_PLAN.md](DESKTOP_PLAN.md) for the desktop shell. V1 (the Revise app and the old pipeline tracker) is kept at the [`v1` tag](../../tree/v1).
 
@@ -214,9 +236,3 @@ docs/               FEATURES.md (every feature in detail) and screenshots/
 ```
 
 House rules: no file in `src/` over 120 lines, no inline styles, every colour and radius comes from the design tokens, hooks own behaviour and components render.
-
-### Other notebooks in this repo
-
-These are plain Markdown and are not part of the app (yet):
-
-- [AI_ENGINEER](AI_ENGINEER) · [STORYTELLING](STORYTELLING) · [RESEARCH_PAPERS](RESEARCH_PAPERS) · [MY_DESIGNS](MY_DESIGNS)

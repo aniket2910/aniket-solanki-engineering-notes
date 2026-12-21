@@ -5,12 +5,11 @@ import { dismissMessage, type TrackerState } from '../../store/useTracker';
 
 /** Where the data is going, and whether the last save made it. */
 export function SaveStatus({ state }: { state: TrackerState }) {
-  const local = state.kind === 'browser';
   return (
     <div className="flex flex-col items-end gap-2">
-      <span className={cx('inline-flex items-center gap-2 text-xs', local ? 'text-viz-2' : 'text-ink-4')} title={`Saved to ${state.where}`}>
-        <span className={cx('size-1.5 rounded-full', state.saving ? 'animate-pulse bg-ink-4' : local ? 'bg-viz-2' : 'bg-accent')} />
-        {state.saving ? 'Saving…' : local ? 'Saved in this browser only' : `Saved to ${state.where}`}
+      <span className="inline-flex items-center gap-2 text-xs text-ink-4" title={`Saved to ${state.where}`}>
+        <span className={cx('size-1.5 rounded-full', state.saving ? 'animate-pulse bg-ink-4' : 'bg-accent')} />
+        {state.saving ? 'Saving…' : `Saved to ${state.where}`}
       </span>
       <AnimatePresence>
         {state.message && (

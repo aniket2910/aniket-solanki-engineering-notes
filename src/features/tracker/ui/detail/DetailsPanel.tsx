@@ -40,17 +40,3 @@ export function DetailsPanel({ app, target }: { app: Application; target?: Targe
     </Panel>
   );
 }
-
-/** The pasted job description, folded away until you want it. */
-export function JobDescription({ text }: { text: string }) {
-  if (!text.trim()) return null;
-  return (
-    <details className="group rounded-l border border-line bg-surface p-5 shadow-s">
-      <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold tracking-widest text-ink-4 uppercase">
-        Job description
-        <Icon name="chevronRight" size={14} className="transition-transform group-open:rotate-90" />
-      </summary>
-      <p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap text-ink-2">{text}</p>
-    </details>
-  );
-}

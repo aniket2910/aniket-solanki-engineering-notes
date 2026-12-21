@@ -1,102 +1,90 @@
-// The Electron main process: one window showing the app. The UI and API are the same code as the
-// web version; this file only adds what a Mac app needs (window, menu, link handling).
-// With DESKTOP_DEV_URL (desktop/dev.mjs) it loads the Vite dev server; otherwise it starts the
-// shared server from server/app.ts on a free local port, with data in Application Support.
+// The Electron main process, as a composition root: it wires the parts and owns the app's lifecycle.
+//   security.ts  permissions, navigation and new-window rules
+//   port.ts      the shared server (server/app.ts) on a port that stays the same between launches
+//   window.ts    the one window
+//   menu.ts      the menu bar
+// The UI and API are the same code as the web app, and the data is in the same Postgres.
+// With DESKTOP_DEV_URL (desktop/dev.mjs) it opens the Vite dev server instead of starting its own.
 
-import { app, BrowserWindow, dialog, nativeTheme, shell } from 'electron';
+import { app, BrowserWindow, dialog, nativeImage } from 'electron';
 import type { Server } from 'node:http';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startServer } from '../server/app.ts';
+import { closeDb } from '../server/db.ts';
 import { setMenu } from './menu.ts';
 import { appPaths, useDesktopStorage } from './paths.ts';
+import { startOnStablePort } from './port.ts';
+import { harden } from './security.ts';
 import { loadShellPath } from './shellPath.ts';
-import { keepBounds, savedBounds } from './windowState.ts';
+import { createWindow } from './window.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const devUrl = process.env.DESKTOP_DEV_URL;
 let server: Server | undefined;
+let origin = '';
 
-const isWeb = (url: string) => /^https?:\/\//i.test(url);
-const sameApp = (url: string, appUrl: string) => new URL(url).origin === new URL(appUrl).origin;
-
-function createWindow(appUrl: string) {
-  const win = new BrowserWindow({
-    width: 1320,
-    height: 860,
-    ...savedBounds(),
-    minWidth: 900,
-    minHeight: 600,
-    show: false,
-    title: 'Engineering Notes',
-    // Native Mac look: no title bar, traffic lights inset into the app's 52px header (Shell.tsx),
-    // vertically centred on it. The header is the drag area (src/app/desktop.css).
-    titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 18, y: 19 },
-    // Matches --bg in tokens.css, so there is no white flash before the page paints.
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0b0b0b' : '#fbfbfa',
-    webPreferences: {
-      preload: join(here, 'preload.cjs'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
-  });
-  keepBounds(win);
-
-  // Links that leave the app open in the default browser, never inside this window.
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (isWeb(url)) void shell.openExternal(url);
-    return { action: 'deny' };
-  });
-  win.webContents.on('will-navigate', (event, url) => {
-    if (sameApp(url, appUrl)) return;
-    event.preventDefault();
-    if (isWeb(url)) void shell.openExternal(url);
-  });
-
-  win.once('ready-to-show', () => win.show());
-  void win.loadURL(appUrl);
-  return win;
-}
-
-/** The address to load, and the folder the tracker is kept in (for File › Open Data Folder). */
-async function start(): Promise<{ url: string; dataDir: string }> {
+/** The address to load: the Vite dev server, or the shared server started here. */
+async function start(): Promise<string> {
+  const devUrl = process.env.DESKTOP_DEV_URL;
+  if (devUrl) return devUrl;
   const paths = appPaths();
-  if (devUrl) return { url: devUrl, dataDir: paths.devData };
   useDesktopStorage(paths.data);
-  const running = await startServer({ port: 0, host: '127.0.0.1', distDir: paths.dist, contentDir: paths.content });
+  const running = await startOnStablePort({ host: '127.0.0.1', distDir: paths.dist, contentDir: paths.content });
   server = running.server;
-  console.log(`Engineering Notes on ${running.url}, tracker in ${(await running.repo).where}`);
-  return { url: running.url, dataDir: paths.data };
+  // Postgres may not be up yet: the window still opens, says why, and retries on the next request.
+  running.repo.then(
+    (r) => console.log(`Engineering Notes on ${running.url}, tracker in ${r.where}`),
+    (err: unknown) => console.error(`Tracker storage failed: ${err instanceof Error ? err.message : String(err)}`),
+  );
+  return running.url;
 }
 
-if (!app.requestSingleInstanceLock()) app.quit();
+/** From source, macOS shows the stock Electron binary's icon in the Dock, so set ours. */
+function setDevDockIcon() {
+  if (app.isPackaged || process.platform !== 'darwin') return;
+  const icon = nativeImage.createFromPath(appPaths().icon);
+  if (!icon.isEmpty()) app.dock?.setIcon(icon);
+}
 
-app.whenReady().then(async () => {
-  try {
-    await loadShellPath();
-    const { url, dataDir } = await start();
-    setMenu(dataDir);
-    let win = createWindow(url);
+async function ready() {
+  harden(() => origin);
+  setDevDockIcon();
+  // Only the AI features need your shell's PATH (to find `claude` and `ollama`), and only later,
+  // so it loads alongside start-up instead of holding the window back.
+  void loadShellPath();
+  const url = await start();
+  origin = new URL(url).origin;
+  setMenu(appPaths().data);
+  const win = createWindow(url, here);
+  // A second launch (Dock, Spotlight, `npm run desktop` again) focuses this window.
+  app.on('second-instance', () => {
+    if (win.isMinimized()) win.restore();
+    win.focus();
+  });
+}
 
-    // A second launch focuses the window that is already open.
-    app.on('second-instance', () => {
-      if (win.isMinimized()) win.restore();
-      win.focus();
-    });
-    // Mac apps stay running with no window; clicking the Dock icon opens one again.
-    app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) win = createWindow(url);
-    });
-  } catch (err) {
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.whenReady().then(ready).catch((err: unknown) => {
     dialog.showErrorBox('Engineering Notes could not start', err instanceof Error ? err.message : String(err));
     app.quit();
-  }
-});
+  });
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
+  // One window is the whole app, so closing it quits, on macOS too (as System Settings and Calculator
+  // do). Staying alive without a window kept the server, the database pool and Chromium in memory,
+  // and reopened a window whenever the app was switched to.
+  app.on('window-all-closed', () => app.quit());
 
-app.on('before-quit', () => server?.close());
+  // Stop taking requests, then close the database connections, then exit.
+  let closing = false;
+  app.on('before-quit', (event) => {
+    if (closing) return;
+    closing = true;
+    event.preventDefault();
+    server?.close();
+    void closeDb().finally(() => app.exit(0));
+  });
+
+  // Should a window be closed some other way while the app stays up, open one again on activate.
+  app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && origin && createWindow(origin, here));
+}

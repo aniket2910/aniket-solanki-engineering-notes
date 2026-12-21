@@ -1,14 +1,13 @@
-// The one interface the UI saves through. With the local API (npm run dev / preview) data goes to
-// data/tracker.json; on a static build with no API, it stays in this browser.
+// The one interface the UI saves through: the local server's /api/tracker, which keeps the tracker
+// in Postgres. The web app and the desktop app talk to the same database, so they show the same data.
 
-import { safeStorage } from '../../../shared/lib/safeStorage';
 import { emptyTracker } from '../model/empty';
 import { parseTracker } from '../model/validate';
 import type { TrackerData } from '../model/types';
 
 export interface TrackerStore {
-  kind: 'file' | 'browser';
-  /** Where the data lives, for Settings. */
+  kind: 'postgres';
+  /** Where the data lives, for Settings, for example "Postgres localhost:5434/notes". */
   where: string;
   load(): Promise<TrackerData>;
   /** Saves and returns the stored document (with its new revision). Throws ConflictError when it changed elsewhere. */
@@ -17,7 +16,7 @@ export interface TrackerStore {
 
 export class ConflictError extends Error {
   constructor(readonly latest: TrackerData) {
-    super('The tracker changed in another tab or window.');
+    super('The tracker changed in another tab or app.');
   }
 }
 
@@ -26,15 +25,22 @@ type Reply = { data?: unknown; error?: string; where?: string };
 
 async function call(init?: RequestInit): Promise<{ status: number; body: Reply }> {
   const res = await fetch(API, { ...init, headers: { 'Content-Type': 'application/json' } });
-  if (!(res.headers.get('content-type') ?? '').includes('application/json')) throw new Error('No tracker API here');
+  if (!(res.headers.get('content-type') ?? '').includes('application/json')) {
+    throw new Error('The tracker needs the app server (npm run dev, npm start or the desktop app). A static build has no database.');
+  }
   return { status: res.status, body: (await res.json()) as Reply };
 }
 
-function fileStore(where: string): TrackerStore {
+function pgStore(where: string): TrackerStore {
   return {
-    kind: 'file',
+    kind: 'postgres',
     where,
-    load: async () => parseTracker((await call()).body.data) ?? emptyTracker(),
+    async load() {
+      const { status, body } = await call();
+      const data = parseTracker(body.data);
+      if (status !== 200 || !data) throw new Error(body.error ?? `Load failed (${status})`);
+      return data;
+    },
     async save(data) {
       const { status, body } = await call({ method: 'PUT', body: JSON.stringify({ baseRev: data.rev, data }) });
       const stored = parseTracker(body.data);
@@ -45,39 +51,10 @@ function fileStore(where: string): TrackerStore {
   };
 }
 
-const KEY = 'en:tracker';
-
-function browserStore(): TrackerStore {
-  const read = () => {
-    try {
-      return parseTracker(JSON.parse(safeStorage.get(KEY) ?? 'null')) ?? emptyTracker();
-    } catch {
-      return emptyTracker();
-    }
-  };
-  return {
-    kind: 'browser',
-    where: 'this browser (localStorage)',
-    load: async () => read(),
-    async save(data) {
-      const current = read();
-      if (current.rev !== data.rev) throw new ConflictError(current);
-      const next = { ...data, rev: data.rev + 1 };
-      safeStorage.set(KEY, JSON.stringify(next));
-      return next;
-    },
-  };
-}
-
-/** Uses the local API when it answers, otherwise the browser. */
+/** Loads the tracker from the server. Rejects with the server's reason (often: Postgres is not running). */
 export async function connect(): Promise<{ store: TrackerStore; data: TrackerData }> {
-  try {
-    const { status, body } = await call();
-    const data = parseTracker(body.data);
-    if (status === 200 && data) return { store: fileStore(body.where ?? 'data/tracker.json'), data };
-  } catch {
-    /* no API: a static build */
-  }
-  const store = browserStore();
-  return { store, data: await store.load() };
+  const { status, body } = await call();
+  const data = parseTracker(body.data);
+  if (status !== 200 || !data) throw new Error(body.error ?? `The tracker could not load (${status})`);
+  return { store: pgStore(body.where ?? 'Postgres'), data: data ?? emptyTracker() };
 }

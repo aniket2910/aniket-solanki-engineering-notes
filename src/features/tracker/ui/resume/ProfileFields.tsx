@@ -1,6 +1,6 @@
 import { FormSection } from '../../../../design-system/Drawer';
 import { Field, TextArea, TextInput } from '../../../../design-system/form/Field';
-import { TagInput } from '../../../../design-system/form/TagInput';
+import { LinksField } from '../../../me/ui/LinksField';
 import { LANES } from '../../model/lanes';
 import type { Lane, Profile } from '../../model/types';
 
@@ -27,22 +27,19 @@ export function ProfileFields({ value: p, onChange }: Props) {
         <Field label="Location">
           <TextInput value={p.location} onChange={(e) => onChange({ location: e.target.value })} placeholder="Bengaluru, India" />
         </Field>
-        <Field label="Links" hint="GitHub, LinkedIn, portfolio, written without https://">
-          <TagInput label="Links" value={p.links} onChange={(links) => onChange({ links })} placeholder="github.com/you" />
+        <Field label="Links" hint="The text shows on the resume and opens the address: “GitHub” → github.com/you.">
+          <LinksField value={p.links} onChange={(links) => onChange({ links })} />
         </Field>
       </FormSection>
-      <FormSection title="Summaries, one per lane">
+      <FormSection title="Summaries, one for each kind of role you apply for">
         {(Object.keys(LANES) as Lane[]).map((l) => (
-          <Field key={l} label={LANES[l]}>
+          <Field key={l} label={`${LANES[l]} roles`}>
             <TextArea className="min-h-16" value={p.summaries[l] ?? ''} onChange={(e) => onChange({ summaries: { ...p.summaries, [l]: e.target.value } })} />
           </Field>
         ))}
       </FormSection>
-      <FormSection title="Skills and education">
-        <Field label="Skills" hint="One line each, like “Frontend: React, Next.js, TypeScript”.">
-          <TextArea className="min-h-24" defaultValue={p.skills.join('\n')} onChange={(e) => onChange({ skills: lines(e.target.value) })} />
-        </Field>
-        <Field label="Education" hint="One line each.">
+      <FormSection title="Education">
+        <Field label="Education" hint="One line each, like “School | Degree | 2016-2020”. Skills are edited in Me → Skills.">
           <TextArea className="min-h-16" defaultValue={p.education.join('\n')} onChange={(e) => onChange({ education: lines(e.target.value) })} />
         </Field>
       </FormSection>

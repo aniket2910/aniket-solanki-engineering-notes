@@ -16,8 +16,6 @@ const TABS = [
   { to: trackPath.home, label: 'Applications', end: true },
   { to: trackPath.targets, label: 'Targets', end: false },
   { to: trackPath.insights, label: 'Insights', end: false },
-  { to: trackPath.journal, label: 'Journal', end: false },
-  { to: trackPath.resume, label: 'Resume', end: false },
 ];
 
 /** Track: pick a year, then its applications or its targets. First run shows the onboarding instead. */

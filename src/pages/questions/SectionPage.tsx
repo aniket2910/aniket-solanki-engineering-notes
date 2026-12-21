@@ -5,7 +5,6 @@ import { Icon } from '../../design-system/Icon';
 import { Segmented } from '../../design-system/Segmented';
 import { questionPath, subjectOf } from '../../features/questions/bank';
 import { LEVELS, type Level } from '../../features/questions/parse';
-import { LEVEL_LABEL } from '../../features/questions/ui/LevelBadge';
 import { QuestionBlock } from '../../features/questions/ui/QuestionBlock';
 import { SectionPager } from '../../features/questions/ui/SectionPager';
 import { Toc } from '../../features/system-design/docs/Toc';
@@ -14,7 +13,7 @@ import { scrollToId } from '../../shared/lib/scrollToId';
 import NotFoundPage from '../NotFoundPage';
 
 type Filter = 'all' | Level;
-const FILTERS = [{ value: 'all' as Filter, label: 'All' }, ...LEVELS.map((l) => ({ value: l as Filter, label: LEVEL_LABEL[l] }))];
+const filtersFor = (labels: Record<Level, string>) => [{ value: 'all' as Filter, label: 'All' }, ...LEVELS.map((l) => ({ value: l as Filter, label: labels[l] }))];
 
 /** One section of a question bank: every question with its answer, or hidden for a self-test. */
 export default function SectionPage() {
@@ -59,7 +58,7 @@ export default function SectionPage() {
           {sec.summary && <p className="doc__lead">{sec.summary}</p>}
         </header>
         <div className="mb-12 flex flex-wrap items-center justify-between gap-3">
-          <Segmented id="level" label="Level" value={filter} options={FILTERS} onChange={setFilter} />
+          <Segmented id="level" label="Level" value={filter} options={filtersFor(s.levels)} onChange={setFilter} />
           <Button small variant={quiz ? 'primary' : 'secondary'} aria-pressed={quiz} onClick={() => setQuiz(!quiz)}>
             <Icon name="eye" size={13} />
             {quiz ? 'Answers hidden' : 'Hide answers'}
@@ -67,9 +66,9 @@ export default function SectionPage() {
         </div>
         <div className="flex flex-col gap-12">
           {shown.map((q) => (
-            <QuestionBlock key={`${q.id}-${quiz}`} q={q} n={sec.questions.indexOf(q) + 1} quiz={quiz} />
+            <QuestionBlock key={`${q.id}-${quiz}`} q={q} n={sec.questions.indexOf(q) + 1} quiz={quiz} labels={s.levels} />
           ))}
-          {!shown.length && <p className="text-sm text-ink-3">No {filter} questions in this section.</p>}
+          {!shown.length && <p className="text-sm text-ink-3">No {filter === 'all' ? '' : s.levels[filter].toLowerCase()} questions in this section.</p>}
         </div>
         <SectionPager subject={s} index={index} />
       </article>

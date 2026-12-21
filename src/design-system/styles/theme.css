@@ -33,3 +33,11 @@
   --shadow-island: var(--shadow-island);
   --ease-soft: var(--ease);
 }
+
+/* The two smallest steps are a little larger than Tailwind's (12px and 14px), which read too small on a laptop screen. */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45rem;
+}

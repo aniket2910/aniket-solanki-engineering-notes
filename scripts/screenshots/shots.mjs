@@ -36,8 +36,8 @@ export const SHOTS = [
   { name: 'track-application', hash: '#/track', label: '#/track/app/…', mode: 'web', run: `location.hash = ${firstApp}` },
   { name: 'track-targets', hash: '#/track/targets', mode: 'web' },
   { name: 'track-insights', hash: '#/track/insights', mode: 'web' },
-  { name: 'track-journal', hash: '#/track/journal', mode: 'web' },
-  { name: 'track-resume', hash: '#/track/resume', mode: 'web' },
+  { name: 'track-journal', hash: '#/me/experience', mode: 'web' },
+  { name: 'track-resume', hash: '#/me/resume', mode: 'web' },
   { name: 'settings', hash: '#/settings', mode: 'web' },
 
   { name: 'desktop-read', hash: '#/read/dsa/best-time-to-buy-and-sell-stock', mode: 'desktop' },

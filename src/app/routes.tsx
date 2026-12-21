@@ -1,10 +1,19 @@
 import { lazy, type ComponentType } from 'react';
-import { Route } from 'react-router-dom';
+import { Navigate, Route } from 'react-router-dom';
 
-// Every page is its own chunk: DSA notes, Markdown and the canvas (React Flow) load only when opened.
-const page = (load: () => Promise<{ default: ComponentType }>) => lazy(load);
-const named = <T extends string>(load: () => Promise<Record<T, ComponentType>>, name: T) =>
-  lazy(() => load().then((m) => ({ default: m[name] })));
+// Every page is its own chunk, so the first screen loads fast. Each loader is also kept in `loaders`,
+// so preloadPages() can fetch the rest while the browser is idle: by the time a page is opened its
+// code is already here, and navigation never waits on the network (see AnimatedOutlet).
+const loaders: (() => Promise<unknown>)[] = [];
+export const page = (load: () => Promise<{ default: ComponentType }>) => (loaders.push(load), lazy(load));
+const named = <T extends string>(load: () => Promise<Record<T, ComponentType>>, name: T) => (
+  loaders.push(load), lazy(() => load().then((m) => ({ default: m[name] })))
+);
+
+/** Fetches every page's code, one at a time so it never competes with what the user is doing. */
+export async function preloadPages() {
+  for (const load of loaders) await load().catch(() => undefined);
+}
 
 const DsaHomePage = page(() => import('../pages/dsa/DsaHomePage'));
 const ConceptPage = page(() => import('../pages/dsa/ConceptPage'));
@@ -18,8 +27,6 @@ const TrackLayout = page(() => import('../pages/track/TrackLayout'));
 const ApplicationsView = page(() => import('../pages/track/ApplicationsView'));
 const TargetsView = page(() => import('../pages/track/TargetsView'));
 const InsightsView = page(() => import('../pages/track/InsightsView'));
-const JournalView = page(() => import('../pages/track/JournalView'));
-const ResumeView = page(() => import('../pages/track/ResumeView'));
 const ApplicationPage = page(() => import('../pages/track/ApplicationPage'));
 
 const SystemDesignHome = named(() => import('../pages/system-design/SystemDesignHome'), 'SystemDesignHome');
@@ -58,9 +65,29 @@ export const trackRoutes = (
       <Route index element={<ApplicationsView />} />
       <Route path="targets" element={<TargetsView />} />
       <Route path="insights" element={<InsightsView />} />
-      <Route path="journal" element={<JournalView />} />
-      <Route path="resume" element={<ResumeView />} />
+      <Route path="journal" element={<Navigate to="/me/experience" replace />} />
+      <Route path="resume" element={<Navigate to="/me/resume" replace />} />
     </Route>
     <Route path="track/app/:id" element={<ApplicationPage />} />
   </>
+);
+
+const MeLayout = page(() => import('../pages/me/MeLayout'));
+const ProfileView = page(() => import('../pages/me/ProfileView'));
+const ExperienceView = page(() => import('../pages/me/ExperienceView'));
+const SkillsView = page(() => import('../pages/me/SkillsView'));
+const AnswersView = page(() => import('../pages/me/AnswersView'));
+const ResumeView = page(() => import('../pages/me/ResumeView'));
+const CardView = page(() => import('../pages/me/CardView'));
+
+/** Me: your private profile (experience, skills, answers, resume), kept in your local database. */
+export const meRoutes = (
+  <Route path="me" element={<MeLayout />}>
+    <Route index element={<ProfileView />} />
+    <Route path="experience" element={<ExperienceView />} />
+    <Route path="skills" element={<SkillsView />} />
+    <Route path="answers" element={<AnswersView />} />
+    <Route path="resume" element={<ResumeView />} />
+    <Route path="card" element={<CardView />} />
+  </Route>
 );

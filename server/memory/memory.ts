@@ -7,7 +7,7 @@ import type { AiSettings } from '../ai/config.ts';
 import type { TrackerData } from '../../src/features/tracker/model/types.ts';
 import { embed } from './embed.ts';
 import { noteRecords, trackerRecords, type MemKind, type MemRecord } from './records.ts';
-import { fileVectors, type Hit, type VectorStore } from './vectors.ts';
+import type { Hit, VectorStore } from './vectors.ts';
 
 export interface Memory {
   where(): Promise<string>;
@@ -18,13 +18,8 @@ export interface Memory {
 
 const hashOf = (model: string, r: MemRecord) => createHash('sha1').update(`${model}\n${r.title}\n${r.text}`).digest('hex').slice(0, 16);
 
-/** pgvector when the tracker is in Postgres, otherwise vectors.json next to tracker.json. */
-async function pickVectors(): Promise<VectorStore> {
-  const url = process.env.DATABASE_URL;
-  if (url) return (await import('./pgVectors.ts')).pgVectors(url);
-  const custom = process.env.TRACKER_DATA_DIR;
-  return fileVectors(custom ?? resolve('data'), custom ? `${custom}/vectors.json` : 'data/vectors.json');
-}
+/** pgvector, in the same Postgres as the tracker. */
+const pickVectors = async (): Promise<VectorStore> => (await import('./pgVectors.ts')).pgVectors();
 
 export function memory(settings: () => Promise<AiSettings>, contentDir = process.env.NOTES_CONTENT_DIR ?? resolve('content'), store: () => Promise<VectorStore> = pickVectors): Memory {
   let vectors: Promise<VectorStore> | undefined;

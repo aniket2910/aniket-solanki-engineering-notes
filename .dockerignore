@@ -5,11 +5,8 @@ data
 .github
 .claude
 **/* 2.*
-AI_ENGINEER
-STORYTELLING
-RESEARCH_PAPERS
-MY_DESIGNS
 Prep Info
 *.md
 .env
 .env.*
+private

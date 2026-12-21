@@ -79,4 +79,8 @@ export const toggleStoryRound = (storyId: string, roundId: string): Edit => (d) 
 export const saveResume = (r: ResumeVersion): Edit => (d) => ({ ...d, resumes: upsert(d.resumes, r).sort((a, b) => b.createdOn.localeCompare(a.createdOn)) });
 export const removeResume = (id: string): Edit => (d) => ({ ...d, resumes: d.resumes.filter((r) => r.id !== id) });
 
-export const saveProfile = (profile: Profile): Edit => (d) => ({ ...d, profile });
+/** Blank link rows left in the form are dropped; a link with no text shows its address. */
+export const saveProfile = (profile: Profile): Edit => (d) => ({
+  ...d,
+  profile: { ...profile, links: profile.links.filter((l) => l.url.trim()).map((l) => ({ url: l.url.trim(), label: l.label.trim() || l.url.trim() })) },
+});

@@ -6,12 +6,6 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--", "--strictPort"],
       "port": 5180
-    },
-    {
-      "name": "notes-v2-postgres",
-      "runtimeExecutable": "env",
-      "runtimeArgs": ["DATABASE_URL=postgres://notes:notes@localhost:5434/notes", "npm", "run", "dev", "--", "--strictPort", "--port", "5181"],
-      "port": 5181
     }
   ]
 }

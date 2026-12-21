@@ -3,6 +3,7 @@
 
 import { BrowserWindow, dialog, Menu, shell, type MenuItemConstructorOptions } from 'electron';
 import { basename } from 'node:path';
+import { trackerRepo } from '../server/pickRepo.ts';
 import { checkTrackerFile, importTracker } from './importTracker.ts';
 
 const PICK: Electron.OpenDialogOptions = { title: 'Import tracker.json', properties: ['openFile'], filters: [{ name: 'Tracker JSON', extensions: ['json'] }] };
@@ -22,7 +23,7 @@ async function importFlow(dataDir: string) {
     message: `Replace your tracker with ${basename(source)}?`,
     detail: `It holds ${checked.message}
 
-Your current tracker.json is kept as a backup in the data folder.`,
+This replaces the tracker in Postgres for both the desktop and web apps. The current one is saved as a backup file in the data folder first.`,
     buttons: ['Import', 'Cancel'],
     defaultId: 0,
     cancelId: 1,
@@ -30,7 +31,7 @@ Your current tracker.json is kept as a backup in the data folder.`,
   if (answer.response !== 0) return;
 
   try {
-    const { backup } = await importTracker(source, dataDir);
+    const { backup } = await importTracker(source, dataDir, await trackerRepo());
     win?.webContents.reload();
     await show({ type: 'info', message: 'Tracker imported', detail: backup ? `The previous tracker was saved as ${basename(backup)}.` : 'There was no previous tracker to back up.' });
   } catch (err) {

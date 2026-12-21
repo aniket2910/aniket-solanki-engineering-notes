@@ -15,7 +15,7 @@ type Props = { data: TrackerData; year: number; onSaveVersion: (targetId: string
 
 const LANE_OPTIONS = (Object.keys(LANES) as Lane[]).map((value) => ({ value, label: LANES[value] }));
 
-/** Pick a lane (or tailor to a job), and the bullets that suit it rise to the top. Tick and order the ones you want. */
+/** Say what kind of role it is for (or tailor to a job): its summary is used and the bullets tagged for it rise to the top. */
 export function ResumeBuilder({ data, year, onSaveVersion }: Props) {
   const targets = data.targets.filter((t) => t.year === year);
   const [targetId, setTargetId] = useState(targets[0]?.id ?? '');
@@ -26,7 +26,7 @@ export function ResumeBuilder({ data, year, onSaveVersion }: Props) {
   if (!ranked.length)
     return (
       <EmptyState icon="star" title="No work accomplishments to build from">
-        Tell the journal about a few wins first. Each one becomes a bullet, tagged by lane.
+        Tell the journal about a few wins first. Each one becomes a bullet, tagged with the kinds of role it suits.
       </EmptyState>
     );
 
@@ -35,10 +35,13 @@ export function ResumeBuilder({ data, year, onSaveVersion }: Props) {
       <div className="flex flex-col gap-4">
         <TailorPanel accs={data.accomplishments} profile={data.profile} />
         <div className="flex flex-wrap items-end gap-3">
-          <Segmented id="resume-lane" label="Lane" value={r.lane} options={LANE_OPTIONS} onChange={r.setLane} />
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-ink-3">This resume is for a</span>
+            <Segmented id="resume-lane" label="Kind of role this resume is for" value={r.lane} options={LANE_OPTIONS} onChange={r.setLane} />
+          </div>
           {targets.length > 0 && (
-            <Field label="Stack from" className="w-56">
-              <Select value={targetId} options={[{ value: '', label: 'No target' }, ...targets.map((t) => ({ value: t.id, label: t.title }))]} onChange={setTargetId} />
+            <Field label="Rank against a target job" hint="Bullets with its skills rise first." className="w-64">
+              <Select value={targetId} options={[{ value: '', label: 'No target, rank by kind of role' }, ...targets.map((t) => ({ value: t.id, label: t.title }))]} onChange={setTargetId} />
             </Field>
           )}
           <Button small variant="ghost" onClick={() => r.setPicked(ranked.slice(0, 6).map((x) => x.acc.id))}>
@@ -51,7 +54,7 @@ export function ResumeBuilder({ data, year, onSaveVersion }: Props) {
           ))}
         </ul>
       </div>
-      <PickedList accs={data.accomplishments} onSaveVersion={(text) => onSaveVersion(target?.id, text)} />
+      <PickedList data={data} onSaveVersion={(text) => onSaveVersion(target?.id, text)} />
     </div>
   );
 }

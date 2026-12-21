@@ -32,7 +32,7 @@ export default function SettingsPage() {
         <Row title="Appearance" blurb="Follows your system until you pick one.">
           <Segmented id="theme" label="Theme" value={theme} options={THEMES} onChange={setTheme} />
         </Row>
-        <Row title="Your tracker data" blurb="Saved to data/tracker.json by the local server (git-ignored). On a static build it stays in this browser. Set DATABASE_URL to keep it in Postgres instead.">
+        <Row title="Your tracker data" blurb="Kept in Postgres, shared by the web and desktop apps: your tracker, DSA revision progress and system-design boards. Start it with docker compose up -d db, or point DATABASE_URL at another one.">
           <StorageSettings />
         </Row>
       </div>
@@ -49,7 +49,7 @@ export default function SettingsPage() {
         <div className="max-w-xl">
           <p className="font-medium text-ink">Local memory</p>
           <p className="text-sm text-ink-3">
-            Your applications, rounds, journal and the Read notes, embedded by a local model and kept in data/vectors.json (or pgvector with Postgres). Paid calls get only the closest few, summarised by your local model when one is set.
+            Your applications, rounds, journal and the Read notes, embedded by a local model and kept in pgvector, in the same Postgres as the tracker. Paid calls get only the closest few, summarised by your local model when one is set.
           </p>
         </div>
         <MemorySettings />

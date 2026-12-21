@@ -6,8 +6,9 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { aiHandler } from './ai/api.ts';
 import { trackerHandler } from './api.ts';
-import { pickRepo } from './pickRepo.ts';
+import { trackerRepo } from './pickRepo.ts';
 import type { TrackerRepo } from './repo.ts';
+import { stateHandler } from './state.ts';
 import { serveStatic } from './static.ts';
 
 export type ServerOptions = {
@@ -29,11 +30,13 @@ export type RunningServer = {
 };
 
 export function startServer({ port, host, distDir, contentDir }: ServerOptions): Promise<RunningServer> {
-  const repo = pickRepo();
-  const api = trackerHandler(repo);
-  const ai = aiHandler(() => repo, contentDir);
+  const repo = trackerRepo();
+  repo.catch(() => undefined); // reported by the caller and on each request; the next request retries
+  const api = trackerHandler(trackerRepo);
+  const state = stateHandler();
+  const ai = aiHandler(trackerRepo, contentDir);
   const files = serveStatic(distDir);
-  const server = createServer((req, res) => void api(req, res, () => void ai(req, res, () => void files(req, res))));
+  const server = createServer((req, res) => void api(req, res, () => void state(req, res, () => void ai(req, res, () => void files(req, res)))));
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);

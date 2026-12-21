@@ -31,6 +31,7 @@ export const emptyTracker = (): TrackerData => ({
   stories: [],
   resumes: [],
   profile: blankProfile(),
+  answers: [],
   reads: [],
   ghostAfterDays: 21,
 });

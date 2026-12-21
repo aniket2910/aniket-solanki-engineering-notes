@@ -27,7 +27,7 @@ export function ResearchPanel({ app, target: t }: Props) {
   const { on, config } = useAi();
   const { run, busy, error } = useAiTask<Research>();
   const r = app.research;
-  if (!on && !r) return null;
+  if (!on && !r) return <p className="text-sm text-ink-3">Turn on AI in Settings to research {app.company}: culture, pay for this role, size and recent news.</p>;
 
   const research = async () => {
     const input = { company: app.company, role: app.role, location: app.facts.location, jd: app.jdText, targetTitle: t?.title, salaryMin: t?.salaryMin ? String(t.salaryMin) : '', currency: t?.currency ?? 'INR', locations: t?.locations, workModes: t?.workModes, stack: t?.stack, mustHaves: t?.mustHaves, dealBreakers: t?.dealBreakers };

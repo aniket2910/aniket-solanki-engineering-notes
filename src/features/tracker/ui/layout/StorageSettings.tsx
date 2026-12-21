@@ -22,11 +22,12 @@ export function StorageSettings() {
     if (window.confirm('Delete every target and application in the tracker? Export a backup first if you might want them back.')) apply(resetAll());
   };
 
+  if (state.phase === 'error') return <span className="max-w-sm text-sm text-ink-3">{state.message}</span>;
   if (state.phase !== 'ready') return <span className="text-sm text-ink-4">Loading…</span>;
   return (
     <div className="flex flex-col items-start gap-3 sm:items-end">
       <p className="text-sm text-ink-2">
-        {state.kind === 'file' ? state.where : 'This browser only'} · {applications.length} applications, {targets.length} targets
+        {state.where} · {applications.length} applications, {targets.length} targets
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="ghost" onClick={exportTracker}>

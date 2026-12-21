@@ -1,12 +1,13 @@
-# docker compose up        → the app on http://localhost:5180 with the tracker in Postgres
-# docker compose up db     → just Postgres on localhost:5434, for `npm run dev` with DATABASE_URL (see README)
+# docker compose up -d db  → Postgres (with pgvector) on localhost:5434. The web app (`npm run dev`)
+#                            and the desktop app both use it by default, so they share one set of data.
+# docker compose up        → also runs the app itself on http://localhost:5180.
 # Both ports listen on this machine only. Data lives in the `notes-pg` volume.
 
 name: engineering-notes
 
 services:
   db:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: notes
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-notes}

@@ -1,6 +1,6 @@
 // The interview question banks under content/questions/<subject>/, bundled at build time.
 
-import { parseSection, type Section } from './parse';
+import { type Level, parseSection, type Section } from './parse';
 
 export interface Subject {
   id: string;
@@ -8,13 +8,24 @@ export interface Subject {
   lead: string;
   sections: Section[];
   count: number;
+  /** What the three levels mean in this subject (the communication bank uses opening / follow-up / deep probe). */
+  levels: Record<Level, string>;
 }
 
-const META: Record<string, { title: string; lead: string; order: number }> = {
+const DEFAULT_LEVELS: Record<Level, string> = { basic: 'Basic', intermediate: 'Intermediate', advanced: 'Advanced' };
+const TALK_LEVELS: Record<Level, string> = { basic: 'Opening', intermediate: 'Follow-up', advanced: 'Deep probe' };
+
+const META: Record<string, { title: string; lead: string; order: number; levels?: Record<Level, string> }> = {
   javascript: { title: 'JavaScript', lead: 'The language itself, the browser around it, and the habits that keep it fast and safe.', order: 1 },
   react: { title: 'React', lead: 'How React renders, how hooks work, and how to keep a large app fast.', order: 2 },
   node: { title: 'Node.js', lead: 'The event loop, streams, processes and running Node in production.', order: 3 },
   'design-patterns': { title: 'Design patterns', lead: 'OOP, the principles behind good design, and the patterns interviewers ask about.', order: 4 },
+  'interview-communication': {
+    title: 'Interview communication',
+    lead: 'How to say it out loud: the introduction, gaps, defending resume bullets, behavioral stories, the HR call, salary and the questions to ask. Your own answers live in Me → Answers.',
+    order: 5,
+    levels: TALK_LEVELS,
+  },
 };
 
 const files = import.meta.glob('@content/questions/*/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -29,7 +40,7 @@ function build(): Subject[] {
     .filter(([id]) => META[id])
     .map(([id, sections]) => {
       const sorted = sections.sort((a, b) => a.order - b.order);
-      return { id, ...META[id], sections: sorted, count: sorted.reduce((n, s) => n + s.questions.length, 0) };
+      return { id, ...META[id], levels: META[id].levels ?? DEFAULT_LEVELS, sections: sorted, count: sorted.reduce((n, s) => n + s.questions.length, 0) };
     })
     .sort((a, b) => META[a.id].order - META[b.id].order);
 }

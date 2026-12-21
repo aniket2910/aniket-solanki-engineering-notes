@@ -1,9 +1,20 @@
 @layer base {
   html, body, #root { min-height: 100%; }
+  /*
+   * One type scale for every browser: the root follows the browser's own default size (16px unless
+   * you changed it), and every size below is in rem from it. Body text was a fixed 15px before
+   * while the utilities were rem, so a browser with a different default or zoom (Safari vs Chrome)
+   * showed the two scales apart. text-size-adjust stops Safari resizing text on its own.
+   */
+  html {
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
     background: var(--bg);
     color: var(--ink);
-    font: 15px/1.55 var(--font);
+    font: 1rem/1.6 var(--font);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
