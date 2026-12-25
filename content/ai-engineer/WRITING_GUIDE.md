@@ -40,6 +40,6 @@ Example of the voice:
 
 ## Files
 
-- One file for each chapter: `NN-chapter-name.md`, for example `01-history-of-ai.md`.
+- One file for each chapter: `NN-chapter-name.md`, for example `01-evolution-of-ai.md`.
 - After adding a chapter, update the table in `README.md`.
 - Add a chapter only after I have learned the topic. Do not write chapters in advance.
