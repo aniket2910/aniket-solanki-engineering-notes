@@ -148,8 +148,10 @@ visualizer/
 
 # Your private profile (experience, answers, resume seeds): local only, never committed
 private/
-# Tracker data (V2): personal, never committed
+# Tracker data: personal, never committed
 data/
+# Database backups, if you point BACKUP_DIR here: personal, never committed
+backups/
 
 # Third-party study PDFs: local only, not ours to redistribute
 Prep Info/

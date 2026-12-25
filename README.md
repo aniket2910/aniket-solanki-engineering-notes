@@ -28,7 +28,7 @@ Take a deep breath. You’ve got this. Let's make this preparation journey a lit
 
 ![The Read page: DSA, System Design and question banks for JavaScript, React, Node.js and design patterns](docs/screenshots/read.png)
 
-- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 164 DSA problems with a code runner, 67 System Design fundamentals with reference designs and a practice canvas, and 421 questions for JavaScript, React, Node.js, design patterns, cloud and DevOps, and messaging.
+- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 165 DSA problems with a code runner, 67 System Design fundamentals with reference designs and a practice canvas, and 421 questions for JavaScript, React, Node.js, design patterns, cloud and DevOps, and messaging.
 - **Track:** a private tracker for your job search and career: what you are aiming for this year, every application, every interview round, offers, and a journal of your wins for the next resume. **Job Scout** finds open jobs that fit you, through your own Claude.
 
 Clone it and run it: the notes are there, and the tracker starts **empty**. Everything you add stays on your machine.
@@ -92,7 +92,7 @@ The screenshots below are generated from the real app by `npm run screenshots`. 
 
 ### Read: DSA
 
-Complexity first, then 164 problems grouped by pattern, each with the idea in one line, hints, an approach, a TypeScript solution and an editor that runs your answer against tests in the browser. A cheat sheet and spaced repetition bring problems back when they are due.
+Complexity first, then 165 problems grouped by pattern, each with the idea in one line, hints, an approach, a TypeScript solution and an editor that runs your answer against tests in the browser. A cheat sheet and spaced repetition bring problems back when they are due.
 
 ![The DSA sheet, grouped by pattern](docs/screenshots/dsa-home.png)
 
@@ -201,13 +201,14 @@ The ordered list, with what is done and what is next: [ROADMAP.md](ROADMAP.md).
 - Everything (tracker, DSA progress, system-design boards, AI memory) is saved in a local Postgres in Docker, on this machine only, and shared by the web and desktop apps. None of it is in the repo.
 - AI settings and keys go to a git-ignored `.env`.
 - `private/` is git-ignored too: keep files about you there (answers as Markdown, profile and experience as `me.json`) and load them with `npm run me:import -- private`. It backs up the database first and can be re-run safely.
+- **Daily backups:** `npm run db` also starts a small backup job. It saves the whole database to `~/engineering-notes-backups/<date>/notes.dump`, outside the repo, and refreshes today's file every hour while Docker is running. Set `BACKUP_DIR` and `TZ` in `.env` to change the folder and the time zone. To go back to a day, close the app and run `npm run db:restore -- 2026-01-31`; the current data is saved first.
 - **Settings → Export backup** gives you everything as one JSON file; **Import backup** reads it back; **Start over** empties it.
 
 ## For contributors
 
 What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
-How it was built, phase by phase: [APP_PLAN.md](APP_PLAN.md) for the app and [DESKTOP_PLAN.md](DESKTOP_PLAN.md) for the desktop shell. V1 (the Revise app and the old pipeline tracker) is kept at the [`v1` tag](../../tree/v1).
+How it was built, phase by phase: [APP_PLAN.md](APP_PLAN.md) for the app and [DESKTOP_PLAN.md](DESKTOP_PLAN.md) for the desktop shell.
 
 ### Project structure
 

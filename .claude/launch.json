@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "notes-v2",
+      "name": "notes",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--", "--strictPort"],
       "port": 5180

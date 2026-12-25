@@ -19,7 +19,7 @@ export type ItemProgress = {
 export type ActivityKind = 'review' | 'solve' | 'run' | 'read';
 export type DayLog = Partial<Record<ActivityKind, number>>;
 
-/** Same shape as V1's export, so a V1 backup imports as-is. */
+/** The shape of an exported progress backup. */
 export type ProgressState = {
   version: 1;
   items: Record<string, ItemProgress>;

@@ -27,7 +27,8 @@
     "check:content": "node --experimental-strip-types --no-warnings scripts/check-content.ts",
     "check:questions": "node --experimental-strip-types --no-warnings scripts/check-questions.ts",
     "check:tracker": "node --experimental-strip-types --no-warnings scripts/check-tracker.ts",
-    "db": "docker compose up -d db"
+    "db": "docker compose up -d db backup",
+    "db:restore": "sh scripts/backup/restore.sh"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "6.2.5",

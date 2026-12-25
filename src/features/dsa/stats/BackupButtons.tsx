@@ -3,7 +3,7 @@ import { Button } from '../../../design-system/Button';
 import { exportProgress, importProgress } from '../progress/actions';
 import { today } from '../progress/dates';
 
-/** Progress lives in this browser; a JSON file moves it to another one. V1 backups import too. */
+/** Progress lives in this browser; a JSON file moves it to another one. */
 export function BackupButtons() {
   const input = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');

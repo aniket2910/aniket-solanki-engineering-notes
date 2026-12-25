@@ -1,13 +1,15 @@
 # docker compose up -d db  → Postgres (with pgvector) on localhost:5434. The web app (`npm run dev`)
 #                            and the desktop app both use it by default, so they share one set of data.
 # docker compose up        → also runs the app itself on http://localhost:5180.
-# Both ports listen on this machine only. Data lives in the `notes-pg` volume.
+# Both ports listen on this machine only. Data lives in the `notes-pg` volume, which survives restarts,
+# and the `backup` service copies it to ~/engineering-notes-backups/<date>/ every day.
 
 name: engineering-notes
 
 services:
   db:
     image: pgvector/pgvector:pg16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: notes
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-notes}
@@ -21,6 +23,23 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  backup:
+    build: ./scripts/backup
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: notes
+      PGPASSWORD: ${POSTGRES_PASSWORD:-notes}
+      PGDATABASE: notes
+      # Your time zone (for example Europe/London) decides when a new day's folder starts.
+      TZ: ${TZ:-UTC}
+    volumes:
+      # Outside the repo on purpose: these files are personal. BACKUP_DIR in .env picks another folder.
+      - ${BACKUP_DIR:-${HOME}/engineering-notes-backups}:/backups
+    depends_on:
+      db:
+        condition: service_healthy
 
   app:
     build: .
