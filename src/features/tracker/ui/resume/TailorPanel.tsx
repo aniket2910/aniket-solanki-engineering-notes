@@ -13,12 +13,12 @@ import { useResumeDraft } from './useResumeDraft';
 const READ = { page: 'Read from the posting page.', pasted: 'Read from the text you pasted.', web: 'The page could not be read here, so the model looked it up.', none: 'No posting given.' };
 const UNREAD = 'The page could not be read here (it may need a sign-in), and this provider cannot browse: paste the posting\'s text for a real match.';
 
-/** I20: paste the job link; the assistant picks and orders your bullets for it, shows the gaps, and you approve. */
+/** I20: paste the job link (or arrive from a Job Scout card); the assistant picks and orders your bullets for it, shows the gaps, and you approve. */
 export function TailorPanel({ accs, profile }: { accs: Accomplishment[]; profile: Profile }) {
   const { on, config } = useAi();
   const r = useResumeDraft();
   const { run, busy, error } = useAiTask<Tailor>();
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState(r.job?.url ?? '');
   const [jd, setJd] = useState('');
   const [paste, setPaste] = useState(false);
   if (!on) return null;
@@ -26,7 +26,7 @@ export function TailorPanel({ accs, profile }: { accs: Accomplishment[]; profile
   const go = async () => {
     const { lines, refs } = bulletsFor(accs);
     const summaries = Object.entries(profile.summaries).map(([l, s]) => `${LANES[l as keyof typeof LANES]}: ${s}`).join('\n');
-    const result = await run('tailor', { jdUrl: url.trim(), jdText: jd.trim(), bullets: lines, refs, summaries });
+    const result = await run('tailor', { jdUrl: url.trim(), jdText: jd.trim(), jdBoard: url.trim() === r.job?.url ? (r.job.board ?? '') : '', bullets: lines, refs, summaries });
     if (result) r.setTailor(result);
   };
 

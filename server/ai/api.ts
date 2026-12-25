@@ -4,6 +4,7 @@
 //   POST    /api/ai/run/<task>  { input } → { result, by }
 //   GET     /api/ai/memory   the local index: where, how many records of each kind
 //   POST    /api/ai/memory/sync  embed what changed since the last sync
+//   GET/POST /api/ai/scout   the current Job Scout run / start one (/stop ends it), see server/scout
 //   GET     /api/ai/usage    the last calls, with estimated tokens sent and recalled
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -15,6 +16,7 @@ import { runTask, type Recall } from './run.ts';
 import { memory, type Memory } from '../memory/memory.ts';
 import { usage } from '../memory/pack.ts';
 import type { TrackerRepo } from '../repo.ts';
+import { scoutRoute } from '../scout/api.ts';
 
 type Repo = () => Promise<TrackerRepo>;
 
@@ -28,6 +30,7 @@ async function route(req: IncomingMessage, res: ServerResponse, path: string, me
   }
   if (path === '/api/ai/usage' && req.method === 'GET') return send(res, 200, { calls: usage() });
   if (path === '/api/ai/memory' && req.method === 'GET') return send(res, 200, await mem.status());
+  if (path.startsWith('/api/ai/scout')) return scoutRoute(req, res, path, () => json(req));
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
   const settings = await loadSettings();
   if (path === '/api/ai/memory/sync') {

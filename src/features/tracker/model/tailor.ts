@@ -19,6 +19,17 @@ export interface Tailor {
   read: 'page' | 'pasted' | 'web' | 'none';
 }
 
+/** The opening a resume is being made for, when it came from Job Scout. */
+export interface ResumeJob {
+  id: string;
+  company: string;
+  role: string;
+  url: string;
+  board?: string;
+  lane: Lane;
+  stack: string[];
+}
+
 /** The bullets as the model sees them, and the ids behind each number. */
 export function bulletsFor(accs: Accomplishment[]): { lines: string; refs: string[] } {
   const work = accs.filter((a) => !isAchievement(a.kind));

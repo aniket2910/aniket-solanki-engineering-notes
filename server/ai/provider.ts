@@ -11,6 +11,9 @@ export interface Ask {
   schema: JsonSchema;
   /** Search the web. Only Anthropic and Claude Code can; the others answer from what they know. */
   web: boolean;
+  /** For long jobs you can stop (Job Scout). Claude Code honours both; the others ignore them. */
+  signal?: AbortSignal;
+  timeoutMs?: number;
 }
 
 export interface Answer {

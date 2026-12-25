@@ -5,14 +5,14 @@ import type { Debrief, Difficulty, Link, Prep, PrepRound, QuickDraft, Research, 
 import { TOPIC } from './rounds.ts';
 import type { CompanySize, Source, Topic, Went, WorkMode } from './types.ts';
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
-const str = (v: unknown, max = 2000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-const strs = (v: unknown, n = 12) => (Array.isArray(v) ? v.map((x) => str(x, 400)).filter(Boolean).slice(0, n) : []);
-const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : undefined);
-const oneOf = <T extends string>(v: unknown, all: readonly T[]) => (all.includes(v as T) ? (v as T) : undefined);
+export type Obj = Record<string, unknown>;
+export const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+export const str = (v: unknown, max = 2000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+export const strs = (v: unknown, n = 12) => (Array.isArray(v) ? v.map((x) => str(x, 400)).filter(Boolean).slice(0, n) : []);
+export const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : undefined);
+export const oneOf = <T extends string>(v: unknown, all: readonly T[]) => (all.includes(v as T) ? (v as T) : undefined);
 const topic = (v: unknown): Topic => (typeof v === 'string' && v in TOPIC ? (v as Topic) : 'other');
-const httpUrl = (v: unknown) => (typeof v === 'string' && /^https?:\/\/\S+$/.test(v.trim()) ? v.trim() : undefined);
+export const httpUrl = (v: unknown) => (typeof v === 'string' && /^https?:\/\/\S+$/.test(v.trim()) ? v.trim() : undefined);
 
 const WORK: WorkMode[] = ['remote', 'hybrid', 'onsite'];
 const SIZE: CompanySize[] = ['startup', 'scaleup', 'enterprise'];

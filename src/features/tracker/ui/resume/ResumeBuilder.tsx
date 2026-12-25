@@ -7,6 +7,7 @@ import { LANES } from '../../model/lanes';
 import { rankFor } from '../../model/resume';
 import type { Lane, TrackerData } from '../../model/types';
 import { BuilderRow } from './BuilderRow';
+import { JobPanel } from './JobPanel';
 import { PickedList } from './PickedList';
 import { TailorPanel } from './TailorPanel';
 import { useResumeDraft } from './useResumeDraft';
@@ -21,7 +22,9 @@ export function ResumeBuilder({ data, year, onSaveVersion }: Props) {
   const [targetId, setTargetId] = useState(targets[0]?.id ?? '');
   const r = useResumeDraft();
   const target = data.targets.find((t) => t.id === targetId);
-  const ranked = rankFor(data.accomplishments, target, r.lane);
+  // A job from Job Scout ranks the bullets by its own skills.
+  const ranked = rankFor(data.accomplishments, r.job ? { stack: r.job.stack } : target, r.lane);
+  const pickTop = () => r.setPicked(ranked.slice(0, 6).map((x) => x.acc.id));
 
   if (!ranked.length)
     return (
@@ -31,20 +34,21 @@ export function ResumeBuilder({ data, year, onSaveVersion }: Props) {
     );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="flex flex-col gap-4">
-        <TailorPanel accs={data.accomplishments} profile={data.profile} />
+        {r.job && <JobPanel job={r.job} skills={[...new Set(ranked.flatMap((x) => x.matched))]} onPick={pickTop} onClear={() => r.setJob(undefined)} />}
+        <TailorPanel key={r.job?.id} accs={data.accomplishments} profile={data.profile} />
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
             <span className="text-xs font-medium text-ink-3">This resume is for a</span>
             <Segmented id="resume-lane" label="Kind of role this resume is for" value={r.lane} options={LANE_OPTIONS} onChange={r.setLane} />
           </div>
-          {targets.length > 0 && (
+          {targets.length > 0 && !r.job && (
             <Field label="Rank against a target job" hint="Bullets with its skills rise first." className="w-64">
               <Select value={targetId} options={[{ value: '', label: 'No target, rank by kind of role' }, ...targets.map((t) => ({ value: t.id, label: t.title }))]} onChange={setTargetId} />
             </Field>
           )}
-          <Button small variant="ghost" onClick={() => r.setPicked(ranked.slice(0, 6).map((x) => x.acc.id))}>
+          <Button small variant="ghost" onClick={pickTop}>
             Pick the top six
           </Button>
         </div>

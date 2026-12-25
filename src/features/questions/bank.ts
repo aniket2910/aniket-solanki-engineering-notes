@@ -20,10 +20,12 @@ const META: Record<string, { title: string; lead: string; order: number; levels?
   react: { title: 'React', lead: 'How React renders, how hooks work, and how to keep a large app fast.', order: 2 },
   node: { title: 'Node.js', lead: 'The event loop, streams, processes and running Node in production.', order: 3 },
   'design-patterns': { title: 'Design patterns', lead: 'OOP, the principles behind good design, and the patterns interviewers ask about.', order: 4 },
+  cloud: { title: 'Cloud and DevOps', lead: 'AWS, Docker and Kubernetes for application developers: what each piece does, what breaks, and how to talk about it when a platform team ran it.', order: 5 },
+  messaging: { title: 'Messaging and Kafka', lead: 'Kafka, RabbitMQ and SQS, starting from the JavaScript you know, up to why you would choose one over another.', order: 6 },
   'interview-communication': {
     title: 'Interview communication',
     lead: 'How to say it out loud: the introduction, gaps, defending resume bullets, behavioral stories, the HR call, salary and the questions to ask. Your own answers live in Me → Answers.',
-    order: 5,
+    order: 7,
     levels: TALK_LEVELS,
   },
 };

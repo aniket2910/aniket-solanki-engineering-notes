@@ -4,6 +4,7 @@ import type { CardData, Finish } from '../../model/card';
 import { linkIcon } from '../../model/links';
 import { FACE } from './finishes';
 
+// Type and padding on the card follow the card's own width (cqw), so it holds the same text at any size.
 const SHELL = 'absolute inset-0 flex flex-col overflow-hidden rounded-[22px] p-[6%] backface-hidden ring-1 ring-inset ring-white/10';
 
 /** The light that follows the pointer across the card, from the --gx/--gy the card sets. */
@@ -23,26 +24,26 @@ export function CardFront({ d, f }: { d: CardData; f: Finish }) {
     <div className={cx(SHELL, s.bg, s.ink)}>
       <Glare f={f} />
       <div className="relative flex items-start justify-between">
-        <span className={cx('grid size-12 place-items-center rounded-full text-base font-semibold tracking-wider ring-1', s.ring)}>{d.initials}</span>
-        <span className={cx('text-[10px] font-medium tracking-[0.28em] uppercase', s.sub)}>{d.years && `${d.years} experience`}</span>
+        <span className={cx('grid size-[min(8.8cqw,3rem)] place-items-center rounded-full text-[min(2.9cqw,1rem)] font-semibold tracking-wider ring-1', s.ring)}>{d.initials}</span>
+        <span className={cx('text-[min(1.85cqw,10px)] font-medium tracking-[0.28em] uppercase', s.sub)}>{d.years && `${d.years} experience`}</span>
       </div>
       <div className="relative mt-auto flex flex-col gap-1">
-        <span className="text-[clamp(1.4rem,4.2vw,2rem)] leading-tight font-semibold tracking-tight">{d.name}</span>
-        <span className={cx('text-sm', s.sub)}>
+        <span className="text-[min(5.9cqw,2rem)] leading-tight font-semibold tracking-tight">{d.name}</span>
+        <span className={cx('truncate text-[min(2.6cqw,0.875rem)]', s.sub)}>
           {d.headline}
           {d.company && ` · ${d.company}`}
         </span>
       </div>
-      <span className={cx('relative my-[4%] h-px w-full', s.rule)} />
+      <span className={cx('relative my-[3%] shrink-0 h-px w-full', s.rule)} />
       <div className="relative flex items-end justify-between gap-3">
-        <span className="flex flex-wrap gap-1.5">
+        <span className="flex min-w-0 flex-wrap gap-[1.1cqw]">
           {d.stack.map((x) => (
-            <span key={x} className={cx('rounded-full px-2.5 py-0.5 text-[11px] font-medium', s.chip)}>
+            <span key={x} className={cx('max-w-full truncate rounded-full px-[1.8cqw] py-[0.4cqw] text-[min(2.05cqw,11px)] leading-tight font-medium', s.chip)}>
               {x}
             </span>
           ))}
         </span>
-        {d.location && <span className={cx('shrink-0 text-xs', s.sub)}>{d.location}</span>}
+        {d.location && <span className={cx('shrink-0 text-[min(2.2cqw,12px)]', s.sub)}>{d.location}</span>}
       </div>
     </div>
   );
@@ -60,13 +61,13 @@ export function CardBack({ d, f }: { d: CardData; f: Finish }) {
         {d.email && (
           <li className="flex items-center gap-2">
             <Icon name="mail" size={14} className={s.sub} />
-            {d.email}
+            <span className="min-w-0 truncate">{d.email}</span>
           </li>
         )}
         {d.links.slice(0, 3).map((l) => (
           <li key={l.url} className="flex items-center gap-2">
             <Icon name={linkIcon(l.url)} size={14} className={s.sub} />
-            {l.url.replace(/^https?:\/\//, '')}
+            <span className="min-w-0 truncate">{l.url.replace(/^https?:\/\//, '')}</span>
           </li>
         ))}
       </ul>

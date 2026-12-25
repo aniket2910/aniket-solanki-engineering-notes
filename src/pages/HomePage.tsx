@@ -19,7 +19,7 @@ export default function HomePage() {
       />
       <Stagger className="grid gap-4 sm:grid-cols-2">
         <StaggerItem>
-          <Card icon="book" to="/read" title="Read" blurb="DSA, System Design, and question banks for JavaScript, React, Node.js and design patterns, written for the interview room." />
+          <Card icon="book" to="/read" title="Read" blurb="DSA, System Design, and question banks for JavaScript, React, Node.js, design patterns, cloud and messaging, written for the interview room." />
         </StaggerItem>
         <StaggerItem>
           <Card icon="briefcase" to="/track" title="Track" blurb="Say what happened and the tracker files it: applications, interview rounds, targets, and a career journal for your next resume." />

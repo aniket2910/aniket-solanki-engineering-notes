@@ -20,7 +20,7 @@ export function Tabs<T extends string>({ id, label, value, tabs, onChange }: Pro
     document.getElementById(`${id}-tab-${next.value}`)?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line">
+    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line pb-px">
       {tabs.map((t, i) => {
         const on = t.value === value;
         return (
@@ -38,7 +38,7 @@ export function Tabs<T extends string>({ id, label, value, tabs, onChange }: Pro
           >
             {t.label}
             {t.count !== undefined && <span className={cx('rounded-full px-1.5 text-xs tabular-nums', on ? 'bg-ink text-surface' : 'bg-fill text-ink-4')}>{t.count}</span>}
-            {on && <motion.span layoutId={`tabs-${id}`} transition={pillSpring} className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-ink" />}
+            {on && <motion.span layoutId={`tabs-${id}`} transition={pillSpring} className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-ink" />}
           </button>
         );
       })}

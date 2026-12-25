@@ -1,4 +1,4 @@
-// The DSA sheet: all 165 problems in order.
+// The DSA sheet: all 166 problems in order.
 //
 // This is the roadmap: titles, difficulty, practice links, and how the runner calls each
 // solution (entry name, LeetCode list/tree conversions, order-free comparisons). The revision
@@ -369,6 +369,7 @@ export const sheet: SheetSection[] = [
       item("cheapest-flights-within-k-stops", "Cheapest Flights Within K Stops", M, "15_GRAPHS/008-medium-cheapest-flights-within-k-stops.md", { entry: "findCheapestPrice" }),
       item("number-of-ways-to-arrive-at-destination", "Number of Ways to Arrive at Destination", M, "15_GRAPHS/009-medium-number-of-ways-to-arrive-at-destination.md", { entry: "countPaths" }),
       item("min-cost-to-connect-all-points", "Min Cost to Connect All Points", M, "15_GRAPHS/010-medium-min-cost-to-connect-all-points.md", { entry: "minCostConnectPoints" }),
+      item("flood-fill", "Flood Fill", E, "15_GRAPHS/011-easy-flood-fill.md", { entry: "floodFill" }),
     ],
   },
 ];

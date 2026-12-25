@@ -76,7 +76,7 @@ export function ResumeDocument({ data }: { data: TrackerData }) {
         {!data.profile.name && 'Add your name first (Header, in the panel).'}
         {!r.picked.length && ' No bullets picked yet: tick some in the Builder, or tailor to a job.'}
       </p>
-      <div className="grid items-start gap-6 xl:grid-cols-[22rem_1fr]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
           <ArrangePanel data={data} onEditDetails={() => setEditing({ item: data.profile, isNew: false })} />
         </div>

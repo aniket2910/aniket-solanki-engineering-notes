@@ -39,7 +39,7 @@ export function ProfileCard3D({ d, finish, flipped, className }: { d: CardData; 
       initial={still ? false : { opacity: 0, y: 40, rotateX: 24 }}
       animate={{ opacity: 1, y: 0, rotateX: 0 }}
       transition={{ duration: 1, ease }}
-      className={cx('group w-full perspective-[1400px]', className)}
+      className={cx('group @container w-full perspective-[1400px]', className)}
       onPointerMove={tilt}
       onPointerLeave={rest}
     >

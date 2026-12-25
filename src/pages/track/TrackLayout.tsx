@@ -14,6 +14,7 @@ import { YearSwitch } from '../../features/tracker/ui/layout/YearSwitch';
 
 const TABS = [
   { to: trackPath.home, label: 'Applications', end: true },
+  { to: trackPath.scout, label: 'Job Scout', end: false },
   { to: trackPath.targets, label: 'Targets', end: false },
   { to: trackPath.insights, label: 'Insights', end: false },
 ];

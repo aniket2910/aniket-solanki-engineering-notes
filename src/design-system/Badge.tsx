@@ -26,11 +26,12 @@ type Props = {
   children: ReactNode;
 };
 
+/** A long label wraps inside its box instead of running past it; the radius still reads as a pill on one line. */
 export function Badge({ tone = 'neutral', dot, title, children }: Props) {
   return (
-    <span title={title} className={cx('inline-flex w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium', TONES[tone])}>
-      {dot && <span className="size-1.5 rounded-full bg-current" />}
-      {children}
+    <span title={title} className={cx('inline-flex w-fit max-w-full shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-left py-0.5 text-xs font-medium', TONES[tone])}>
+      {dot && <span className="size-1.5 shrink-0 rounded-full bg-current" />}
+      <span className="min-w-0 wrap-anywhere">{children}</span>
     </span>
   );
 }

@@ -23,7 +23,7 @@ export type Ranked = { acc: Accomplishment; matched: string[]; score: number };
  * Work accomplishments ordered for a target and lane: the lane counts most, then shared skills,
  * then your "strongest" star, then recency. Promotions, bonuses and awards go under Achievements.
  */
-export function rankFor(accs: Accomplishment[], target?: Target, lane?: Lane): Ranked[] {
+export function rankFor(accs: Accomplishment[], target?: Pick<Target, 'stack'>, lane?: Lane): Ranked[] {
   const wanted = (target?.stack ?? []).map(norm);
   return accs
     .filter((acc) => !isAchievement(acc.kind))

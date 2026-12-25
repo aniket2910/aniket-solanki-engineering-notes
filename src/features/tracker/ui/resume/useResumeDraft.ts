@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from 'react';
 import type { Lane } from '../../model/journalTypes';
-import type { Tailor } from '../../model/tailor';
+import type { ResumeJob, Tailor } from '../../model/tailor';
 import type { TemplateId } from '../../../me/model/templates';
 import { emptyLayout, type Layout } from '../../../me/model/arrange';
 
 // The resume being put together: the focus, the bullets in your order, how this one resume is
 // arranged (bullets moved between roles, which skills and header items show), and the job it is for.
 // Shared by the builder and the document, and kept while you move around the app.
-type Draft = { lane: Lane; picked: string[]; layout: Layout; company: string; summary: string; template: TemplateId; tailor?: Tailor; approved: boolean };
+type Draft = { lane: Lane; picked: string[]; layout: Layout; company: string; summary: string; template: TemplateId; tailor?: Tailor; job?: ResumeJob; approved: boolean };
 let draft: Draft = { lane: 'fullstack', picked: [], layout: emptyLayout(), company: '', summary: '', template: 'classic', approved: false };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<Draft>) => {
@@ -27,6 +27,8 @@ const actions = {
   setSummary: (summary: string) => set({ summary }),
   setTemplate: (template: TemplateId) => set({ template }),
   setTailor: (tailor?: Tailor) => set({ tailor, approved: false }),
+  /** Start on a job from Job Scout. The bullets you had picked stay until you pick again. */
+  setJob: (job?: ResumeJob) => set(job ? { job, lane: job.lane, company: job.company, tailor: undefined, approved: false } : { job }),
   /** You approve the tailored choice: its bullets, order, lane, company and summary become the draft. */
   approve: () => draft.tailor && set({ approved: true, picked: draft.tailor.picks.map((p) => p.id), lane: draft.tailor.lane, company: draft.tailor.company || draft.company, summary: draft.tailor.summary }),
 };

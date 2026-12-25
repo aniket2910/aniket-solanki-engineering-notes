@@ -25,6 +25,8 @@ export interface Task {
   finish(data: unknown, made: Made, input: Input): unknown;
 }
 
+export type JsonSchemaOf = Record<string, JsonSchema>;
+
 export const str = { type: 'string' };
 export const num = { anyOf: [{ type: 'number' }, { type: 'null' }] };
 export const list = (items: JsonSchema) => ({ type: 'array', items });

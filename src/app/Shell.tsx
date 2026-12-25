@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from '../design-system/Icon';
 import { IconButton } from '../design-system/IconButton';
@@ -13,6 +13,8 @@ import { preloadPages } from './routes';
 
 const CommandPalette = lazy(() => import('../features/search/CommandPalette').then((m) => ({ default: m.CommandPalette })));
 
+const DailyScout = lazy(() => import('../features/scout/ui/DailyScout'));
+
 const END_LINK = 'grid size-8 place-items-center rounded-full text-ink-3 transition-colors duration-150 hover:bg-fill hover:text-ink';
 
 /** Global frame: a quiet translucent bar and the routed page beneath it. */
@@ -24,6 +26,10 @@ export function Shell() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  // Job Scout's daily run works from any page, but never slows the first one down.
+  const [idle, setIdle] = useState(false);
+  useEffect(() => whenIdle(() => setIdle(true)), []);
 
   // After the first page is on screen, fetch the other pages' code in the background.
   useEffect(() => whenIdle(() => void preloadPages()), []);
@@ -56,6 +62,11 @@ export function Shell() {
       <main className="flex flex-1 flex-col">
         <AnimatedOutlet />
       </main>
+      {idle && (
+        <Suspense fallback={null}>
+          <DailyScout />
+        </Suspense>
+      )}
       {palette.open && (
         <Suspense fallback={null}>
           <CommandPalette onClose={palette.close} />

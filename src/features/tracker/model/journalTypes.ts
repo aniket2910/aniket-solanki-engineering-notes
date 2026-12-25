@@ -98,5 +98,10 @@ export interface Answer {
   answer: string;
   /** The story it draws on, if any. */
   storyId?: string;
+  /**
+   * Set when the answer is tailored for one application: it shows on that application, not in Me.
+   * A tailored answer with the same question as a generic one is that answer's company version.
+   */
+  applicationId?: string;
   updatedOn: string;
 }

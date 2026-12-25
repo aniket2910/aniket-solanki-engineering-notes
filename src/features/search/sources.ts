@@ -20,6 +20,7 @@ const PAGES: SearchItem[] = [
   { id: 'p-drill', title: 'Drill', subtitle: 'Flashcards from every interview question', group: 'Go to', to: `${SD}/drill`, keywords: 'practice quiz flashcards questions' },
   { id: 'p-canvas', title: 'Canvas', subtitle: 'Blank practice board', group: 'Go to', to: `${SD}/canvas`, keywords: 'playground whiteboard draw' },
   { id: 'p-track', title: 'Track', subtitle: 'Your job search', group: 'Go to', to: '/track', keywords: 'jobs applications tracker' },
+  { id: 'p-scout', title: 'Job Scout', subtitle: 'Track · find open jobs that fit you', group: 'Go to', to: '/track/scout', keywords: 'jobs search openings find salary company' },
   { id: 'p-me', title: 'Me', subtitle: 'Your private profile', group: 'Go to', to: mePath.home, keywords: 'profile about me private' },
   { id: 'p-me-exp', title: 'Experience', subtitle: 'Me · each year\'s work and wins', group: 'Go to', to: mePath.experience, keywords: 'journal accomplishments wins roles stories star' },
   { id: 'p-me-skills', title: 'Skills', subtitle: 'Me · resume skill groups', group: 'Go to', to: mePath.skills, keywords: 'skills stack' },

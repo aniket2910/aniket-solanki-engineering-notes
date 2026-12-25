@@ -1,6 +1,6 @@
-import { ROUND_KIND, TOPIC, WENT } from '../model/rounds';
-import { ALL_STATUSES, SOURCES, STATUS } from '../model/status';
-import type { CompanySize, RoundKind, Source, Status, Topic, Went, WorkMode } from '../model/types';
+import { ROUND_KIND, TOPIC, WENT } from '../model/rounds.ts';
+import { ALL_STATUSES, SOURCES, STATUS } from '../model/status.ts';
+import type { CompanySize, RoundKind, Source, Status, Topic, Went, WorkMode } from '../model/types.ts';
 
 export const WORK_MODES: { value: WorkMode; label: string }[] = [
   { value: 'remote', label: 'Remote' },

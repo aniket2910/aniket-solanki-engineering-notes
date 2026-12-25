@@ -79,10 +79,10 @@ export async function cardPng(d: CardData, f: Finish): Promise<Blob> {
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = p.ink;
   ctx.font = `600 68px ${font}`;
-  ctx.fillText(d.name, PAD, 500);
+  ctx.fillText(d.name, PAD, 500, W - PAD * 2);
   ctx.fillStyle = p.sub;
   ctx.font = `400 30px ${font}`;
-  ctx.fillText(`${d.headline}${d.company ? ` · ${d.company}` : ''}`, PAD, 552);
+  ctx.fillText(`${d.headline}${d.company ? ` · ${d.company}` : ''}`, PAD, 552, W - PAD * 2);
   const rule = ctx.createLinearGradient(PAD, 0, W - PAD, 0);
   rule.addColorStop(0, 'transparent');
   rule.addColorStop(0.5, p.rule);

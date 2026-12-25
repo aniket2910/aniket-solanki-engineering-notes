@@ -34,7 +34,7 @@ export default function CardView() {
   };
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="relative flex flex-col items-center gap-6 overflow-hidden rounded-[28px] bg-[radial-gradient(80%_70%_at_50%_35%,var(--color-fill),transparent)] px-6 py-14 sm:py-20">
         <ProfileCard3D d={d} finish={card.finish} flipped={flipped} className="max-w-[34rem]" />
         <div className="flex flex-wrap items-center justify-center gap-2">

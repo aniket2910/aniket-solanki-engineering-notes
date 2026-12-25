@@ -25,6 +25,7 @@ const SectionPage = page(() => import('../pages/questions/SectionPage'));
 
 const TrackLayout = page(() => import('../pages/track/TrackLayout'));
 const ApplicationsView = page(() => import('../pages/track/ApplicationsView'));
+const ScoutView = page(() => import('../pages/track/ScoutView'));
 const TargetsView = page(() => import('../pages/track/TargetsView'));
 const InsightsView = page(() => import('../pages/track/InsightsView'));
 const ApplicationPage = page(() => import('../pages/track/ApplicationPage'));
@@ -63,6 +64,7 @@ export const trackRoutes = (
   <>
     <Route path="track" element={<TrackLayout />}>
       <Route index element={<ApplicationsView />} />
+      <Route path="scout" element={<ScoutView />} />
       <Route path="targets" element={<TargetsView />} />
       <Route path="insights" element={<InsightsView />} />
       <Route path="journal" element={<Navigate to="/me/experience" replace />} />

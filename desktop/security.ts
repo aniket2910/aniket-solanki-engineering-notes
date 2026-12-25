@@ -4,8 +4,8 @@
 
 import { app, session, shell, type WebContents } from 'electron';
 
-/** The only permission the page needs: writing to the clipboard (copy buttons). Camera, mic, location, notifications… are denied. */
-const ALLOWED = new Set(['clipboard-sanitized-write']);
+/** What the page needs: writing to the clipboard (copy buttons) and notifications (Job Scout's daily run). Camera, mic, location… are denied. */
+const ALLOWED = new Set(['clipboard-sanitized-write', 'notifications']);
 
 const isWeb = (url: string) => /^https?:\/\//i.test(url);
 const sameOrigin = (url: string, origin: string) => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Badge } from '../../../design-system/Badge';
 import { Button } from '../../../design-system/Button';
 import { IconButton } from '../../../design-system/IconButton';
@@ -6,10 +6,13 @@ import { Markdown } from '../../system-design/docs/Markdown';
 import type { Answer } from '../../tracker/model/journalTypes';
 import { TOPIC_LABEL } from '../model/answers';
 
-type Props = { a: Answer; story?: string; quiz: boolean; onEdit: () => void; onDelete: () => void };
+type Props = { a: Answer; story?: string; quiz: boolean; onEdit: () => void; onDelete: () => void; children?: ReactNode };
 
-/** One of your answers. In quiz mode it waits behind a button, so you can say it out loud first. */
-export function AnswerCard({ a, story, quiz, onEdit, onDelete }: Props) {
+/**
+ * One of your answers. In quiz mode it waits behind a button, so you can say it out loud first.
+ * `children` go under the answer: links to its company versions, or the generic version it adapts.
+ */
+export function AnswerCard({ a, story, quiz, onEdit, onDelete, children }: Props) {
   const [shown, setShown] = useState(false);
   const open = !quiz || shown;
   return (
@@ -37,6 +40,7 @@ export function AnswerCard({ a, story, quiz, onEdit, onDelete }: Props) {
           </Button>
         )}
       </div>
+      {children}
     </article>
   );
 }

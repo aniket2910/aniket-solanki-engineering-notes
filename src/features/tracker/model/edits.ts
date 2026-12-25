@@ -87,7 +87,12 @@ export const removeRound = (appId: string, roundId: string): Edit =>
 
 export const setFitOverride = (id: string, fit: Fit | undefined): Edit => patchApp(id, (a) => ({ ...a, fitOverride: fit }));
 
-export const removeApplication = (id: string): Edit => (d) => ({ ...d, applications: d.applications.filter((a) => a.id !== id) });
+/** Deletes an application and the answers you tailored for it. */
+export const removeApplication = (id: string): Edit => (d) => ({
+  ...d,
+  applications: d.applications.filter((a) => a.id !== id),
+  answers: d.answers.filter((a) => a.applicationId !== id),
+});
 
 export const savePreset = (name: string, filter: TrackerFilter): Edit => (d) => ({
   ...d,

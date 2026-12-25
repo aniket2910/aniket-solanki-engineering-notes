@@ -17,6 +17,8 @@
     font: 1rem/1.6 var(--font);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* A long word, link or file name breaks onto the next line rather than leaving its card. */
+    overflow-wrap: break-word;
   }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.015em; line-height: 1.15; }
   a { color: var(--link); }

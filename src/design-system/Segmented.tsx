@@ -8,7 +8,7 @@ type Props<T extends string> = { id: string; label: string; value: T; options: O
 /** A pill switch for two to four choices. The highlight slides to the picked option. */
 export function Segmented<T extends string>({ id, label, value, options, onChange }: Props<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-fill p-1">
+    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full overflow-x-auto rounded-full bg-fill p-1 [scrollbar-width:none]">
       {options.map((o) => (
         <button
           key={o.value}
@@ -17,7 +17,7 @@ export function Segmented<T extends string>({ id, label, value, options, onChang
           aria-checked={o.value === value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'relative cursor-pointer rounded-full px-4 py-1.5 text-sm transition-colors',
+            'relative shrink-0 cursor-pointer rounded-full px-4 whitespace-nowrap py-1.5 text-sm transition-colors',
             o.value === value ? 'text-ink' : 'text-ink-3 hover:text-ink',
           )}
         >

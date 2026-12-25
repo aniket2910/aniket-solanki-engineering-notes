@@ -22,7 +22,8 @@ export function mergeMe(d: TrackerData, pack: MePack): { data: TrackerData; adde
 
   const answers = [...d.answers];
   for (const a of pack.answers ?? []) {
-    const i = answers.findIndex((x) => x.topic === a.topic && key(x.question) === key(a.question));
+    // The same question can have a generic answer and one per company, so the company is part of the key.
+    const i = answers.findIndex((x) => x.topic === a.topic && key(x.question) === key(a.question) && x.applicationId === a.applicationId);
     if (i >= 0) answers[i] = { ...answers[i], ...a };
     else (answers.push({ ...a, id: newId() }), added.answers++);
   }

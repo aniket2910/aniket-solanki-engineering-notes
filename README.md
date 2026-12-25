@@ -28,8 +28,8 @@ Take a deep breath. You’ve got this. Let's make this preparation journey a lit
 
 ![The Read page: DSA, System Design and question banks for JavaScript, React, Node.js and design patterns](docs/screenshots/read.png)
 
-- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 164 DSA problems with a code runner, 67 System Design fundamentals with reference designs and a practice canvas, and 317 questions for JavaScript, React, Node.js and design patterns.
-- **Track:** a private tracker for your job search and career: what you are aiming for this year, every application, every interview round, offers, and a journal of your wins for the next resume.
+- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 164 DSA problems with a code runner, 67 System Design fundamentals with reference designs and a practice canvas, and 421 questions for JavaScript, React, Node.js, design patterns, cloud and DevOps, and messaging.
+- **Track:** a private tracker for your job search and career: what you are aiming for this year, every application, every interview round, offers, and a journal of your wins for the next resume. **Job Scout** finds open jobs that fit you, through your own Claude.
 
 Clone it and run it: the notes are there, and the tracker starts **empty**. Everything you add stays on your machine.
 
@@ -118,7 +118,7 @@ Complexity first, then 164 problems grouped by pattern, each with the idea in on
 
 ### Read: question banks
 
-JavaScript, React, Node.js and design patterns, 317 questions in all, plus **Interview communication**: how to answer out loud, from the introduction and career gaps to defending resume bullets, behavioral stories, the HR call, salary negotiation and the questions to ask. Every question is tagged basic, intermediate or advanced and answered the way you would say it in the room: one line first, then a picture to think with, why it matters, and code. Hide the answers to test yourself.
+JavaScript, React, Node.js, design patterns, cloud and DevOps (AWS, Docker, Kubernetes) and messaging (Kafka, RabbitMQ, SQS), 421 questions in all, plus **Interview communication**: how to answer out loud, from the introduction and career gaps to defending resume bullets, behavioral stories, the HR call, salary negotiation and the questions to ask. Every question is tagged basic, intermediate or advanced and answered the way you would say it in the room: one line first, then a picture to think with, why it matters, and code. Hide the answers to test yourself.
 
 | | |
 |---|---|

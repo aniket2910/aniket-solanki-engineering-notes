@@ -22,7 +22,24 @@ export const TOPIC_LABEL = Object.fromEntries(TOPICS.map((t) => [t.id, t.label])
 
 export const isTopic = (v: unknown): v is AnswerTopic => typeof v === 'string' && v in TOPIC_LABEL;
 
-export const blankAnswer = (topic: AnswerTopic = 'intro'): Answer => ({ id: newId(), topic, question: '', also: [], answer: '', updatedOn: isoToday() });
+export const blankAnswer = (topic: AnswerTopic = 'intro', applicationId?: string): Answer => ({ id: newId(), topic, question: '', also: [], answer: '', applicationId, updatedOn: isoToday() });
+
+const qKey = (s: string) => s.trim().toLowerCase();
+
+/** Generic answers: the ones you give anywhere, shown in Me. */
+export const genericAnswers = (all: Answer[]) => all.filter((a) => !a.applicationId);
+
+/** The answers tailored for one application, shown on it. */
+export const answersFor = (all: Answer[], applicationId: string) => all.filter((a) => a.applicationId === applicationId);
+
+/** The generic answer a tailored one adapts: the generic answer to the same question. */
+export const baseOf = (all: Answer[], a: Answer) => (a.applicationId ? genericAnswers(all).find((g) => qKey(g.question) === qKey(a.question)) : undefined);
+
+/** The company versions of a generic answer. */
+export const tailoredOf = (all: Answer[], g: Answer) => all.filter((a) => a.applicationId && qKey(a.question) === qKey(g.question));
+
+/** A tailored copy of a generic answer, to edit for one application. */
+export const tailorFrom = (g: Answer, applicationId: string): Answer => ({ ...g, id: newId(), applicationId, updatedOn: isoToday() });
 
 export const saveAnswer = (a: Answer): Edit => (d) => {
   const item = { ...a, question: a.question.trim(), updatedOn: isoToday() };
@@ -51,6 +68,7 @@ export function parseAnswers(v: unknown): Answer[] {
       also: Array.isArray(o.also) ? o.also.filter((x): x is string => typeof x === 'string') : [],
       answer: str(o.answer),
       storyId: typeof o.storyId === 'string' && o.storyId ? o.storyId : undefined,
+      applicationId: typeof o.applicationId === 'string' && o.applicationId ? o.applicationId : undefined,
       updatedOn: str(o.updatedOn) || isoToday(),
     }));
 }

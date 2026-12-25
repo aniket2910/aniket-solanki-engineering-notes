@@ -17,6 +17,11 @@ import './tracker/me.test.ts';
 import './tracker/memory.test.ts';
 import './tracker/offer.test.ts';
 import './tracker/pg.test.ts';
+import './tracker/scout.test.ts';
+import './tracker/scoutBoards.test.ts';
+import './tracker/scoutDaily.test.ts';
+import './tracker/scoutDecide.test.ts';
+import './tracker/scoutSites.test.ts';
 
 let failed = 0;
 for (const [name, fn] of tests) {

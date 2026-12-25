@@ -8,9 +8,9 @@ import { Panel } from './Panel';
 function Row({ label, children }: { label: string; children: ReactNode }) {
   if (children === '' || children === undefined || children === null) return null;
   return (
-    <div className="grid grid-cols-[6.5rem_1fr] gap-3 text-sm">
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 text-sm">
       <dt className="text-ink-4">{label}</dt>
-      <dd className="min-w-0 text-ink-2">{children}</dd>
+      <dd className="min-w-0 wrap-anywhere text-ink-2">{children}</dd>
     </div>
   );
 }

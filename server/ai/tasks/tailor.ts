@@ -3,6 +3,7 @@
 
 import { asTailor } from '../../../src/features/tracker/model/tailor.ts';
 import { LANES } from '../../../src/features/tracker/model/lanes.ts';
+import { jobText } from '../../scout/feeds/jobText.ts';
 import { fetchPage } from '../fetchPage.ts';
 import { list, obj, oneOf, str, text, type Input, type Task } from './task.ts';
 import { BULLET_RULES, LANE_HELP } from './resumeRules.ts';
@@ -14,8 +15,9 @@ export const tailor: Task = {
   private: [],
   prepare: async (i: Input) => {
     if (text(i, 'jdText', 20000).length >= MIN_READ) return { ...i, read: 'pasted' };
-    const page = text(i, 'jdUrl', 600) ? await fetchPage(text(i, 'jdUrl', 600)) : '';
-    return page.length >= MIN_READ ? { ...i, jdText: page, read: 'page' } : { ...i, read: text(i, 'jdUrl', 600) ? 'web' : 'none' };
+    const url = text(i, 'jdUrl', 600);
+    const page = url ? (await jobText(url, text(i, 'jdBoard', 100))) || (await fetchPage(url)) : '';
+    return page.length >= MIN_READ ? { ...i, jdText: page, read: 'page' } : { ...i, read: url ? 'web' : 'none' };
   },
   system: [
     'You tailor a software engineer\'s one-page resume to one job posting, from bullets they already wrote.',

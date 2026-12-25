@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '../../design-system/EmptyState';
 import { TabPanel, Tabs } from '../../design-system/Tabs';
+import { answersFor } from '../../features/me/model/answers';
+import { AppAnswers } from '../../features/me/ui/tailored/AppAnswers';
 import { removeApplication } from '../../features/tracker/model/edits';
 import { blankRound, isoToday } from '../../features/tracker/model/empty';
 import { nextRound } from '../../features/tracker/model/roundPlan';
@@ -21,8 +23,8 @@ import { LoopStrip } from '../../features/tracker/ui/rounds/LoopStrip';
 import { RoundDrawer } from '../../features/tracker/ui/rounds/RoundDrawer';
 import { RoundsTab } from '../../features/tracker/ui/rounds/RoundsTab';
 
-type Tab = 'overview' | 'rounds' | 'research';
-const TABS: Tab[] = ['overview', 'rounds', 'research'];
+type Tab = 'overview' | 'rounds' | 'answers' | 'research';
+const TABS: Tab[] = ['overview', 'rounds', 'answers', 'research'];
 
 /** One application, laid out like an issue: header, tabs for the long parts, and the facts in a side panel. */
 export default function ApplicationPage() {
@@ -49,7 +51,7 @@ export default function ApplicationPage() {
   }
 
   const remove = () => {
-    if (!window.confirm(`Delete ${app.company}? Its timeline goes with it.`)) return;
+    if (!window.confirm(`Delete ${app.company}? Its timeline and the answers tailored for it go with it.`)) return;
     navigate(trackPath.home);
     apply(removeApplication(app.id));
   };
@@ -57,6 +59,7 @@ export default function ApplicationPage() {
   const tabs = [
     { value: 'overview' as const, label: 'Overview' },
     { value: 'rounds' as const, label: 'Rounds & prep', count: steps.length || undefined },
+    { value: 'answers' as const, label: 'Answers', count: answersFor(data.answers, app.id).length || undefined },
     { value: 'research' as const, label: 'Company research' },
   ];
 
@@ -75,6 +78,7 @@ export default function ApplicationPage() {
               </div>
             )}
             {tab === 'rounds' && <RoundsTab app={app} selected={params.get('round') ?? undefined} onSelect={(key) => go('rounds', key)} />}
+            {tab === 'answers' && <AppAnswers app={app} />}
             {tab === 'research' && <ResearchPanel app={app} target={target} />}
           </TabPanel>
         </div>
