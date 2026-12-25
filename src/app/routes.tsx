@@ -23,6 +23,9 @@ const CheatSheetPage = page(() => import('../pages/dsa/CheatSheetPage'));
 const SubjectPage = page(() => import('../pages/questions/SubjectPage'));
 const SectionPage = page(() => import('../pages/questions/SectionPage'));
 
+const CoursePage = page(() => import('../pages/ai-engineer/CoursePage'));
+const ChapterPage = page(() => import('../pages/ai-engineer/ChapterPage'));
+
 const TrackLayout = page(() => import('../pages/track/TrackLayout'));
 const ApplicationsView = page(() => import('../pages/track/ApplicationsView'));
 const ScoutView = page(() => import('../pages/track/ScoutView'));
@@ -39,7 +42,7 @@ const PlaybookPage = named(() => import('../pages/system-design/PlaybookPage'), 
 const DrillPage = named(() => import('../pages/system-design/DrillPage'), 'DrillPage');
 const PlaygroundPage = named(() => import('../pages/system-design/PlaygroundPage'), 'PlaygroundPage');
 
-/** Read → DSA, System Design, and the question banks (JavaScript, React, Node.js, design patterns). */
+/** Read → DSA, System Design, the AI Engineer course, and the question banks (JavaScript, React, Node.js, design patterns). */
 export const readRoutes = (
   <>
     <Route path="read/dsa" element={<DsaHomePage />} />
@@ -54,6 +57,8 @@ export const readRoutes = (
     <Route path="read/system-design/playbook" element={<PlaybookPage />} />
     <Route path="read/system-design/drill" element={<DrillPage />} />
     <Route path="read/system-design/canvas" element={<PlaygroundPage />} />
+    <Route path="read/ai-engineer" element={<CoursePage />} />
+    <Route path="read/ai-engineer/:slug" element={<ChapterPage />} />
     <Route path="read/:subject" element={<SubjectPage />} />
     <Route path="read/:subject/:section" element={<SectionPage />} />
   </>

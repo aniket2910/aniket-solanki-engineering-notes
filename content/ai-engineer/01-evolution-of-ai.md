@@ -1,3 +1,8 @@
+---
+title: The Evolution of AI
+summary: How AI started in 1950, what each stage could not do, and how it reached large language models and agents.
+---
+
 # 01. The Evolution of AI
 
 I use AI tools almost every day as a developer. But for a long time I did not know how AI reached this point. It looked like everything started with ChatGPT in 2022. That is not true. The main question behind AI is more than 75 years old.

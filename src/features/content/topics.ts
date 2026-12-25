@@ -19,6 +19,7 @@ export type Topic = {
 export const topics: Topic[] = [
   { id: 'dsa', title: 'DSA', blurb: 'Complexity first, then 164 problems with hints, solutions and a code runner.', icon: 'code', status: 'live' },
   { id: 'system-design', title: 'System Design', blurb: '67 fundamentals through trade-offs, reference designs and a practice canvas.', icon: 'nodes', status: 'live' },
+  { id: 'ai-engineer', title: 'AI Engineer', blurb: 'A course in simple English, from the history of AI to building products with it. Chapters are added one by one.', icon: 'spark', status: 'live' },
   { id: 'javascript', title: 'JavaScript', blurb: 'Types, scope and closures, this, async and the event loop, the browser, performance and security.', icon: 'braces', status: 'live' },
   { id: 'react', title: 'React', blurb: 'Rendering and reconciliation, every hook, state and context, performance, SSR and server components.', icon: 'atom', status: 'live' },
   { id: 'node', title: 'Node.js', blurb: 'The event loop and libuv, streams and buffers, processes and threads, security and production.', icon: 'server', status: 'live' },
