@@ -10,7 +10,7 @@ I am a full-stack developer, and I am learning this step by step. After I learn 
 
 | No. | Chapter | What it covers | Status |
 | :--- | :--- | :--- | :--- |
-| 01 | History of AI | How AI started, and how it reached where it is today | Planned |
+| 01 | [The Evolution of AI](./01-evolution-of-ai.md) | How AI started, what each stage could not do, and how it reached LLMs and agents | Done |
 
 More chapters will be added here as I learn them.
 
