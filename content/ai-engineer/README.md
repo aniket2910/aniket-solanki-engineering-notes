@@ -1,0 +1,21 @@
+# AI Engineer
+
+This is my learning path to become an AI Engineer. An AI Engineer is a software engineer who builds products on top of AI models that already exist.
+
+I am a full-stack developer, and I am learning this step by step. After I learn a topic, I write it here in my own words, in simple English. So if you know a little programming, you can start from the first chapter and follow along.
+
+**Status:** work in progress. Chapters are added one by one, as I learn them.
+
+## Chapters
+
+| No. | Chapter | What it covers | Status |
+| :--- | :--- | :--- | :--- |
+| 01 | History of AI | How AI started, and how it reached where it is today | Planned |
+
+More chapters will be added here as I learn them.
+
+## How each chapter works
+
+Every chapter starts with the story: what problem people had, and what they tried first. After that it explains the idea, how it works inside, and how to use it in code. At the end there are questions to test yourself and one small exercise.
+
+The code examples are in TypeScript and JavaScript.
