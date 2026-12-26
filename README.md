@@ -149,8 +149,8 @@ Each application keeps its rounds, interview prep, fit against your target, and 
 |---|---|
 | ![Targets](docs/screenshots/track-targets.png) | ![Insights](docs/screenshots/track-insights.png) |
 | **Targets:** the role, pay floor and ideal, locations and must-haves for the year. Every application is checked against them. | **Insights:** how far applications got, how they ended, offers side by side, and a weekly read. |
-| ![The career journal](docs/screenshots/track-journal.png) | ![The resume builder](docs/screenshots/track-resume.png) |
-| **Me → Experience:** your roles and each year's wins as situation, action, result and the number. | **Me → Resume:** pick a lane, tick the bullets, tailor it to a job, download the PDF. |
+| ![The career journal](docs/screenshots/track-journal.png) | ![The resume editor](docs/screenshots/track-resume.png) |
+| **Me → Experience:** your roles and each year's wins as situation, action, result and the number. | **Me → Resume:** write, arrange and lay out each resume beside the exact page, then download the PDF. |
 
 ![Settings: storage, backups, AI provider](docs/screenshots/settings.png)
 
@@ -162,7 +162,7 @@ Everything about you in one place, kept in your local database and never in the 
 - **Experience:** each year's work and wins, the roles they came from, and STAR stories.
 - **Skills:** the one place your skills live, as groups you drag into the order resumes print them. Saves as you type.
 - **Answers:** your own words for the introduction, why you left, every resume bullet with its follow-ups, behavioral, HR, salary and the questions to ask. Hide the answers and say them out loud.
-- **Resume:** pick or tailor the bullets, then arrange them beside a live preview: drag header items, bullets and skill groups into order, choose which ones this resume shows, and move a bullet under another role for one resume only. Choose a template (Classic, Compact or Traditional) and download a real-text PDF built in the app, no AI and no print dialog. Every bullet is checked against the rules (a number in it, one line, no dashes, no "I", a strong opener) and the X/Y/Z formula is on the Rules tab.
+- **Resume:** one editor for the whole page: add, rename, reorder or hide sections, write jobs, projects, achievements and links, and set the font, spacing and margins beside the exact page. **Fill one page** removes a second page or an empty strip. Keep one resume per company, and download the PDF.
 - **Card:** a professional card in 3D that tilts and turns over, in Graphite, Aurora or Ivory, with your headline and stack. Download it as an image to attach anywhere.
 
 Have your answers and experience as files already? Put them in `private/` (git-ignored) and run `npm run me:import -- private`. See [Your data stays yours](#your-data-stays-yours).
@@ -206,7 +206,7 @@ The ordered list, with what is done and what is next: [ROADMAP.md](ROADMAP.md).
 
 ## For contributors
 
-What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+What changed in each version, from the first one: [CHANGELOG.md](CHANGELOG.md). How a change becomes a version: [docs/RELEASING.md](docs/RELEASING.md).
 
 How it was built, phase by phase: [APP_PLAN.md](APP_PLAN.md) for the app and [DESKTOP_PLAN.md](DESKTOP_PLAN.md) for the desktop shell.
 
@@ -225,6 +225,8 @@ src/
   features/system-design/  docs reader, interactive widgets, reference and practice canvas, playbook, drill
   features/search/  the ⌘K palette across every topic
   features/tracker/ the tracker: model/ (types, fit, status, edits: pure functions), store/, ui/
+  features/me/      your profile, experience, skills, answers and card
+  features/resume/  the resume editor: model/, draw/ (one layout for the preview and the PDF), ui/
   features/ai/      AI settings and the hooks every AI button uses
   features/voice/   browser speech recognition and the hold-to-talk mic
   pages/            thin route components
@@ -233,7 +235,7 @@ server/             the tracker API (a Vite plugin in dev, app.ts + main.ts in p
 desktop/            the Electron app: main process, menu, preload, paths and PATH helpers, icon, esbuild and electron-builder config
 scripts/            check-source.mjs (120-line and no-inline-style rules), check-content.ts, check-tracker.ts, seed-demo.ts
   screenshots/      npm run screenshots: the README images, captured from the real app in headless Chrome
-docs/               FEATURES.md (every feature in detail) and screenshots/
+docs/               FEATURES.md (every feature in detail), RELEASING.md (the release checklist) and screenshots/
 ```
 
 House rules: no file in `src/` over 120 lines, no inline styles, every colour and radius comes from the design tokens, hooks own behaviour and components render.

@@ -2,6 +2,7 @@
 // tell about it in interviews, and the resume versions you sent out.
 
 import type { CardPrefs } from '../../me/model/card.ts';
+import type { ResumePage } from '../../resume/model/types.ts';
 
 /** One job: company, title and dates as "YYYY-MM". No end means you are still there. */
 export interface Role {
@@ -61,6 +62,8 @@ export interface ResumeVersion {
   /** Where the file lives: a path on your machine or a link. */
   link: string;
   notes: string;
+  /** The resume itself, when it was made here: open it in the editor and download its PDF any time. */
+  page?: ResumePage;
 }
 
 /** A link with the text it shows as, for example "GitHub" → https://github.com/you. */

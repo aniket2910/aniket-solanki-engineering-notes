@@ -12,12 +12,12 @@ import { PickedList } from './PickedList';
 import { TailorPanel } from './TailorPanel';
 import { useResumeDraft } from './useResumeDraft';
 
-type Props = { data: TrackerData; year: number; onSaveVersion: (targetId: string | undefined, bullets: string) => void };
+type Props = { data: TrackerData; year: number; onOpen: (targetId: string | undefined) => void };
 
 const LANE_OPTIONS = (Object.keys(LANES) as Lane[]).map((value) => ({ value, label: LANES[value] }));
 
 /** Say what kind of role it is for (or tailor to a job): its summary is used and the bullets tagged for it rise to the top. */
-export function ResumeBuilder({ data, year, onSaveVersion }: Props) {
+export function ResumeBuilder({ data, year, onOpen }: Props) {
   const targets = data.targets.filter((t) => t.year === year);
   const [targetId, setTargetId] = useState(targets[0]?.id ?? '');
   const r = useResumeDraft();
@@ -58,7 +58,7 @@ export function ResumeBuilder({ data, year, onSaveVersion }: Props) {
           ))}
         </ul>
       </div>
-      <PickedList data={data} onSaveVersion={(text) => onSaveVersion(target?.id, text)} />
+      <PickedList data={data} onOpen={() => onOpen(target?.id)} />
     </div>
   );
 }

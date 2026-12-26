@@ -13,7 +13,7 @@ import { arrangeKeys, fromKeys, idOf, isRoleKey } from '../../model/arrange';
  */
 export function ExperienceArranger({ data, compact }: { data: TrackerData; compact?: boolean }) {
   const r = useResumeDraft();
-  const keys = arrangeKeys(data.roles, data.accomplishments, r.picked, r.layout);
+  const keys = arrangeKeys(data.roles, data.accomplishments, r.picked, r.placement);
   const role = (id: string) => data.roles.find((x) => x.id === id);
   const acc = (id: string) => data.accomplishments.find((a) => a.id === id);
   const name = (k: string) => (isRoleKey(k) ? (role(idOf(k))?.title ?? 'Selected work') : (acc(idOf(k))?.title ?? 'bullet'));
@@ -21,7 +21,7 @@ export function ExperienceArranger({ data, compact }: { data: TrackerData; compa
   if (!r.picked.length) return <p className="text-sm text-ink-4">Tick bullets in the Builder, or tailor to a job. They appear here under their roles, ready to arrange.</p>;
 
   return (
-    <Sortable items={keys} onReorder={(next) => r.arrange(fromKeys(next, data.accomplishments, r.layout))} label="Experience bullets in resume order" fixed={isRoleKey} name={name}>
+    <Sortable items={keys} onReorder={(next) => r.arrange(fromKeys(next, data.accomplishments, r.placement))} label="Experience bullets in resume order" fixed={isRoleKey} name={name}>
       {(k, handle) => {
         if (isRoleKey(k)) {
           const x = role(idOf(k));
@@ -35,7 +35,7 @@ export function ExperienceArranger({ data, compact }: { data: TrackerData; compa
         }
         const a = acc(idOf(k));
         if (!a) return null;
-        const movedFrom = r.layout.placement[a.id] ? role(a.roleId ?? '') : undefined;
+        const movedFrom = r.placement[a.id] ? role(a.roleId ?? '') : undefined;
         const problem = checkBullet(bulletOf(a))[0];
         return (
           <div className="group flex items-start gap-1.5 rounded-m border border-line bg-surface py-2 pr-1.5 pl-1 shadow-s transition-colors hover:border-line-strong">

@@ -7,7 +7,7 @@ import type { Accomplishment, TrackerData } from '../../model/types';
 import { useResumeDraft } from './useResumeDraft';
 
 /** The bullets you picked under their roles, in the order they will appear: drag to arrange. */
-export function PickedList({ data, onSaveVersion }: { data: TrackerData; onSaveVersion: (text: string) => void }) {
+export function PickedList({ data, onOpen }: { data: TrackerData; onOpen: () => void }) {
   const r = useResumeDraft();
   const [copied, setCopied] = useState(false);
   const chosen = r.picked.map((id) => data.accomplishments.find((a) => a.id === id)).filter((a): a is Accomplishment => !!a);
@@ -28,12 +28,12 @@ export function PickedList({ data, onSaveVersion }: { data: TrackerData; onSaveV
       </div>
       <ExperienceArranger data={data} compact />
       <div className="flex flex-wrap gap-2 pt-1">
-        <Button variant="primary" small disabled={!chosen.length} onClick={copy}>
+        <Button variant="primary" small disabled={!chosen.length} onClick={onOpen}>
+          Open in the editor
+        </Button>
+        <Button small disabled={!chosen.length} onClick={copy}>
           <Icon name={copied ? 'check' : 'note'} size={13} />
           {copied ? 'Copied' : 'Copy bullets'}
-        </Button>
-        <Button small disabled={!chosen.length} onClick={() => onSaveVersion(text)}>
-          Save as a version
         </Button>
       </div>
     </aside>

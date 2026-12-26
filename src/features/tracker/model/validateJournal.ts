@@ -4,6 +4,7 @@ import { parseAnswers } from '../../me/model/answers.ts';
 import { parseCard } from '../../me/model/card.ts';
 import { parseLinks } from '../../me/model/links.ts';
 import { LANES, WIN_KIND } from './lanes.ts';
+import { parsePage } from '../../resume/model/parse.ts';
 import type { Accomplishment, Lane, Profile, ResumeVersion, Role, Story, WinKind } from './journalTypes.ts';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -53,14 +54,18 @@ export function parseJournal(input: Record<string, unknown>) {
     result: str(o.result),
     roundIds: strings(o.roundIds),
   }));
-  const resumes: ResumeVersion[] = list(input.resumes, 'name', (o) => ({
-    id: str(o.id),
-    name: str(o.name),
-    createdOn: str(o.createdOn),
-    targetId: opt(o.targetId),
-    link: str(o.link),
-    notes: str(o.notes),
-  }));
+  const resumes: ResumeVersion[] = list(input.resumes, 'name', (o) => {
+    const page = parsePage(o.page);
+    return {
+      id: str(o.id),
+      name: str(o.name),
+      createdOn: str(o.createdOn),
+      targetId: opt(o.targetId),
+      link: str(o.link),
+      notes: str(o.notes),
+      ...(page ? { page } : {}),
+    };
+  });
   const p = isObj(input.profile) ? input.profile : {};
   const sums = isObj(p.summaries) ? p.summaries : {};
   const profile: Profile = {

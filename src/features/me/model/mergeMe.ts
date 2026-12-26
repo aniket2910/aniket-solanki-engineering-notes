@@ -1,8 +1,8 @@
 // Merges a private profile pack (answers written as Markdown, experience as JSON) into the tracker
 // document. Pure, so it can be tested; scripts/import-me.ts does the reading and writing.
 
-import { newId } from '../../tracker/model/empty.ts';
-import type { Accomplishment, Answer, Profile, Role } from '../../tracker/model/journalTypes.ts';
+import { isoToday, newId } from '../../tracker/model/empty.ts';
+import type { Accomplishment, Answer, Profile, ResumeVersion, Role } from '../../tracker/model/journalTypes.ts';
 import type { TrackerData } from '../../tracker/model/types.ts';
 import { parseJournal } from '../../tracker/model/validateJournal.ts';
 
@@ -13,6 +13,8 @@ export interface MePack {
   roles?: (Partial<Role> & { title: string })[];
   accomplishments?: (Partial<Accomplishment> & { title: string; roleTitle?: string; was?: string })[];
   answers?: Omit<Answer, 'id'>[];
+  /** Finished resumes, matched by version name. */
+  resumes?: (Partial<ResumeVersion> & { name: string })[];
 }
 
 const key = (s: string) => s.trim().toLowerCase();
@@ -38,7 +40,13 @@ export function mergeMe(d: TrackerData, pack: MePack): { data: TrackerData; adde
     if (i >= 0) raw[i] = item as Accomplishment;
     else (raw.push(item as Accomplishment), added.accomplishments++);
   }
+  const resumes = [...d.resumes];
+  for (const r of pack.resumes ?? []) {
+    const i = resumes.findIndex((x) => key(x.name) === key(r.name));
+    if (i >= 0) resumes[i] = { ...resumes[i], ...r };
+    else resumes.unshift({ id: newId(), createdOn: isoToday(), link: '', notes: '', ...r });
+  }
   // Run the merged journal through the same validation the app uses, so every field is filled in.
-  const journal = parseJournal({ ...d, roles, accomplishments: raw, profile: { ...d.profile, ...pack.profile }, answers });
+  const journal = parseJournal({ ...d, roles, accomplishments: raw, resumes, profile: { ...d.profile, ...pack.profile }, answers });
   return { data: { ...d, ...journal, onboarded: true }, added };
 }

@@ -37,7 +37,7 @@ export const SHOTS = [
   { name: 'track-targets', hash: '#/track/targets', mode: 'web' },
   { name: 'track-insights', hash: '#/track/insights', mode: 'web' },
   { name: 'track-journal', hash: '#/me/experience', mode: 'web' },
-  { name: 'track-resume', hash: '#/me/resume', mode: 'web' },
+  { name: 'track-resume', hash: '#/me/resume', label: '#/me/resume', mode: 'web', run: `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'New resume').click();` },
   { name: 'settings', hash: '#/settings', mode: 'web' },
 
   { name: 'desktop-read', hash: '#/read/dsa/best-time-to-buy-and-sell-stock', mode: 'desktop' },

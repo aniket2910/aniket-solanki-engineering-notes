@@ -13,6 +13,7 @@ import './tracker/assistant.test.ts';
 import './tracker/debrief.test.ts';
 import './tracker/prep.test.ts';
 import './tracker/resume.test.ts';
+import './tracker/resumePage.test.ts';
 import './tracker/me.test.ts';
 import './tracker/memory.test.ts';
 import './tracker/offer.test.ts';
