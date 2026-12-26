@@ -32,15 +32,5 @@ export function parseLinks(v: unknown): ProfileLink[] {
   });
 }
 
-/** Links people usually put in a resume header, offered as one-tap starts. */
-export const LINK_PRESETS: { label: string; placeholder: string }[] = [
-  { label: 'Portfolio', placeholder: 'yourname.dev' },
-  { label: 'GitHub', placeholder: 'github.com/you' },
-  { label: 'LinkedIn', placeholder: 'linkedin.com/in/you' },
-  { label: 'LeetCode', placeholder: 'leetcode.com/u/you' },
-  { label: 'X', placeholder: 'x.com/you' },
-  { label: 'Other', placeholder: 'any address' },
-];
-
 /** An icon that fits the link. */
 export const linkIcon = (url: string) => (/github\.com/i.test(url) ? 'github' : /linkedin\.com/i.test(url) ? 'linkedin' : 'link') as 'github' | 'linkedin' | 'link';

@@ -52,7 +52,7 @@ export function TailorResult({ t, accs, approved, onApprove, onDiscard }: Props)
         {approved ? (
           <span className="inline-flex items-center gap-1.5 text-xs text-accent">
             <Icon name="check" size={13} />
-            In use. Check it under Document.
+            In use. Open it in the editor to finish it.
           </span>
         ) : (
           <Button small variant="primary" onClick={onApprove} disabled={!t.picks.length}>

@@ -56,7 +56,7 @@ export default function SkillsView() {
         <Icon name="plus" size={14} />
         Add a group
       </Button>
-      <p className="text-xs text-ink-4">A group with no skills is not saved. To choose which groups a resume shows, open Me → Resume → Arrange and download.</p>
+      <p className="text-xs text-ink-4">A group with no skills is not saved. These fill in every new resume; change or reorder them for one resume in Me → Resume.</p>
     </div>
   );
 }

@@ -4,12 +4,12 @@ import { Field, TextInput } from '../../design-system/form/Field';
 import { Icon } from '../../design-system/Icon';
 import { cardPng } from '../../features/me/export/cardPng';
 import { allSkills, cardData, defaultCard, FINISHES, type CardPrefs } from '../../features/me/model/card';
-import { download } from '../../features/me/pdf/resumePdf';
 import { ProfileCard3D } from '../../features/me/ui/card/ProfileCard3D';
 import { FinishPicker } from '../../features/me/ui/card/FinishPicker';
 import { saveProfile } from '../../features/tracker/model/journal';
 import { apply, getTracker, useTracker } from '../../features/tracker/store/useTracker';
 import { cx } from '../../shared/lib/cx';
+import { download } from '../../shared/lib/download';
 import { useAutosave } from '../../shared/lib/useAutosave';
 
 const MAX_STACK = 6;

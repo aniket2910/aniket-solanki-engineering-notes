@@ -8,7 +8,9 @@ import { blankAccomplishment, blankRole } from '../../src/features/tracker/model
 import { asWinTurn, blankWin, mergeWin, missingWin, roleFor, toAccomplishment } from '../../src/features/tracker/model/journalChat.ts';
 import { checkBullet, fileName } from '../../src/features/tracker/model/lanes.ts';
 import { rankFor } from '../../src/features/tracker/model/resume.ts';
-import { docText, monthYear, resumeDoc } from '../../src/features/tracker/model/resumeDoc.ts';
+import { monthYear } from '../../src/features/me/model/resumeText.ts';
+import { resumeFromMe } from '../../src/features/resume/model/fromMe.ts';
+import { plainText } from '../../src/features/resume/model/plainText.ts';
 import { asTailor, bulletsFor, type Tailor } from '../../src/features/tracker/model/tailor.ts';
 import { parseTracker } from '../../src/features/tracker/model/validate.ts';
 import { fakeServer } from './fakes.ts';
@@ -65,13 +67,13 @@ test('the document groups picked bullets by role, newest role first, in your ord
   const c = win('C', { roleId: roles[1].id, bullet: 'Built C in 2 sprints.' });
   const award = win('Spot award', { kind: 'award', year: 2025, result: 'for mentoring an intern.' });
   const p = { ...blankProfile(), name: 'Asha Rao', email: 'a@example.com', summaries: { frontend: 'F', fullstack: 'FS' } };
-  const doc = resumeDoc(p, roles, [a, b, c, award], [c.id, a.id, b.id], 'frontend');
-  assert.deepEqual(doc.roles.map((r) => [r.heading.split(', ')[1], r.bullets]), [['Orbit', ['Built C in 2 sprints.', 'Built B for 3 teams.']], ['Northwind', ['Built A for 10 teams.']]]);
-  assert.equal(doc.roles[0].dates, 'June 2023 to Present');
-  assert.equal(doc.summary, 'F');
-  assert.deepEqual(doc.achievements, ['Spot award (Award, 2025): for mentoring an intern.']);
-  assert.ok(docText(doc).startsWith('Asha Rao\na@example.com'));
-  assert.equal(monthYear('2021-02'), 'February 2021');
+  const doc = resumeFromMe({ profile: p, roles, accomplishments: [a, b, c, award] }, { picked: [c.id, a.id, b.id], lane: 'frontend' });
+  assert.deepEqual(doc.sections[1].entries.map((r) => [r.place, r.bullets.map((x) => x.text)]), [['Orbit', ['Built C in 2 sprints.', 'Built B for 3 teams.']], ['Northwind', ['Built A for 10 teams.']]]);
+  assert.match(plainText(doc), /Orbit \| Jun 2023 - Present/);
+  assert.equal(doc.sections[0].text, 'F');
+  assert.deepEqual(doc.sections.at(-1)!.lines.map((l) => l.text), ['Spot award (Award, 2025): for mentoring an intern.']);
+  assert.ok(plainText(doc).startsWith('Asha Rao\na@example.com'));
+  assert.equal(monthYear('2021-02'), 'Feb 2021');
 });
 
 test('tailored picks map back to your bullets, once each, ignoring numbers that do not exist', () => {

@@ -1,64 +1,70 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '../../design-system/Button';
 import { Icon } from '../../design-system/Icon';
 import { Segmented } from '../../design-system/Segmented';
+import { ResumeRules } from '../../features/me/ui/ResumeRules';
+import { resumeFromMe } from '../../features/resume/model/fromMe';
+import { copyPage } from '../../features/resume/model/parse';
+import type { ResumePage } from '../../features/resume/model/types';
+import { ResumeEditor } from '../../features/resume/ui/ResumeEditor';
+import { ResumeList } from '../../features/resume/ui/ResumeList';
 import { blankResume, saveResume } from '../../features/tracker/model/journal';
 import type { ResumeVersion } from '../../features/tracker/model/types';
 import { apply, useTracker } from '../../features/tracker/store/useTracker';
 import { useTrackView } from '../../features/tracker/store/useTrackView';
 import { EditDrawer, type Editing } from '../../features/tracker/ui/journal/EditDrawer';
 import { ResumeBuilder } from '../../features/tracker/ui/resume/ResumeBuilder';
-import { ResumeDocument } from '../../features/tracker/ui/resume/ResumeDocument';
 import { ResumeFields } from '../../features/tracker/ui/resume/ResumeFields';
-import { ResumeVersions } from '../../features/tracker/ui/resume/ResumeVersions';
-import { ResumeRules } from '../../features/me/ui/ResumeRules';
+import { useResumeDraft } from '../../features/tracker/ui/resume/useResumeDraft';
 
-type Part = 'builder' | 'document' | 'versions' | 'rules';
+type Part = 'resumes' | 'builder' | 'rules';
+const PARTS: { value: Part; label: string }[] = [
+  { value: 'resumes', label: 'My resumes' },
+  { value: 'builder', label: 'Pick bullets for a job' },
+  { value: 'rules', label: 'Rules' },
+];
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-/** Me → Resume: pick or tailor the bullets, preview them in a template, download the PDF, keep the versions you send. */
+/** Me → Resume: every resume you made, one editor for all of it, and a builder that picks bullets for a job. */
 export default function ResumeView() {
   const { data } = useTracker();
   const { year } = useTrackView();
-  const [part, setPart] = useState<Part>('builder');
+  const draft = useResumeDraft();
+  const [params, setParams] = useSearchParams();
+  const [part, setPart] = useState<Part>(draft.job ? 'builder' : 'resumes');
   const [editing, setEditing] = useState<Editing<ResumeVersion>>(null);
-  const taken = (d: ResumeVersion) => data.resumes.some((r) => r.id !== d.id && r.name.trim().toLowerCase() === d.name.trim().toLowerCase());
+  const open = data.resumes.find((r) => r.id === params.get('edit'));
+  const taken = (d: ResumeVersion) => data.resumes.some((r) => r.id !== d.id && same(r.name, d.name));
+
+  /** Saves a new resume under a free name and opens it. */
+  const create = (wanted: string, page: ResumePage, targetId?: string) => {
+    let name = wanted;
+    for (let n = 2; data.resumes.some((r) => same(r.name, name)); n++) name = `${wanted} ${n}`;
+    const r = { ...blankResume(targetId), name, page };
+    apply(saveResume(r));
+    setPart('resumes');
+    setParams({ edit: r.id });
+  };
+  const everything = data.accomplishments.map((a) => a.id);
+
+  if (open?.page) return <ResumeEditor key={open.id} id={open.id} name={open.name} initial={open.page} data={data} onBack={() => setParams({})} />;
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Segmented
-          id="resume"
-          label="Resume section"
-          value={part}
-          options={[
-            { value: 'builder', label: 'Builder' },
-            { value: 'document', label: 'Arrange and download' },
-            { value: 'versions', label: `Versions${data.resumes.length ? ` · ${data.resumes.length}` : ''}` },
-            { value: 'rules', label: 'Rules' },
-          ]}
-          onChange={setPart}
-        />
-        {part === 'versions' && (
-          <Button variant="primary" onClick={() => setEditing({ item: blankResume(), isNew: true })}>
+        <Segmented id="resume" label="Resume section" value={part} options={PARTS} onChange={setPart} />
+        {part === 'resumes' && (
+          <Button variant="primary" onClick={() => create('New resume', resumeFromMe(data, { picked: everything, lane: 'fullstack' }))}>
             <Icon name="plus" size={15} />
-            Version
+            New resume
           </Button>
         )}
       </div>
-      {part === 'builder' && <ResumeBuilder data={data} year={year} onSaveVersion={(targetId, notes) => setEditing({ item: { ...blankResume(targetId), notes }, isNew: true })} />}
-      {part === 'document' && <ResumeDocument data={data} />}
+      {part === 'resumes' && <ResumeList data={data} onOpen={(id) => setParams({ edit: id })} onCopy={(r) => r.page && create(`${r.name} copy`, copyPage(r.page), r.targetId)} onEdit={(r) => setEditing({ item: r, isNew: false })} />}
+      {part === 'builder' && <ResumeBuilder data={data} year={year} onOpen={(targetId) => create(draft.company || 'New resume', resumeFromMe(data, draft), targetId)} />}
       {part === 'rules' && <ResumeRules />}
-      {part === 'versions' && <ResumeVersions data={data} onEdit={(r) => setEditing({ item: r, isNew: false })} />}
-      <EditDrawer
-        editing={editing}
-        noun="resume version"
-        valid={(d) => !!d.name.trim() && !taken(d)}
-        onSave={(d) => {
-          apply(saveResume({ ...d, name: d.name.trim() }));
-          setPart('versions');
-        }}
-        onClose={() => setEditing(null)}
-      >
+      <EditDrawer editing={editing} noun="resume" valid={(d) => !!d.name.trim() && !taken(d)} onSave={(d) => apply(saveResume({ ...d, name: d.name.trim() }))} onClose={() => setEditing(null)}>
         {(d, set) => <ResumeFields value={d} targets={data.targets} taken={taken(d)} onChange={set} />}
       </EditDrawer>
     </div>

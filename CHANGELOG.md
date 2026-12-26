@@ -4,6 +4,21 @@ Every notable change to this project. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Added
+
+- **Resume editor**: one place for everything on a resume, beside the exact page. Add, rename, reorder, hide or delete any section (experience, projects, skills, achievements, education, certifications or your own), with entries, dates, bullets and links whose text and address you set.
+- **Resume layout**: font, font size, line, section and bullet spacing, all margins, paper, and the position of dates and header. **Fill one page** sizes the text and spacing so the content ends at the bottom margin.
+- Each resume is saved on its own as you type, and can be copied for the next company. `npm run me:import` also loads them from `private/resumes/**/resume.json`.
+
+### Changed
+
+- The resume preview and the PDF now draw the same layout, so line breaks and page ends match.
+- **Pick bullets for a job** (the former Builder) opens its choice in the editor. The editor replaces **Arrange and download** and its Print button; print the downloaded PDF instead.
+
+### Fixed
+
+- Leaving a page within half a second of typing no longer loses the last edit in pages that save as you type.
+
 ## [1.0.0] - 2026-12-25
 
 The first release.

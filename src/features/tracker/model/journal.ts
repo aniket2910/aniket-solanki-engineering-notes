@@ -1,6 +1,7 @@
 // Career journal: blank records and every change, as pure functions on the document.
 
 import { isoToday, newId } from './empty.ts';
+import type { ResumePage } from '../../resume/model/types.ts';
 import type { Accomplishment, Profile, ResumeVersion, Role, Story } from './journalTypes.ts';
 import type { TrackerData } from './types.ts';
 
@@ -77,6 +78,8 @@ export const toggleStoryRound = (storyId: string, roundId: string): Edit => (d) 
 });
 
 export const saveResume = (r: ResumeVersion): Edit => (d) => ({ ...d, resumes: upsert(d.resumes, r).sort((a, b) => b.createdOn.localeCompare(a.createdOn)) });
+/** Saves an edit to the page alone, so a rename made elsewhere is kept. */
+export const saveResumePage = (id: string, page: ResumePage): Edit => (d) => ({ ...d, resumes: d.resumes.map((r) => (r.id === id ? { ...r, page } : r)) });
 export const removeResume = (id: string): Edit => (d) => ({ ...d, resumes: d.resumes.filter((r) => r.id !== id) });
 
 /** Blank link rows left in the form are dropped; a link with no text shows its address. */
