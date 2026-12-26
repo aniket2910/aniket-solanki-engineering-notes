@@ -1,45 +1,23 @@
-## What does this PR add?
+## What changed
 
-<!-- One line: "Adds [problem name] under [topic folder]" -->
+<!-- What someone using the app can do now, or what works better. -->
 
----
+## Why
 
-## Problem details
+<!-- The problem this solves. Link the issue if there is one. -->
 
-| Field        | Value |
-|--------------|-------|
-| Problem name |       |
-| LeetCode link |      |
-| Difficulty   | Easy / Medium / Hard |
-| Topic folder | e.g. `dsa/arrays/` |
+## Version
 
----
+<!-- major, minor, patch or none, and the reason. See docs/RELEASING.md. -->
 
-## Documentation checklist
+## How it was checked
 
-- [ ] Problem statement is clearly written
-- [ ] 2–3 test cases included with input and expected output
-- [ ] Plain English explanation added (what the problem is actually asking)
-- [ ] Pseudocode or algorithm steps written
-- [ ] Dry run completed with a complex example
-- [ ] Time complexity analysed
-- [ ] Space complexity analysed
-- [ ] Brute force approach documented
-- [ ] Better approach documented (if applicable)
-- [ ] Optimal approach documented
-- [ ] Real-world analogy included
+<!-- Commands run, screens opened, tests added. -->
 
----
+## Checklist
 
-## Folder and file structure
-
-- [ ] Folder name is `lowercase-kebab-case`
-- [ ] `README.md` follows the problem template (`templates/problem-template.md`)
-- [ ] Solution file is present (e.g. `solution.py`, `solution.js`)
-- [ ] Placed in the correct topic folder
-
----
-
-## Notes for reviewer
-
-<!-- Anything the reviewer should know — edge cases, alternate approaches considered, open questions -->
+- [ ] `npm run check` passes
+- [ ] Version and `CHANGELOG.md` updated, or not needed
+- [ ] README, `docs/FEATURES.md`, roadmap and screenshots match the change
+- [ ] No personal data, only made-up examples
+- [ ] Notes and text are in my own words

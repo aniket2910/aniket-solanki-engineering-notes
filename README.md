@@ -149,7 +149,7 @@ Each application keeps its rounds, interview prep, fit against your target, and 
 |---|---|
 | ![Targets](docs/screenshots/track-targets.png) | ![Insights](docs/screenshots/track-insights.png) |
 | **Targets:** the role, pay floor and ideal, locations and must-haves for the year. Every application is checked against them. | **Insights:** how far applications got, how they ended, offers side by side, and a weekly read. |
-| ![The career journal](docs/screenshots/track-journal.png) | ![The resume builder](docs/screenshots/track-resume.png) |
+| ![The career journal](docs/screenshots/track-journal.png) | ![The resume editor](docs/screenshots/track-resume.png) |
 | **Me → Experience:** your roles and each year's wins as situation, action, result and the number. | **Me → Resume:** write, arrange and lay out each resume beside the exact page, then download the PDF. |
 
 ![Settings: storage, backups, AI provider](docs/screenshots/settings.png)
@@ -206,7 +206,7 @@ The ordered list, with what is done and what is next: [ROADMAP.md](ROADMAP.md).
 
 ## For contributors
 
-What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+What changed in each version, from the first one: [CHANGELOG.md](CHANGELOG.md). How a change becomes a version: [docs/RELEASING.md](docs/RELEASING.md).
 
 How it was built, phase by phase: [APP_PLAN.md](APP_PLAN.md) for the app and [DESKTOP_PLAN.md](DESKTOP_PLAN.md) for the desktop shell.
 
@@ -225,6 +225,8 @@ src/
   features/system-design/  docs reader, interactive widgets, reference and practice canvas, playbook, drill
   features/search/  the ⌘K palette across every topic
   features/tracker/ the tracker: model/ (types, fit, status, edits: pure functions), store/, ui/
+  features/me/      your profile, experience, skills, answers and card
+  features/resume/  the resume editor: model/, draw/ (one layout for the preview and the PDF), ui/
   features/ai/      AI settings and the hooks every AI button uses
   features/voice/   browser speech recognition and the hold-to-talk mic
   pages/            thin route components
@@ -233,7 +235,7 @@ server/             the tracker API (a Vite plugin in dev, app.ts + main.ts in p
 desktop/            the Electron app: main process, menu, preload, paths and PATH helpers, icon, esbuild and electron-builder config
 scripts/            check-source.mjs (120-line and no-inline-style rules), check-content.ts, check-tracker.ts, seed-demo.ts
   screenshots/      npm run screenshots: the README images, captured from the real app in headless Chrome
-docs/               FEATURES.md (every feature in detail) and screenshots/
+docs/               FEATURES.md (every feature in detail), RELEASING.md (the release checklist) and screenshots/
 ```
 
 House rules: no file in `src/` over 120 lines, no inline styles, every colour and radius comes from the design tokens, hooks own behaviour and components render.

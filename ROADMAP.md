@@ -20,7 +20,7 @@ Engineering Notes is being built in the open, one piece at a time. This page say
 | Read: question banks for JavaScript, React, Node.js, design patterns (317 questions by level) | Done |
 | ⌘K search across every note | Done |
 | Track: targets, applications, rounds, offers, insights, calendar | Done |
-| Track: career journal, story bank, resume builder | Done |
+| Me: profile, experience, skills, answers, card, and the resume editor with PDF | Done |
 | Storage: a local JSON file, or Postgres; export and import backups | Done |
 | Web app from source (`npm run dev`) | Done |
 | Desktop app from source on macOS (`npm run desktop`) | Done |
@@ -73,4 +73,4 @@ The notes in `content/` are the default set. Everyone should be able to trim it 
 
 ## How to follow along or help
 
-Each step lands as its own pull request, with the README and this page updated in the same change. Spotted a mistake in a note, or have a better answer? Open a pull request using the template in `.github/`. Want a topic or a feature? Open an issue and say what you would use it for.
+Each step lands as its own pull request, with a version, a changelog entry, and the README and this page updated in the same change ([how](docs/RELEASING.md)). Spotted a mistake in a note, or have a better answer? Open a pull request using the template in `.github/`. Want a topic or a feature? Open an issue and say what you would use it for.

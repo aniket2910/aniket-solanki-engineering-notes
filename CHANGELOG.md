@@ -4,6 +4,10 @@ Every notable change to this project. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
+One editor for the whole resume, with a PDF that matches the preview.
+
 ### Added
 
 - **Resume editor**: one place for everything on a resume, beside the exact page. Add, rename, reorder, hide or delete any section (experience, projects, skills, achievements, education, certifications or your own), with entries, dates, bullets and links whose text and address you set.
@@ -58,5 +62,15 @@ The first release.
 - **Daily database backups**: `npm run db` also runs a small job that saves the whole database to a dated folder outside the repo and refreshes today's copy every hour. `npm run db:restore -- <date>` goes back to any day, after saving the current data. The database starts again by itself after Docker restarts.
 - The cloud and messaging banks give the **full form of a short form where you meet it**, in each answer, so there's no separate glossary to look up.
 
-[Unreleased]: ../../compare/v1.0.0...HEAD
+## Before 1.0.0
+
+These stages had no version numbers. The dates come from the commit history.
+
+- **December 2026:** the web and desktop apps with the job tracker, then the Me section and Job Scout.
+- **November 2026:** the notes became an app for revision, starting with the DSA sheet (Arrays, then Linked List).
+- **September 2026:** notes on React, JavaScript, AI engineering, research papers and storytelling, and a React practice playground.
+- **May to July 2026:** the start, as a repository of DSA notes and solved problems.
+
+[Unreleased]: ../../compare/v1.1.0...HEAD
+[1.1.0]: ../../compare/v1.0.0...v1.1.0
 [1.0.0]: ../../releases/tag/v1.0.0

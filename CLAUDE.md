@@ -32,6 +32,14 @@ The owner's name and GitHub username already in the README, licence and repo add
 5. If it is unclear whether something is personal, leave it out and ask.
 6. Commit with the GitHub noreply email, never a personal address.
 
+## When asked to commit or open a pull request
+
+Follow [docs/RELEASING.md](docs/RELEASING.md) from top to bottom without being asked: pick the version, then update the changelog, the documents and the screenshots, run the checks, and open the pull request. Say which version was picked and why.
+
+While a change is still being worked on, only make the change. Do not bump the version or write release notes until the owner asks to commit or open a pull request.
+
+Tags, GitHub Releases and merges are public steps. Do them only when the owner says to merge or release.
+
 ## Branches
 
 - Work on a new branch and open a pull request into `main`. Do not commit straight to `main`.

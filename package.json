@@ -2,7 +2,7 @@
   "name": "engineering-notes",
   "productName": "Engineering Notes",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "main": "desktop/out/main.mjs",
   "description": "Interview notes to read and a private tracker for your job search and career journey, in one app you run locally.",
