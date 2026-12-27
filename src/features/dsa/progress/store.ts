@@ -46,3 +46,6 @@ export const getProgress = doc.get;
 export const change = (fn: (s: ProgressState) => ProgressState) => doc.update(fn);
 
 export const useProgress = (): ProgressState => doc.use();
+
+/** Whether the saved progress has loaded yet. */
+export const useProgressStatus = doc.useStatus;

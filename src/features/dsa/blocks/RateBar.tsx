@@ -1,14 +1,7 @@
 import { rate } from '../progress/actions';
+import { LEVELS } from '../progress/levels';
 import { useProgress } from '../progress/store';
-import type { Rating } from '../progress/types';
 import { cx } from '../../../shared/lib/cx';
-
-const OPTIONS: { r: Rating; label: string; note: string }[] = [
-  { r: 'again', label: 'Forgot', note: 'tomorrow' },
-  { r: 'shaky', label: 'Shaky', note: 'soon' },
-  { r: 'good', label: 'Got it', note: 'in a few days' },
-  { r: 'easy', label: 'Easy', note: 'much later' },
-];
 
 /** "How well did you know it?" schedules the next revision of this page. */
 export function RateBar({ id }: { id: string }) {
@@ -22,7 +15,7 @@ export function RateBar({ id }: { id: string }) {
         </p>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {OPTIONS.map((o) => (
+        {LEVELS.map((o) => (
           <button
             key={o.r}
             type="button"
@@ -33,7 +26,7 @@ export function RateBar({ id }: { id: string }) {
             )}
           >
             <span className="text-sm font-medium text-ink">{o.label}</span>
-            <span className="text-xs text-ink-4">{o.note}</span>
+            <span className="text-xs text-ink-4">{o.means} · {o.next}</span>
           </button>
         ))}
       </div>
