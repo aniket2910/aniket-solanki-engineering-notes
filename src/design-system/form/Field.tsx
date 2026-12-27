@@ -3,6 +3,8 @@ import { cx } from '../../shared/lib/cx';
 import { sized, type Sizing } from './control';
 
 export { CONTROL } from './control';
+export { DateInput } from './DateInput';
+export { TimeInput } from './TimeInput';
 export { Select, type SelectOption } from './Select';
 
 type FieldProps = { label: string; hint?: string; className?: string; children: ReactNode };
