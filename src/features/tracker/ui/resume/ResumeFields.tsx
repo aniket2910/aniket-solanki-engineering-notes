@@ -1,5 +1,5 @@
 import { FormSection } from '../../../../design-system/Drawer';
-import { Field, Select, TextArea, TextInput } from '../../../../design-system/form/Field';
+import { DateInput, Field, Select, TextArea, TextInput } from '../../../../design-system/form/Field';
 import type { ResumeVersion, Target } from '../../model/types';
 
 type Props = { value: ResumeVersion; targets: Target[]; taken: boolean; onChange: (patch: Partial<ResumeVersion>) => void };
@@ -14,7 +14,7 @@ export function ResumeFields({ value: r, targets, taken, onChange }: Props) {
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Made on">
-          <TextInput type="date" value={r.createdOn} onChange={(e) => onChange({ createdOn: e.target.value })} />
+          <DateInput value={r.createdOn} onChange={(on) => on && onChange({ createdOn: on })} />
         </Field>
         <Field label="Written for">
           <Select value={r.targetId ?? ''} options={targetOptions} onChange={(v) => onChange({ targetId: v || undefined })} />

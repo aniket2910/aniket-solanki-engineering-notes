@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../../../design-system/Button';
-import { Field, NumberInput, Select, TextArea, TextInput } from '../../../../design-system/form/Field';
+import { DateInput, Field, NumberInput, Select, TextArea } from '../../../../design-system/form/Field';
 import { DECISION, offerTotal, type Decision, type Offer } from '../../model/offer';
 import { CURRENCIES, money } from '../options';
 
@@ -40,13 +40,13 @@ export function OfferForm({ offer, onSave, onCancel }: { offer: Offer; onSave: (
           <Select value={o.decision} options={DECISIONS} onChange={(d) => set({ decision: d as Decision })} />
         </Field>
         <Field label="Received">
-          <TextInput type="date" value={o.receivedOn ?? ''} onChange={(e) => set({ receivedOn: e.target.value || undefined })} />
+          <DateInput optional value={o.receivedOn} onChange={(receivedOn) => set({ receivedOn })} />
         </Field>
         <Field label="Reply by">
-          <TextInput type="date" value={o.deadline ?? ''} onChange={(e) => set({ deadline: e.target.value || undefined })} />
+          <DateInput optional value={o.deadline} onChange={(deadline) => set({ deadline })} />
         </Field>
         <Field label="Joining on" className="col-span-2">
-          <TextInput type="date" value={o.joinOn ?? ''} onChange={(e) => set({ joinOn: e.target.value || undefined })} />
+          <DateInput optional value={o.joinOn} onChange={(joinOn) => set({ joinOn })} />
         </Field>
       </div>
       <Field label="Notes">

@@ -1,5 +1,5 @@
 import { FormSection } from '../../../../design-system/Drawer';
-import { Field, Select, TextArea, TextInput } from '../../../../design-system/form/Field';
+import { DateInput, Field, Select, TextArea, TextInput } from '../../../../design-system/form/Field';
 import type { Application, Target } from '../../model/types';
 import { appYear } from '../../model/years';
 import { useTracker } from '../../store/useTracker';
@@ -47,7 +47,7 @@ export function OpeningFields({ value: a, targets, onChange }: Props) {
             <Select value={a.status} options={STATUS_OPTIONS} onChange={(v) => onChange({ status: v as Application['status'] })} />
           </Field>
           <Field label="Applied on" hint="Files it under that year">
-            <TextInput type="date" value={a.appliedOn ?? ''} onChange={(e) => onChange({ appliedOn: e.target.value || undefined })} />
+            <DateInput optional value={a.appliedOn} onChange={(appliedOn) => onChange({ appliedOn })} />
           </Field>
           {a.status === 'rejected-after-interview' && (
             <Field label="Ended at round" className="sm:col-span-2">
@@ -58,7 +58,7 @@ export function OpeningFields({ value: a, targets, onChange }: Props) {
             <TextInput value={a.nextAction} onChange={(e) => onChange({ nextAction: e.target.value })} placeholder="Follow up with the recruiter" />
           </Field>
           <Field label="By">
-            <TextInput type="date" value={a.nextActionOn ?? ''} onChange={(e) => onChange({ nextActionOn: e.target.value || undefined })} />
+            <DateInput optional value={a.nextActionOn} onChange={(nextActionOn) => onChange({ nextActionOn })} />
           </Field>
         </div>
       </FormSection>
