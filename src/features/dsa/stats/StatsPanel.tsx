@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { allItems, dsaPath, pageId } from '../data';
 import { isDue } from '../progress/actions';
+import { useActiveLog } from '../../activity/useDays';
 import { streaks } from '../progress/dates';
 import { useProgress } from '../progress/store';
 import { BackupButtons } from './BackupButtons';
@@ -18,7 +19,7 @@ function Stat({ value, label }: { value: number | string; label: string }) {
 /** Streak, what is due, and a year of activity. */
 export function StatsPanel() {
   const progress = useProgress();
-  const { current, longest } = streaks(progress.days);
+  const { current, longest } = streaks(useActiveLog());
   const items = Object.entries(progress.items).filter(([id]) => id.startsWith('dsa:')); // the study plan rates every subject
   const due = allItems.filter((i) => isDue(progress.items[pageId.problem(i.slug)]));
   return (
