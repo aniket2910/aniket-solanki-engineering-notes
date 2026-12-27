@@ -1,6 +1,6 @@
 import { MotionConfig } from 'motion/react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
-import { meRoutes, page, readRoutes, trackRoutes } from './routes';
+import { meRoutes, page, planRoutes, readRoutes, trackRoutes } from './routes';
 import { Shell } from './Shell';
 
 const HomePage = page(() => import('../pages/HomePage'));
@@ -18,6 +18,7 @@ export function App() {
             <Route index element={<HomePage />} />
             <Route path="read" element={<ReadPage />} />
             {readRoutes}
+            {planRoutes}
             {trackRoutes}
             {meRoutes}
             <Route path="settings" element={<SettingsPage />} />

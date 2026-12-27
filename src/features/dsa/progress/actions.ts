@@ -1,5 +1,5 @@
 // Every write to revision progress. A rating schedules the next revision (a small spaced-repetition
-// loop): "Forgot" comes back tomorrow, "Got it" in a few days, "Easy" much later, and repeats stretch the gap.
+// loop): "Blank" comes back tomorrow, "Got this" in a few days, "Can teach it" much later, and repeats stretch the gap.
 
 import { addDays, today } from './dates';
 import { change, getProgress, parseProgress } from './store';
