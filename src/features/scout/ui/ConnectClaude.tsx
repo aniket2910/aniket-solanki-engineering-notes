@@ -28,7 +28,7 @@ export function ConnectClaude() {
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-l border border-line bg-surface p-6 shadow-s">
+    <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-6 shadow-s">
       <h2 className="text-lg font-semibold text-ink">Claude is not connected yet</h2>
       <p className="max-w-2xl text-sm text-ink-3">
         With Claude, Job Scout also searches the rest of the web and looks up pay, ratings and stability for each job. It uses the Claude Code login on

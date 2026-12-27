@@ -34,7 +34,7 @@ export function Onboarding() {
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease } }} className="flex flex-col gap-10">
       <ul className="grid gap-4 sm:grid-cols-3">
         {HALVES.map((h) => (
-          <li key={h.title} className="flex flex-col gap-3 rounded-l border border-line bg-surface p-6 shadow-s">
+          <li key={h.title} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-6 shadow-s">
             <span className="grid size-10 place-items-center rounded-m bg-accent-soft text-accent">
               <Icon name={h.icon} size={20} />
             </span>
@@ -44,7 +44,7 @@ export function Onboarding() {
         ))}
       </ul>
       <form
-        className="flex flex-col gap-5 rounded-l border border-line bg-surface p-6 shadow-s sm:p-8"
+        className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 shadow-s sm:p-8"
         onSubmit={(e) => {
           e.preventDefault();
           start(true);

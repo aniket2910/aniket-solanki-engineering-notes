@@ -25,7 +25,7 @@ const when = (iso: string) => {
 export function RunPanel({ run, running, error, last, web, daily, onStart, onStop }: Props) {
   const failed = !running && run ? run.lanes.filter((l) => l.state === 'failed') : [];
   return (
-    <section aria-label="Run Job Scout" className="flex flex-col gap-4 rounded-l border border-line bg-surface p-6 shadow-s">
+    <section aria-label="Run Job Scout" className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-6 shadow-s">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold text-ink">

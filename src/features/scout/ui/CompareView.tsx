@@ -21,7 +21,7 @@ export function CompareView({ jobs, on, onRemove, onBack }: Props) {
           Back to the list
         </Button>
       </div>
-      <div className="overflow-x-auto rounded-l border border-line bg-surface shadow-s">
+      <div className="overflow-x-auto rounded-lg border border-line bg-surface shadow-s">
         <table className="w-full min-w-2xl table-fixed border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-line align-top">

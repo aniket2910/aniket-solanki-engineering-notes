@@ -29,7 +29,7 @@ export function EndingChooser({ app, onPick }: { app: Application; onPick: (s: S
         aria-label={`How did ${app.company} end?`}
         initial={{ opacity: 0, y: 8, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.2, ease } }}
-        className="flex w-full max-w-sm flex-col gap-4 rounded-l bg-surface p-6 shadow-island"
+        className="flex w-full max-w-sm flex-col gap-4 rounded-lg bg-surface p-6 shadow-island"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div>

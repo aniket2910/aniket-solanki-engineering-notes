@@ -20,7 +20,7 @@ export function DebriefChat({ app }: { app: Application }) {
   const said = d.draft.questions.length > 0 || !!d.draft.feedback || !!d.draft.reflection || !!d.draft.minutes;
 
   return (
-    <section aria-label="Round debrief" className="flex flex-col gap-3 rounded-l border border-accent/30 bg-surface p-4">
+    <section aria-label="Round debrief" className="flex flex-col gap-3 rounded-lg border border-accent/30 bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
         <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
           <Icon name="spark" size={15} className="text-accent" />

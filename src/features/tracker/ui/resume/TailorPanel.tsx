@@ -31,7 +31,7 @@ export function TailorPanel({ accs, profile }: { accs: Accomplishment[]; profile
   };
 
   return (
-    <section aria-label="Tailor to a job" className="flex flex-col gap-3 rounded-l border border-line bg-surface p-4 shadow-s">
+    <section aria-label="Tailor to a job" className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-s">
       <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
         <Icon name="spark" size={15} className="text-accent" />
         Tailor to a job

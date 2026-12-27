@@ -27,7 +27,7 @@ export function TargetCard({ target: t, apps, onEdit, onRemove }: Props) {
   const counts = FITS.map((f) => ({ ...f, n: mine.filter((a) => assessFit(t, a).fit === f.fit).length }));
   const pay = range(t.salaryMin, t.salaryIdeal, t.currency);
   return (
-    <article className="flex h-full flex-col gap-5 rounded-l border border-line bg-surface p-6 shadow-s">
+    <article className="flex h-full flex-col gap-5 rounded-lg border border-line bg-surface p-6 shadow-s">
       <header className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-lg font-semibold text-ink">{t.title}</h3>

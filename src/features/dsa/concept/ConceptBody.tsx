@@ -33,7 +33,7 @@ export function ConceptBody({ c, revise }: { c: ConceptNote; revise: boolean }) 
           <RevealQA key={q.q} item={q} forceOpen={revise} />
         ))}
       </NoteSection>
-      <section className="rounded-l bg-accent-soft p-6">
+      <section className="rounded-lg bg-accent-soft p-6">
         <h3 className="mb-3 font-semibold text-ink">Last look before the interview</h3>
         <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-ink-2 marker:text-accent">
           {c.recap.map((r) => (

@@ -26,7 +26,7 @@ export function TestResults({ reply }: { reply: RunReply }) {
             <Field label="Input" value={r.input} />
             <Field label="Expected" value={r.expected} />
             <Field label="Got" value={r.error ?? r.got} />
-            {r.logs.length > 0 && <pre className="mt-1 rounded-s bg-fill p-2 whitespace-pre-wrap">{r.logs.join('\n')}</pre>}
+            {r.logs.length > 0 && <pre className="mt-1 rounded-sm bg-fill p-2 whitespace-pre-wrap">{r.logs.join('\n')}</pre>}
           </div>
         </motion.details>
       ))}

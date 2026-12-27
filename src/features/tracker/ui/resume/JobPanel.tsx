@@ -7,7 +7,7 @@ type Props = { job: ResumeJob; skills: string[]; onPick: () => void; onClear: ()
 /** The Job Scout opening this resume is for. The bullets below are ranked by its skills, with or without AI. */
 export function JobPanel({ job, skills, onPick, onClear }: Props) {
   return (
-    <section aria-label="Resume for a job" className="flex flex-col gap-3 rounded-l border border-accent bg-accent-soft p-4">
+    <section aria-label="Resume for a job" className="flex flex-col gap-3 rounded-lg border border-accent bg-accent-soft p-4">
       <div className="flex flex-col gap-1 text-sm">
         <h3 className="font-semibold text-ink">
           Resume for {job.role} at {job.company}

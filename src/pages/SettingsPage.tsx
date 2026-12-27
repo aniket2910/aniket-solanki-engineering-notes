@@ -28,7 +28,7 @@ export default function SettingsPage() {
   return (
     <Page>
       <PageHeader eyebrow="Settings" title="Make it yours." />
-      <div className="rounded-l border border-line bg-surface px-6">
+      <div className="rounded-lg border border-line bg-surface px-6">
         <Row title="Appearance" blurb="Follows your system until you pick one.">
           <Segmented id="theme" label="Theme" value={theme} options={THEMES} onChange={setTheme} />
         </Row>
@@ -36,7 +36,7 @@ export default function SettingsPage() {
           <StorageSettings />
         </Row>
       </div>
-      <div className="mt-8 flex flex-col gap-5 rounded-l border border-line bg-surface p-6">
+      <div className="mt-8 flex flex-col gap-5 rounded-lg border border-line bg-surface p-6">
         <div className="max-w-xl">
           <p className="font-medium text-ink">AI</p>
           <p className="text-sm text-ink-3">
@@ -45,7 +45,7 @@ export default function SettingsPage() {
         </div>
         <AiSettings />
       </div>
-      <div className="mt-8 flex flex-col gap-5 rounded-l border border-line bg-surface p-6">
+      <div className="mt-8 flex flex-col gap-5 rounded-lg border border-line bg-surface p-6">
         <div className="max-w-xl">
           <p className="font-medium text-ink">Local memory</p>
           <p className="text-sm text-ink-3">

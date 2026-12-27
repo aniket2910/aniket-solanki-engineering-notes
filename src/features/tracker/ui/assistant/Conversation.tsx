@@ -17,7 +17,7 @@ export function Conversation({ turns }: { turns: Turn[] }) {
             key={start + i}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0, transition: { duration: 0.22, ease } }}
-            className={cx('max-w-[85%] rounded-l px-3.5 py-2 text-sm', t.who === 'you' ? 'self-end bg-accent-soft text-ink' : 'self-start bg-fill text-ink-2')}
+            className={cx('max-w-[85%] rounded-lg px-3.5 py-2 text-sm', t.who === 'you' ? 'self-end bg-accent-soft text-ink' : 'self-start bg-fill text-ink-2')}
           >
             {t.text}
           </motion.li>

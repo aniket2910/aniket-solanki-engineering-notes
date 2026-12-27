@@ -11,7 +11,7 @@ const GRID = 'grid items-center gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[1.6fr_1f
 /** The same applications as rows: easier to scan when you have filtered to one kind. */
 export function ApplicationList({ rows }: { rows: Row[] }) {
   return (
-    <div className="overflow-hidden rounded-l border border-line bg-surface">
+    <div className="overflow-hidden rounded-lg border border-line bg-surface">
       <div className={`${GRID} hidden border-b border-line text-xs font-medium text-ink-4 sm:grid`}>
         <span>Company</span>
         <span>Target</span>

@@ -19,7 +19,7 @@ export function PickedList({ data, onOpen }: { data: TrackerData; onOpen: () => 
   };
 
   return (
-    <aside className="flex h-fit flex-col gap-3 rounded-l border border-line bg-surface p-5 shadow-s lg:sticky lg:top-20">
+    <aside className="flex h-fit flex-col gap-3 rounded-lg border border-line bg-surface p-5 shadow-s lg:sticky lg:top-20">
       <div className="flex flex-col gap-0.5">
         <h3 className="text-sm font-semibold text-ink">
           {chosen.length} bullet{chosen.length === 1 ? '' : 's'}, in resume order
