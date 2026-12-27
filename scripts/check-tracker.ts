@@ -24,6 +24,8 @@ import './tracker/scoutBoards.test.ts';
 import './tracker/scoutDaily.test.ts';
 import './tracker/scoutDecide.test.ts';
 import './tracker/scoutSites.test.ts';
+import './plan/plan.test.ts';
+import './plan/focus.test.ts';
 
 let failed = 0;
 for (const [name, fn] of tests) {
