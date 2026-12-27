@@ -1,8 +1,34 @@
 # Changelog
 
-Every notable change to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html): a major version for a rewrite or a change that needs you to move your data, a minor version for new features, a patch for fixes.
+Every notable change to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html): a major version for a rewrite, a change that needs you to move your data, or a release that changes what the app is for, a minor version for new features, a patch for fixes.
 
 ## [Unreleased]
+
+## [2.0.0] - 2026-12-27
+
+From notes and a tracker to a daily plan and a picture of your whole career. Nothing to move: your data from 1.1.0 works as it is.
+
+### Added
+
+- **Your journey**, now the main page: one line that rises and falls each day, from your education, roles, wins, study days and coding accounts. Zoom from ten years to two weeks, and press a day to see what you did.
+- **Coding accounts:** connect GitHub, LeetCode, GitLab or Codeforces with a username. Contributions and solved problems join your line and your streak, with your topics and projects.
+- **Medals** for ownership, leadership, mentorship, communication and accountability, earned with proof from your own entries. Entries can now have a month.
+- **Plan:** what to revise each day, from your hours, your level in each topic and your next interview, in sessions with a timer. **Interview mode** changes the mix before a round.
+- **Timed DSA tests:** contests, a weekly test and a unit test, with a review of where you got stuck.
+- **Low-level design:** 29 questions in four sections. The code in the designs is run by the checks.
+- **Undo and redo** on Track, Me and Settings, with ⌘Z and ⇧⌘Z (Ctrl on other systems) or the arrows beside the save status and in the resume editor. After a delete or a move on the board, a message offers **Undo**. It covers the last 100 changes and lasts until the app is reloaded. In a text field, ⌘Z still undoes your typing.
+- A page that fails now shows a message and a way back, with the menu still there.
+
+### Changed
+
+- Dates, times, minutes and sliders use the app's own controls instead of the browser's.
+- Revision ratings have clearer names: Blank, Rusty, Got this and Can teach it. Your old ratings are kept.
+- The streak on the DSA page counts every kind of work, not only DSA.
+
+### Fixed
+
+- Comparing jobs in Job Scout could show a blank page in recent versions of Chrome.
+- Cards and fields have their intended round corners again.
 
 ## [1.1.0] - 2026-12-26
 
@@ -71,6 +97,7 @@ These stages had no version numbers. The dates come from the commit history.
 - **September 2026:** notes on React, JavaScript, AI engineering, research papers and storytelling, and a React practice playground.
 - **May to July 2026:** the start, as a repository of DSA notes and solved problems.
 
-[Unreleased]: ../../compare/v1.1.0...HEAD
+[Unreleased]: ../../compare/v2.0.0...HEAD
+[2.0.0]: ../../compare/v1.1.0...v2.0.0
 [1.1.0]: ../../compare/v1.0.0...v1.1.0
 [1.0.0]: ../../releases/tag/v1.0.0
