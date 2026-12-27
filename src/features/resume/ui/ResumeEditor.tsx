@@ -8,7 +8,9 @@ import { saveResumePage } from '../../tracker/model/journal';
 import { fileName, isAchievement } from '../../tracker/model/lanes';
 import { bulletOf } from '../../tracker/model/resume';
 import type { TrackerData } from '../../tracker/model/types';
+import { useRestored } from '../../tracker/store/undo';
 import { apply } from '../../tracker/store/useTracker';
+import { UndoButtons } from '../../tracker/ui/layout/UndoButtons';
 import { fillOnePage } from '../draw/fit';
 import { resumePdf } from '../draw/toPdf';
 import { awardLine } from '../model/fromMe';
@@ -19,15 +21,16 @@ import { LayoutPanel } from './LayoutPanel';
 import { PagePreview } from './PagePreview';
 import { useDrawn } from './useDrawn';
 
-type Props = { id: string; name: string; initial: ResumePage; data: TrackerData; onBack: () => void };
+type Props = { id: string; name: string; initial: ResumePage; data: TrackerData; restores: number; onBack: () => void };
 
 /** The one place to write, arrange and lay out a resume, beside the exact page. Saves as you type. */
-export function ResumeEditor({ id, name, initial, data, onBack }: Props) {
+export function ResumeEditor({ id, name, initial, data, restores, onBack }: Props) {
   const [page, setPage] = useState(initial);
   const [tab, setTab] = useState<'content' | 'layout'>('content');
   const [note, setNote] = useState('');
   const { drawn, font, failed } = useDrawn(page);
-  useAutosave(page, (p) => apply(saveResumePage(id, p)));
+  useRestored(restores, () => setPage(initial));
+  useAutosave(page, (p) => apply(saveResumePage(id, p)), restores);
   const saved = useMemo(
     () => ({ work: data.accomplishments.filter((a) => !isAchievement(a.kind)).map(bulletOf), lines: [...data.accomplishments.filter((a) => isAchievement(a.kind)).map(awardLine), ...data.profile.skills, ...data.profile.education] }),
     [data.accomplishments, data.profile],
@@ -58,6 +61,7 @@ export function ResumeEditor({ id, name, initial, data, onBack }: Props) {
         <span role="status" className="text-xs text-ink-3">
           {note || (drawn && `${drawn.pages.length} ${drawn.pages.length === 1 ? 'page' : 'pages'}, last page ${Math.round(drawn.used * 100)}% full`)}
         </span>
+        <UndoButtons />
         <Button small onClick={fill} disabled={!font}>
           Fill one page
         </Button>

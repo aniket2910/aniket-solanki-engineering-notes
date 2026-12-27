@@ -9,6 +9,7 @@ import { nextLabel, toGroups, toLines, type SkillGroup } from '../../features/me
 import { saveProfile } from '../../features/tracker/model/journal';
 import { newId } from '../../features/tracker/model/empty';
 import { apply, getTracker, useTracker } from '../../features/tracker/store/useTracker';
+import { useRestored } from '../../features/tracker/store/undo';
 import { useAutosave } from '../../shared/lib/useAutosave';
 
 type Row = SkillGroup & { id: string };
@@ -19,12 +20,14 @@ const withIds = (groups: SkillGroup[]): Row[] => groups.map((g) => ({ ...g, id: 
  * Drag a group to reorder it; each resume can still pick and order its own groups. Saves as you go.
  */
 export default function SkillsView() {
-  const { data } = useTracker();
-  const [rows, setRows] = useState<Row[]>(() => withIds(toGroups(data.profile.skills)));
+  const { data, restores } = useTracker();
+  const stored = () => withIds(toGroups(data.profile.skills));
+  const [rows, setRows] = useState<Row[]>(stored);
+  useRestored(restores, () => setRows(stored()));
   useAutosave(toLines(rows), (skills) => {
     const d = getTracker().data;
     if (JSON.stringify(d.profile.skills) !== JSON.stringify(skills)) apply(saveProfile({ ...d.profile, skills }));
-  });
+  }, restores);
   const set = (id: string, patch: Partial<SkillGroup>) => setRows(rows.map((g) => (g.id === id ? { ...g, ...patch } : g)));
   const of = (id: string) => rows.find((g) => g.id === id)!;
 
