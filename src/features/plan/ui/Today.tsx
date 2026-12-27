@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Icon } from '../../../design-system/Icon';
 import { Meter } from '../../../design-system/Meter';
 import { streaks } from '../../dsa/progress/dates';
-import { useProgress } from '../../dsa/progress/store';
+import { useActiveLog } from '../../activity/useDays';
 import { hours } from '../model/clock';
 import { pace } from '../model/pace';
 import { TRACK_LABEL, trackMinutes, trackOrder } from '../model/shares';
@@ -23,7 +23,7 @@ const LINK = 'rounded-full px-3 py-1.5 text-sm font-medium no-underline hover:bg
 
 /** Today's plan: what to do, how much is left, and one button to begin. */
 export function Today({ p, settings, day }: { p: Planner; settings: PlanSettings; day: DayPlan }) {
-  const { current } = streaks(useProgress().days);
+  const { current } = streaks(useActiveLog());
   const done = doneItems(day, p.progress);
   const minutes = trackMinutes(settings.study, p.groups, p.focus?.kind);
   const order = trackOrder(minutes, p.focus?.kind);
