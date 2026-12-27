@@ -77,6 +77,8 @@ export const trackRoutes = (
 const PlanPage = page(() => import('../pages/plan/PlanPage'));
 const LevelsPage = page(() => import('../pages/plan/LevelsPage'));
 const PlanSetupPage = page(() => import('../pages/plan/SetupPage'));
+const TestPage = page(() => import('../pages/plan/TestPage'));
+const TestsPage = page(() => import('../pages/plan/TestsPage'));
 const SessionPage = page(() => import('../pages/plan/SessionPage'));
 
 /** Plan: today's sessions, the level check and the settings they are built from. */
@@ -85,6 +87,8 @@ export const planRoutes = (
     <Route path="plan" element={<PlanPage />} />
     <Route path="plan/levels" element={<LevelsPage />} />
     <Route path="plan/setup" element={<PlanSetupPage />} />
+    <Route path="plan/tests" element={<TestsPage />} />
+    <Route path="plan/test/:id" element={<TestPage />} />
     <Route path="plan/session/:track" element={<SessionPage />} />
   </>
 );

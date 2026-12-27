@@ -75,6 +75,14 @@ export function clearDraft(id: string) {
   });
 }
 
+/** Code written in a timed test is kept under "test:<test>:<problem>", for the latest tests only. */
+export const testDraft = (test: string, problem: string) => `test:${test}:${problem}`;
+
+export function keepTestDrafts(tests: string[]) {
+  const stale = (id: string) => id.startsWith('test:') && !tests.includes(id.split(':')[1]);
+  change((s) => (Object.keys(s.drafts).some(stale) ? { ...s, drafts: Object.fromEntries(Object.entries(s.drafts).filter(([id]) => !stale(id))) } : s));
+}
+
 export const isDue = (p: ItemProgress | undefined, on = today()) => !!p?.dueDay && p.dueDay <= on;
 
 export const exportProgress = () => JSON.stringify(getProgress(), null, 2);
