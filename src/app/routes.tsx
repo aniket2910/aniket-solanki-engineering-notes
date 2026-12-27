@@ -95,6 +95,7 @@ export const planRoutes = (
 
 const MeLayout = page(() => import('../pages/me/MeLayout'));
 const ProfileView = page(() => import('../pages/me/ProfileView'));
+const JourneyView = page(() => import('../pages/me/JourneyView'));
 const ExperienceView = page(() => import('../pages/me/ExperienceView'));
 const SkillsView = page(() => import('../pages/me/SkillsView'));
 const AnswersView = page(() => import('../pages/me/AnswersView'));
@@ -105,6 +106,7 @@ const CardView = page(() => import('../pages/me/CardView'));
 export const meRoutes = (
   <Route path="me" element={<MeLayout />}>
     <Route index element={<ProfileView />} />
+    <Route path="journey" element={<JourneyView />} />
     <Route path="experience" element={<ExperienceView />} />
     <Route path="skills" element={<SkillsView />} />
     <Route path="answers" element={<AnswersView />} />
