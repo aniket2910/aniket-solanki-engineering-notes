@@ -18,7 +18,7 @@ export function CalendarStrip({ apps }: { apps: Application[] }) {
   const month = new Date(`${today}T00:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
   return (
-    <section aria-label="Coming up" className="flex flex-col gap-4 rounded-l border border-line bg-surface p-5 shadow-s">
+    <section aria-label="Coming up" className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 shadow-s">
       <header className="flex items-baseline justify-between">
         <h2 className="text-xs font-semibold tracking-widest text-ink-4 uppercase">Coming up</h2>
         <span className="text-xs text-ink-4">{month}</span>
@@ -28,7 +28,7 @@ export function CalendarStrip({ apps }: { apps: Application[] }) {
           <li
             key={d}
             title={busy.has(d) ? items.filter((i) => i.on === d).map((i) => `${i.app.company}: ${i.label}`).join('\n') : undefined}
-            className={cx('flex w-8 shrink-0 flex-col items-center gap-1 rounded-s py-1.5 text-xs', d === today ? 'bg-accent-soft text-accent' : d < today ? 'text-ink-4' : 'text-ink-2')}
+            className={cx('flex w-8 shrink-0 flex-col items-center gap-1 rounded-sm py-1.5 text-xs', d === today ? 'bg-accent-soft text-accent' : d < today ? 'text-ink-4' : 'text-ink-2')}
           >
             <span className="text-[10px] opacity-70">{WEEKDAY[new Date(`${d}T00:00:00`).getDay()]}</span>
             <span className="tabular-nums">{Number(d.slice(8))}</span>

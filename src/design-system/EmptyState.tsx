@@ -11,7 +11,7 @@ export function EmptyState({ icon, title, children }: Props) {
     <motion.div
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1, transition: { duration: 0.35, ease } }}
-      className="flex flex-col items-center gap-4 rounded-l border border-dashed border-line-strong px-6 py-16 text-center"
+      className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-line-strong px-6 py-16 text-center"
     >
       <span className="grid size-12 place-items-center rounded-full bg-accent-soft text-accent">
         <Icon name={icon} size={22} />

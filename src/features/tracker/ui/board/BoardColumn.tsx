@@ -42,7 +42,7 @@ export function BoardColumn({ id, label, cards, onDrop, onStep }: Props) {
         onDragLeave={onDragLeave}
         onDrop={drop}
         className={cx(
-          'flex min-h-24 flex-1 flex-col gap-2.5 rounded-l p-2 outline-2 -outline-offset-2 transition-colors duration-150',
+          'flex min-h-24 flex-1 flex-col gap-2.5 rounded-lg p-2 outline-2 -outline-offset-2 transition-colors duration-150',
           over ? 'bg-accent-soft outline-dashed outline-accent' : 'bg-fill/60 outline-transparent',
         )}
       >

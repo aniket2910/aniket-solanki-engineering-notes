@@ -74,7 +74,7 @@ export function ResumeEditor({ id, name, initial, data, onBack }: Props) {
           <Segmented id="r-tab" label="What to edit" value={tab} options={[{ value: 'content', label: 'Content' }, { value: 'layout', label: 'Layout' }]} onChange={setTab} />
           {tab === 'content' ? <ContentPanel page={page} saved={saved} onChange={patch} /> : <LayoutPanel look={page.style} onChange={(style) => patch({ style })} />}
         </div>
-        <div className="rounded-l bg-fill p-4 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+        <div className="rounded-lg bg-fill p-4 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
           {drawn ? <PagePreview drawn={drawn} look={page.style} /> : <p className="text-sm text-ink-3">{failed ? 'The preview could not load. Reload the page.' : 'Loading the preview…'}</p>}
         </div>
       </div>

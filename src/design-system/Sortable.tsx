@@ -54,7 +54,7 @@ function Row<T extends string>({ item, still, name, onMove, children }: RowProps
         e.preventDefault();
         onMove(e.key === 'ArrowUp' ? -1 : 1);
       }}
-      className="flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-s text-ink-4 transition-colors hover:bg-fill hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing"
+      className="flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-ink-4 transition-colors hover:bg-fill hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing"
     >
       <Icon name="grip" size={15} />
     </button>

@@ -36,7 +36,7 @@ export function AssistantPanel({ year }: { year: number }) {
   if (!on) return null;
 
   return (
-    <section aria-label="Assistant" className="flex flex-col gap-3 rounded-l border border-line bg-surface p-4 shadow-s sm:p-5">
+    <section aria-label="Assistant" className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-s sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
           <Icon name="spark" size={15} className="text-accent" />

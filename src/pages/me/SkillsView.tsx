@@ -38,7 +38,7 @@ export default function SkillsView() {
         {(id, handle) => {
           const g = of(id);
           return (
-            <div className="flex gap-2 rounded-l border border-line bg-surface p-3 shadow-s transition-colors hover:border-line-strong">
+            <div className="flex gap-2 rounded-lg border border-line bg-surface p-3 shadow-s transition-colors hover:border-line-strong">
               <div className="pt-1">{handle}</div>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex items-center gap-2">

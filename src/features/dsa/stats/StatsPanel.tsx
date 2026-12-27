@@ -22,7 +22,7 @@ export function StatsPanel() {
   const items = Object.entries(progress.items);
   const due = allItems.filter((i) => isDue(progress.items[pageId.problem(i.slug)]));
   return (
-    <section className="flex flex-col gap-6 rounded-l border border-line bg-surface p-6">
+    <section className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-6">
       <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
         <Stat value={current} label={`day streak · best ${longest}`} />
         <Stat value={due.length} label="due today" />

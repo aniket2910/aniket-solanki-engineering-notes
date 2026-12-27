@@ -21,7 +21,7 @@ export function JournalChat({ year }: { year: number }) {
 
   if (!j.open)
     return (
-      <button type="button" onClick={j.start} className="flex cursor-pointer items-center gap-3 rounded-l border border-dashed border-line-strong px-5 py-4 text-left text-sm text-ink-3 transition-colors hover:border-accent hover:text-ink">
+      <button type="button" onClick={j.start} className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-line-strong px-5 py-4 text-left text-sm text-ink-3 transition-colors hover:border-accent hover:text-ink">
         <Icon name="spark" size={16} className="text-accent" />
         Tell the journal what happened: a win, a promotion, a bonus, an award or a certification.
       </button>
@@ -29,7 +29,7 @@ export function JournalChat({ year }: { year: number }) {
 
   const said = !!(j.draft.title || j.draft.result);
   return (
-    <section aria-label="Journal conversation" className="flex flex-col gap-3 rounded-l border border-line bg-surface p-4 shadow-s sm:p-5">
+    <section aria-label="Journal conversation" className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-s sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
           <Icon name="spark" size={15} className="text-accent" />

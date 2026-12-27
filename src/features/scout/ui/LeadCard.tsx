@@ -22,7 +22,7 @@ export function LeadCard({ row, fresh, on, compared, canCompare, onCompare }: Pr
   const isFresh = ageOf(l) === 'fresh';
   const [open, setOpen] = useState(false);
   return (
-    <article className="flex h-full flex-col gap-4 rounded-l border border-line bg-surface p-5 shadow-s">
+    <article className="flex h-full flex-col gap-4 rounded-lg border border-line bg-surface p-5 shadow-s">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-semibold text-ink">{l.company}</h3>

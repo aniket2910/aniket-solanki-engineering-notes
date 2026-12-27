@@ -25,7 +25,7 @@ export function ResumeList({ data, onOpen, onCopy, onEdit }: Props) {
   return (
     <ul className="flex flex-col gap-3">
       {usage.map(({ resume: r, apps, interviewed }) => (
-        <li key={r.id} className="flex flex-wrap items-center gap-4 rounded-l border border-line bg-surface p-5 shadow-s">
+        <li key={r.id} className="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-surface p-5 shadow-s">
           <div className="min-w-0 flex-1">
             <h3 className="font-semibold text-ink">{r.name}</h3>
             <p className="text-xs text-ink-4">

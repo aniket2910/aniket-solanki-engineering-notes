@@ -18,7 +18,7 @@ export function LearnedPanel({ rows, focus, avoid, ignored, currency }: Props) {
   if (!ideas.length && !rules.length) return null;
 
   return (
-    <section aria-label="Learned from your choices" className="flex flex-col gap-4 rounded-l border border-line bg-surface p-6 shadow-s">
+    <section aria-label="Learned from your choices" className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-6 shadow-s">
       <h2 className="font-semibold text-ink">Learned from your choices</h2>
       {ideas.length > 0 && (
         <ul className="flex flex-col gap-3">

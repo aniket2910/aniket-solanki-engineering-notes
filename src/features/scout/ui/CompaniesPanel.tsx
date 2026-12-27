@@ -37,7 +37,7 @@ export function CompaniesPanel({ boards, removed }: Props) {
   };
 
   return (
-    <section aria-label="Companies I follow" className="flex flex-col gap-5 rounded-l border border-line bg-surface p-6 shadow-s">
+    <section aria-label="Companies I follow" className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 shadow-s">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="font-semibold text-ink">Companies I follow</h2>

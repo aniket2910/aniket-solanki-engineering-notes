@@ -15,7 +15,7 @@ const PARTS = ['situation', 'task', 'action', 'result'] as const;
 export function StoryCard({ story: s, basedOn, toldIn, onEdit, onRemove }: Props) {
   const [open, setOpen] = useState(false);
   return (
-    <li className="rounded-l border border-line bg-surface shadow-s">
+    <li className="rounded-lg border border-line bg-surface shadow-s">
       <div className="flex items-start gap-3 p-5">
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-2 text-left">
           <span className="flex items-center gap-2 font-semibold text-ink">

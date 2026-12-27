@@ -20,7 +20,7 @@ type Props = {
 /** One accomplishment: the number up front, the resume line below, and a way to turn it into a story. */
 export function AccomplishmentCard({ acc: a, role, stories, onStar, onEdit, onRemove, onStory }: Props) {
   return (
-    <article className="flex h-full flex-col gap-4 rounded-l border border-line bg-surface p-5 shadow-s">
+    <article className="flex h-full flex-col gap-4 rounded-lg border border-line bg-surface p-5 shadow-s">
       <header className="flex items-start gap-3">
         <button
           type="button"

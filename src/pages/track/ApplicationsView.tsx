@@ -54,7 +54,7 @@ export default function ApplicationsView() {
           Tell the assistant about the first one: the company, the role and where it came from. Paste the JD so it is still here when the posting is gone.
         </EmptyState>
       ) : !rows.length ? (
-        <p className="rounded-l border border-dashed border-line-strong px-6 py-12 text-center text-sm text-ink-3">Nothing matches these filters.</p>
+        <p className="rounded-lg border border-dashed border-line-strong px-6 py-12 text-center text-sm text-ink-3">Nothing matches these filters.</p>
       ) : layout === 'board' ? (
         <Board rows={rows} />
       ) : (

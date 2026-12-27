@@ -1,4 +1,4 @@
-/* Exposes the design tokens to Tailwind, so classes like bg-surface, text-ink-3 and rounded-l follow light and dark. */
+/* Exposes the design tokens to Tailwind, so classes like bg-surface, text-ink-3 and rounded-lg follow light and dark. */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -25,9 +25,9 @@
   --font-display: var(--font-display);
   --font-mono: var(--mono);
 
-  --radius-s: var(--r-s);
+  --radius-sm: var(--r-s);
   --radius-m: var(--r-m);
-  --radius-l: var(--r-l);
+  --radius-lg: var(--r-l);
 
   --shadow-s: var(--shadow-s);
   --shadow-island: var(--shadow-island);

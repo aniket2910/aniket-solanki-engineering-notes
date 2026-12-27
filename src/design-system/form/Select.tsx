@@ -78,7 +78,7 @@ export function Select({ value, options, onChange, className, compact, disabled,
                 onMouseEnter={() => lb.setActive(i)}
                 onClick={(e) => (e.preventDefault(), lb.choose(i))} // preventDefault: a wrapping <label> would reopen it
                 className={cx(
-                  'flex cursor-pointer items-center justify-between gap-3 rounded-s px-2.5 py-1.5',
+                  'flex cursor-pointer items-center justify-between gap-3 rounded-sm px-2.5 py-1.5',
                   compact ? 'text-xs' : 'text-sm',
                   i === lb.active ? 'bg-fill text-ink' : 'text-ink-2',
                   o.value === value && 'font-medium text-ink',
