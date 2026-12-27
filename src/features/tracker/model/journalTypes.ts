@@ -17,6 +17,8 @@ export interface Role {
 
 /** What kind of entry: work you did, or a promotion, bonus, award or certification you got. */
 export type WinKind = 'work' | 'promotion' | 'bonus' | 'award' | 'certification';
+/** What an entry shows about you, for the medals in your journey. */
+export type Quality = 'ownership' | 'leadership' | 'mentorship' | 'communication' | 'accountability';
 /** The resume lanes a bullet fits. */
 export type Lane = 'frontend' | 'backend' | 'fullstack' | 'cloud' | 'leadership';
 
@@ -25,6 +27,8 @@ export interface Accomplishment {
   id: string;
   kind: WinKind;
   year: number;
+  /** 1 to 12, when you remember it. */
+  month?: number;
   roleId?: string;
   title: string;
   situation: string;
@@ -37,6 +41,8 @@ export interface Accomplishment {
   /** One resume line. When empty, the builder writes one from the action and the result. */
   bullet: string;
   strongest: boolean;
+  /** Missing until you have looked at it: an empty list means it proves none of them. */
+  qualities?: Quality[];
 }
 
 /** An interview story built on an accomplishment, and the rounds where you told it. */
