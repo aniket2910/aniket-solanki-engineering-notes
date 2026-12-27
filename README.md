@@ -24,11 +24,15 @@ Take a deep breath. You’ve got this. Let's make this preparation journey a lit
 
 ## What this is
 
-**Engineering Notes is a reading room for interview prep and a private job tracker, in one app you run on your own machine.**
+**Engineering Notes is a reading room for interview prep, a daily revision plan, and a private record of your career, in one app you run on your own machine.**
+
+![The main page: a journey line that goes up and down each day, with a year of activity](docs/screenshots/home.png)
 
 ![The Read page: DSA, System Design and question banks for JavaScript, React, Node.js and design patterns](docs/screenshots/read.png)
 
-- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 165 DSA problems with a code runner, 67 System Design fundamentals with reference designs and a practice canvas, and 421 questions for JavaScript, React, Node.js, design patterns, cloud and DevOps, and messaging.
+- **Your journey:** the app opens on one line that rises and falls with your work each day, built from your roles, your wins, your study days, and GitHub, LeetCode, GitLab or Codeforces.
+- **Plan:** what to revise today, built around your hours, your level in each topic and your next interview, with timed DSA tests.
+- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 165 DSA problems with a code runner, 67 System Design fundamentals with reference designs and a practice canvas, and 450 questions for JavaScript, React, Node.js, design patterns, low-level design, cloud and DevOps, and messaging.
 - **Track:** a private tracker for your job search and career: what you are aiming for this year, every application, every interview round, offers, and a journal of your wins for the next resume. **Job Scout** finds open jobs that fit you, through your own Claude.
 
 Clone it and run it: the notes are there, and the tracker starts **empty**. Everything you add stays on your machine.
@@ -88,7 +92,45 @@ Full steps, data locations, optional Postgres and AI, and troubleshooting: [WEB_
 
 ## A tour
 
-The screenshots below are generated from the real app by `npm run screenshots`. The tracker screens use the built-in demo data, where every company is made up. Yours starts empty.
+The screenshots below are generated from the real app by `npm run screenshots`. The people, companies and accounts in them are made up. Yours starts empty.
+
+**New in version 2:** [your journey](#your-journey), [medals](#medals), [a daily plan](#plan-what-to-revise-today), [timed DSA tests](#plan-timed-dsa-tests), [low-level design](#read-low-level-design), [undo and redo](#undo-and-redo), and new date, time and number inputs.
+
+### Your journey
+
+The app opens on it. The number has two parts: **earned**, from education, roles, wins and active days, which never goes down, and **form**, from 0 to 100, which shows how active your last weeks were. So the line climbs over the years and still moves every day. Drag it, zoom from ten years to two weeks, and press a day to see what you did.
+
+![What you work on: LeetCode topics and the projects your commits went to](docs/screenshots/home-practice.png)
+
+| | |
+|---|---|
+| ![Connecting coding accounts](docs/screenshots/home-accounts.png) | ![The first visit](docs/screenshots/home-empty.png) |
+| **Coding accounts:** add a GitHub, LeetCode, GitLab or Codeforces username. Only the public profile is read, so there is no password. | **First visit:** before there is a line, the page says where to start. |
+
+### Medals
+
+Ownership, leadership, mentorship, communication and accountability, each with four levels. You earn them with entries from your own journal, and each medal shows its proof and what the next level needs.
+
+![Five medals with their level, proof and next step](docs/screenshots/journey-medals.png)
+
+### Plan: what to revise today
+
+Say when you wake up, how long you can study and what to cover. Rate yourself in each topic once, and every day gets a list: what is due again, what is weak, what is new, and what your next interview is likely to ask. What you leave goes back into the coming days.
+
+![Today's plan in interview mode, with a session for each kind of study](docs/screenshots/plan-today.png)
+
+| | |
+|---|---|
+| ![Setting up the plan](docs/screenshots/plan-setup.png) | ![The level check](docs/screenshots/plan-levels.png) |
+| **Setup:** your hours, meals, length and subjects. The timetable changes as you do. | **Level check:** Blank, Rusty, Got this or Can teach it, for each topic. |
+
+![A study session: one question at a time, with a timer](docs/screenshots/plan-session.png)
+
+### Plan: timed DSA tests
+
+A contest on Wednesdays and Fridays, a weekly test on Mondays, and a unit test at the end of the month and of your plan. Most problems come from topics you have revised, and one from the next topic. Afterwards you say where you got stuck, then see the hints and the solution.
+
+![Tests taken, cleared and missed](docs/screenshots/plan-tests.png)
 
 ### Read: DSA
 
@@ -118,12 +160,18 @@ Complexity first, then 165 problems grouped by pattern, each with the idea in on
 
 ### Read: question banks
 
-JavaScript, React, Node.js, design patterns, cloud and DevOps (AWS, Docker, Kubernetes) and messaging (Kafka, RabbitMQ, SQS), 421 questions in all, plus **Interview communication**: how to answer out loud, from the introduction and career gaps to defending resume bullets, behavioral stories, the HR call, salary negotiation and the questions to ask. Every question is tagged basic, intermediate or advanced and answered the way you would say it in the room: one line first, then a picture to think with, why it matters, and code. Hide the answers to test yourself.
+JavaScript, React, Node.js, design patterns, cloud and DevOps (AWS, Docker, Kubernetes) and messaging (Kafka, RabbitMQ, SQS), 450 questions in all with low-level design, plus **Interview communication**: how to answer out loud, from the introduction and career gaps to defending resume bullets, behavioral stories, the HR call, salary negotiation and the questions to ask. Every question is tagged basic, intermediate or advanced and answered the way you would say it in the room: one line first, then a picture to think with, why it matters, and code. Hide the answers to test yourself.
 
 | | |
 |---|---|
 | ![The JavaScript question bank](docs/screenshots/questions-subject.png) | ![React hooks questions](docs/screenshots/questions-section.png) |
 | Each subject is split into sections with their question counts. | Filter by level, hide answers, jump from the outline. |
+
+### Read: low-level design
+
+How to run the round, the building blocks, the classic problems (parking lot, elevator, splitting expenses) and product features (login, booking, notifications). Each design has its scope, working code, the trade-offs and the change the interviewer asks for next.
+
+![Low-level design: classic problems](docs/screenshots/low-level-design.png)
 
 ### Search everything
 
@@ -154,11 +202,18 @@ Each application keeps its rounds, interview prep, fit against your target, and 
 
 ![Settings: storage, backups, AI provider](docs/screenshots/settings.png)
 
+### Undo and redo
+
+⌘Z and ⇧⌘Z (Ctrl on other systems) work across Track, Me and Settings, for the last 100 changes. After a delete or a move, a message offers **Undo**.
+
+![A deleted entry, with a message that offers to undo it](docs/screenshots/undo.png)
+
 ### Me: your private profile
 
 Everything about you in one place, kept in your local database and never in the repo:
 
 - **Profile:** the resume header (name, contact, links with a display name and a URL), summaries and education.
+- **Journey:** the same line as the main page, with your medals and everything that earned points.
 - **Experience:** each year's work and wins, the roles they came from, and STAR stories.
 - **Skills:** the one place your skills live, as groups you drag into the order resumes print them. Saves as you type.
 - **Answers:** your own words for the introduction, why you left, every resume bullet with its follow-ups, behavioral, HR, salary and the questions to ask. Hide the answers and say them out loud.
@@ -198,7 +253,8 @@ The ordered list, with what is done and what is next: [ROADMAP.md](ROADMAP.md).
 
 ## Your data stays yours
 
-- Everything (tracker, DSA progress, system-design boards, AI memory) is saved in a local Postgres in Docker, on this machine only, and shared by the web and desktop apps. None of it is in the repo.
+- Everything (tracker, your plan, DSA progress, coding activity, system-design boards, AI memory) is saved in a local Postgres in Docker, on this machine only, and shared by the web and desktop apps. None of it is in the repo.
+- **Coding accounts** are read from public profiles by the server on your machine. The username goes to that site and nowhere else, and nothing is ever posted.
 - AI settings and keys go to a git-ignored `.env`.
 - `private/` is git-ignored too: keep files about you there (answers as Markdown, profile and experience as `me.json`) and load them with `npm run me:import -- private`. It backs up the database first and can be re-run safely.
 - **Daily backups:** `npm run db` also starts a small backup job. It saves the whole database to `~/engineering-notes-backups/<date>/notes.dump`, outside the repo, and refreshes today's file every hour while Docker is running. Set `BACKUP_DIR` and `TZ` in `.env` to change the folder and the time zone. To go back to a day, close the app and run `npm run db:restore -- 2026-01-31`; the current data is saved first.
@@ -224,6 +280,9 @@ src/
   features/dsa/     sheet, concept and problem pages, the editor, the test runner (Web Worker), progress
   features/system-design/  docs reader, interactive widgets, reference and practice canvas, playbook, drill
   features/search/  the ⌘K palette across every topic
+  features/plan/    the daily plan and timed tests: model/ (pure functions), ui/
+  features/journey/ the journey line, medals and streak
+  features/activity/ coding accounts: what each site shares, merged by day
   features/tracker/ the tracker: model/ (types, fit, status, edits: pure functions), store/, ui/
   features/me/      your profile, experience, skills, answers and card
   features/resume/  the resume editor: model/, draw/ (one layout for the preview and the PDF), ui/
@@ -231,10 +290,10 @@ src/
   features/voice/   browser speech recognition and the hold-to-talk mic
   pages/            thin route components
   shared/           framework-free helpers and generic hooks
-server/             the tracker API (a Vite plugin in dev, app.ts + main.ts in production), file and Postgres storage, ai/ providers and tasks
+server/             the tracker API (a Vite plugin in dev, app.ts + main.ts in production), file and Postgres storage, ai/ providers and tasks, activity/ readers for each coding site
 desktop/            the Electron app: main process, menu, preload, paths and PATH helpers, icon, esbuild and electron-builder config
-scripts/            check-source.mjs (120-line and no-inline-style rules), check-content.ts, check-tracker.ts, seed-demo.ts
-  screenshots/      npm run screenshots: the README images, captured from the real app in headless Chrome
+scripts/            check-source.mjs (120-line and no-inline-style rules), check-content.ts, check-lld.ts (runs the low-level design code), check-tracker.ts, seed-demo.ts
+  screenshots/      npm run screenshots: the README images, captured from the real app in headless Chrome, with made-up data
 docs/               FEATURES.md (every feature in detail), RELEASING.md (the release checklist) and screenshots/
 ```
 

@@ -2,6 +2,44 @@
 
 The reference for everything the app does today. For a picture of each screen, see the [README](../README.md); for setup, [WEB_SETUP.md](../WEB_SETUP.md) and [DESKTOP_SETUP.md](../DESKTOP_SETUP.md); for what is coming, [ROADMAP.md](../ROADMAP.md).
 
+## Your journey
+
+The main page, and **Me → Journey**.
+
+- **The number** is *earned* plus *form*. Earned points never go down: education 30, a new role 20, a promotion 40, an award or bonus 20, a certification 15, a piece of work 10, with 5 more for a number and 5 for a strongest entry, and 1 for each active day (at most 15 a month). Form runs from 0 to 100. A busy day lifts it, and ten quiet days in a row halve it.
+- **The line:** pick 1M, 3M, 1Y, 5Y or All, drag to move, pinch or hold ⌘/Ctrl and scroll to zoom. Press a day to see its change, the problems you solved and the commits you made.
+- **Streak:** days in a row with any work, here or on a connected site. Today never breaks it until the day is over.
+- **What you work on:** your topics and projects, from the connected sites.
+- **Medals:** ownership, leadership, mentorship, communication and accountability. The app guesses which ones an entry proves, and you confirm. Higher levels need proof from more than one year, and the top one needs a promotion, bonus or award.
+
+### Coding accounts
+
+**Coding accounts** on the journey takes a username or a profile link. Each site is read again about every three hours while the app is open.
+
+| Site | What is read |
+|---|---|
+| GitHub | The contribution calendar and public commits. Private work counts only if your profile shows it |
+| LeetCode | Every day you submitted, totals and topics. Only the last 20 solved problems have names, so the list grows from the day you connect |
+| GitLab | The last year of public activity |
+| Codeforces | Every submission, solved problem and rating |
+
+There is no sign-in. Removing an account removes everything read from it. LeetCode has no official public interface, so it may stop working one day; what was already read stays.
+
+## The plan
+
+- **Setup:** the start day, 7 days or more, when you wake up and sleep, meals, free time, job applications, study time and subjects. The timetable and the finish date change as you move the sliders.
+- **Level check:** rate each topic Blank, Rusty, Got this or Can teach it. After three ratings inside a topic, your results replace your guess.
+- **Today:** four sessions, DSA, Concepts, System design and Speaking. Each item says why it is there: due again, missed, new, weak, likely, or reported by candidates.
+- **Interview mode:** a round dated in Track, or one added on the plan, changes the mix for the days before it. Questions reported for that company come first.
+- **Sessions** show one item at a time with a timer. Say the answer, check it, rate it, and the rating sets when it returns.
+- **Timed tests:** contests (Wednesday and Friday), a weekly test (Monday) and a unit test (month end and the last day). A missed test can be taken the next day. The size follows your DSA time. In the review you pick where you got stuck before any hint appears, and missed topics come first for a week.
+
+No AI is needed for any of it.
+
+## Undo and redo
+
+⌘Z and ⇧⌘Z, or Ctrl on other systems, and the arrows beside the save status. It covers the last 100 changes on Track, Me and Settings until the app is reloaded. In a text field, ⌘Z still undoes your typing. If the other app saves a change, the history starts again so its work is never lost.
+
 ## Your tracker data
 
 - `npm run dev` (or `npm run preview`) also serves a small local API that saves the tracker to `data/tracker.json`. The `data/` folder is git-ignored, so your applications never reach the repo.
