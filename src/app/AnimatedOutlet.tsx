@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { motion } from 'motion/react';
 import { useLocation, useOutlet } from 'react-router-dom';
 import { pageMotion } from '../design-system/motion';
+import { PageBoundary } from './PageBoundary';
 
 // Pages that are layouts with their own tabs: switching tabs inside them keeps the layout mounted
 // (its header, year switch and data stay put), so only a move to another page animates.
@@ -27,7 +28,7 @@ export function AnimatedOutlet() {
   return (
     <Suspense fallback={<div className="min-h-[60vh]" />}>
       <motion.div key={pageKey(pathname)} {...pageMotion} className="flex flex-1 flex-col">
-        {outlet}
+        <PageBoundary>{outlet}</PageBoundary>
       </motion.div>
     </Suspense>
   );
