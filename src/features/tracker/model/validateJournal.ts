@@ -3,9 +3,10 @@
 import { parseAnswers } from '../../me/model/answers.ts';
 import { parseCard } from '../../me/model/card.ts';
 import { parseLinks } from '../../me/model/links.ts';
+import { QUALITIES } from '../../journey/model/qualities.ts';
 import { LANES, WIN_KIND } from './lanes.ts';
 import { parsePage } from '../../resume/model/parse.ts';
-import type { Accomplishment, Lane, Profile, ResumeVersion, Role, Story, WinKind } from './journalTypes.ts';
+import type { Accomplishment, Lane, Profile, Quality, ResumeVersion, Role, Story, WinKind } from './journalTypes.ts';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -32,6 +33,7 @@ export function parseJournal(input: Record<string, unknown>) {
     id: str(o.id),
     kind: typeof o.kind === 'string' && o.kind in WIN_KIND ? (o.kind as WinKind) : 'work',
     year: typeof o.year === 'number' ? o.year : new Date().getFullYear(),
+    ...(Number.isInteger(o.month) && Number(o.month) >= 1 && Number(o.month) <= 12 ? { month: Number(o.month) } : {}),
     roleId: opt(o.roleId),
     title: str(o.title),
     situation: str(o.situation),
@@ -42,6 +44,7 @@ export function parseJournal(input: Record<string, unknown>) {
     lanes: strings(o.lanes).filter((l): l is Lane => l in LANES),
     bullet: str(o.bullet),
     strongest: o.strongest === true,
+    ...(Array.isArray(o.qualities) ? { qualities: strings(o.qualities).filter((q): q is Quality => (QUALITIES as string[]).includes(q)) } : {}),
   }));
   const stories: Story[] = list(input.stories, 'title', (o) => ({
     id: str(o.id),

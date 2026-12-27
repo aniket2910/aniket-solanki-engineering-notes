@@ -27,6 +27,7 @@ import './tracker/scoutSites.test.ts';
 import './plan/plan.test.ts';
 import './plan/focus.test.ts';
 import './plan/tests.test.ts';
+import './journey/journey.test.ts';
 import './activity/activity.test.ts';
 
 let failed = 0;
