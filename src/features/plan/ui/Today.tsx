@@ -11,6 +11,7 @@ import type { DayPlan, PlanSettings } from '../model/types';
 import { planPath } from '../paths';
 import type { Planner } from '../usePlanner';
 import { dayName } from './dayName';
+import { TestCard } from './test/TestCard';
 import { InterviewPanel } from './InterviewPanel';
 import { PaceNote } from './PaceNote';
 import { Timetable } from './Timetable';
@@ -59,9 +60,11 @@ export function Today({ p, settings, day }: { p: Planner; settings: PlanSettings
         )}
         <nav aria-label="Plan pages" className="-ml-3 flex flex-wrap gap-1">
           <Link to={planPath.levels} className={LINK}>Level check</Link>
+          <Link to={planPath.tests} className={LINK}>Tests</Link>
           <Link to={planPath.setup} className={LINK}>Change the plan</Link>
         </nav>
       </header>
+      <TestCard p={p} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid items-start gap-4 md:grid-cols-2">
           {order.map((t) => (
