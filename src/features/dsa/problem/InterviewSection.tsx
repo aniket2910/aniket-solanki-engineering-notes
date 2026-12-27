@@ -13,7 +13,7 @@ export function InterviewSection({ note }: { note: ProblemNote }) {
       </NoteSection>
       <NoteSection title="Say it in the interview" kicker="6 · Interview">
         <SubHeading>The 60-second answer</SubHeading>
-        <div className="rounded-l bg-accent-soft p-5">
+        <div className="rounded-lg bg-accent-soft p-5">
           <Markdown text={script} />
         </div>
         <SubHeading>Keywords the interviewer listens for</SubHeading>

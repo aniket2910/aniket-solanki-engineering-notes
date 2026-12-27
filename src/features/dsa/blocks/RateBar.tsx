@@ -14,7 +14,7 @@ const OPTIONS: { r: Rating; label: string; note: string }[] = [
 export function RateBar({ id }: { id: string }) {
   const p = useProgress().items[id];
   return (
-    <section className="flex flex-col gap-4 rounded-l bg-fill p-6">
+    <section className="flex flex-col gap-4 rounded-lg bg-fill p-6">
       <div>
         <h3 className="font-semibold text-ink">How well did you know it?</h3>
         <p className="text-sm text-ink-3">

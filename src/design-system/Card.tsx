@@ -12,7 +12,7 @@ type Props = {
   to?: string;
 };
 
-const BASE = 'group flex h-full flex-col gap-3 rounded-l border border-line bg-surface p-6 shadow-s';
+const BASE = 'group flex h-full flex-col gap-3 rounded-lg border border-line bg-surface p-6 shadow-s';
 const LIVE = 'transition duration-200 ease-soft hover:-translate-y-0.5 hover:border-line-strong hover:shadow-island';
 
 export function Card({ icon, title, blurb, aside, to }: Props) {

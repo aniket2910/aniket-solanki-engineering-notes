@@ -33,7 +33,7 @@ export function RolesSection({ data }: { data: TrackerData }) {
           {data.roles.map((r) => {
             const n = data.accomplishments.filter((a) => a.roleId === r.id).length;
             return (
-              <li key={r.id} className="relative rounded-l border border-line bg-surface p-5 shadow-s">
+              <li key={r.id} className="relative rounded-lg border border-line bg-surface p-5 shadow-s">
                 <span className="absolute top-6 -left-[1.9rem] size-2.5 rounded-full border-2 border-bg bg-accent" />
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">

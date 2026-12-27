@@ -50,7 +50,7 @@ export default function CardView() {
         </div>
         <p className="text-xs text-ink-4">Move your pointer across the card. The image is the front, at twice this size.</p>
       </section>
-      <aside className="flex flex-col gap-6 rounded-l border border-line bg-surface p-5 shadow-s">
+      <aside className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-5 shadow-s">
         <Field label="Finish">
           <FinishPicker value={card.finish} onChange={(finish) => setCard({ ...card, finish })} />
         </Field>

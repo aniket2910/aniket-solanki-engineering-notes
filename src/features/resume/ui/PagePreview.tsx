@@ -30,7 +30,7 @@ export function PagePreview({ drawn, look }: { drawn: Drawn; look: PageStyle }) 
   return (
     <div className="flex flex-col gap-4">
       {drawn.pages.map((marks, i) => (
-        <svg key={i} viewBox={`0 0 ${drawn.w} ${drawn.h}`} role="img" aria-label={`Resume page ${i + 1} of ${drawn.pages.length}`} fontFamily={FAMILY[look.font]} className="w-full rounded-s bg-white shadow-island">
+        <svg key={i} viewBox={`0 0 ${drawn.w} ${drawn.h}`} role="img" aria-label={`Resume page ${i + 1} of ${drawn.pages.length}`} fontFamily={FAMILY[look.font]} className="w-full rounded-sm bg-white shadow-island">
           {marks.map((m, k) => (
             <Shape key={k} m={m} look={look} />
           ))}

@@ -20,7 +20,7 @@ export function FocusPanel({ focus, usual, changed, skills, currency, onChange }
   const summary = [focus.skills.join(', '), focus.locations.join(', '), focus.salaryMin && `${money(focus.salaryMin, currency)}+`, focus.maxYears !== undefined && `asks for up to ${focus.maxYears} years`];
 
   return (
-    <section aria-label="My preferences" className="flex flex-col gap-5 rounded-l border border-line bg-surface p-6 shadow-s">
+    <section aria-label="My preferences" className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 shadow-s">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="font-semibold text-ink">My preferences</h2>

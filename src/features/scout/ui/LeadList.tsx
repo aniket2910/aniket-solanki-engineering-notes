@@ -23,7 +23,7 @@ export function LeadList({ rows, currency, on }: { rows: Assessed[]; currency: s
   return (
     <>
       <LeadFilters rows={rows} filter={filter} currency={currency} onChange={(patch) => setFilter({ ...filter, ...patch })} />
-      {!shown.length && <p className="rounded-l border border-dashed border-line-strong px-6 py-12 text-center text-sm text-ink-3">No jobs in this list with these filters.</p>}
+      {!shown.length && <p className="rounded-lg border border-dashed border-line-strong px-6 py-12 text-center text-sm text-ink-3">No jobs in this list with these filters.</p>}
       {groupLeads(shown, filter.groupBy).map((g) => (
         <section key={g.key} className="flex flex-col gap-3">
           <h2 className="text-sm font-semibold text-ink-3">

@@ -11,7 +11,7 @@ export function SolutionSection({ note }: { note: ProblemNote }) {
   return (
     <NoteSection title="Approaches" kicker="4 · Solution">
       {note.approaches.map((a, i) => (
-        <div key={a.name} className={cx('flex flex-col gap-3 rounded-l border p-5', i === last ? 'border-accent/40' : 'border-line')}>
+        <div key={a.name} className={cx('flex flex-col gap-3 rounded-lg border p-5', i === last ? 'border-accent/40' : 'border-line')}>
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-semibold text-ink">
               <span className="text-ink-4">{i + 1}.</span> <Markdown text={a.name} inline />
