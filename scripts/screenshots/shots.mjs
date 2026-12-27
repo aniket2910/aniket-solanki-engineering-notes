@@ -7,9 +7,27 @@
 const firstApp = `[...document.querySelectorAll('a[href^="#/track/app/"]')]
   .find((a) => /interview|offer/i.test(a.textContent))?.getAttribute('href')`;
 
+/** Clicks the button or range with exactly this text. */
+const click = (text) => `[...document.querySelectorAll('button, [role=radio]')].find((b) => b.textContent.trim() === '${text}').click();`;
+/** Puts the section with this heading at the top, under the bar. */
+const scrollTo = (text) => `const h = [...document.querySelectorAll('h2, h3')].find((x) => x.textContent.trim().startsWith('${text}'));
+  scrollTo(0, h.getBoundingClientRect().top + scrollY - 90);`;
+
 export const SHOTS = [
   { name: 'track-empty', hash: '#/track', mode: 'web', empty: true },
+  { name: 'home-empty', hash: '#/', mode: 'web', empty: true },
   { name: 'desktop-track-empty', hash: '#/track', mode: 'desktop', empty: true },
+
+  { name: 'home', hash: '#/', mode: 'web', run: click('1Y') },
+  { name: 'home-practice', hash: '#/', mode: 'web', run: scrollTo('What you work on') },
+  { name: 'home-accounts', hash: '#/', mode: 'web', run: click('Coding accounts') },
+  { name: 'journey-medals', hash: '#/me/journey', mode: 'web', run: scrollTo('Medals') },
+  { name: 'plan-today', hash: '#/plan', mode: 'web' },
+  { name: 'plan-setup', hash: '#/plan/setup', mode: 'web', run: `scrollTo(0, 330); document.querySelector('main [aria-haspopup=dialog]')?.click();` },
+  { name: 'plan-levels', hash: '#/plan/levels', mode: 'web' },
+  { name: 'plan-session', hash: '#/plan/session/theory', mode: 'web' },
+  { name: 'plan-tests', hash: '#/plan/tests', mode: 'web' },
+  { name: 'low-level-design', hash: '#/read/low-level-design/classic-problems', mode: 'web' },
 
   { name: 'read', hash: '#/read', mode: 'web' },
   { name: 'dsa-home', hash: '#/read/dsa', mode: 'web' },
@@ -44,4 +62,7 @@ export const SHOTS = [
   { name: 'desktop-track', hash: '#/track', mode: 'desktop' },
   { name: 'desktop-system-design', hash: '#/read/system-design/systems/ride-booking/design', mode: 'desktop' },
   { name: 'desktop-light', hash: '#/read/javascript', mode: 'desktop', theme: 'light' },
+
+  // Last, because it deletes a demo entry to show the message that offers to undo it.
+  { name: 'undo', hash: '#/me/experience', mode: 'web', run: `window.confirm = () => true; document.querySelector('main button[aria-label^="Delete"]').click();` },
 ];
