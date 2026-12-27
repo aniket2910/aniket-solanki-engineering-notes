@@ -4,6 +4,7 @@
 
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { activityHandler } from './activity/api.ts';
 import { aiHandler } from './ai/api.ts';
 import { trackerHandler } from './api.ts';
 import { trackerRepo } from './pickRepo.ts';
@@ -35,8 +36,9 @@ export function startServer({ port, host, distDir, contentDir }: ServerOptions):
   const api = trackerHandler(trackerRepo);
   const state = stateHandler();
   const ai = aiHandler(trackerRepo, contentDir);
+  const activity = activityHandler();
   const files = serveStatic(distDir);
-  const server = createServer((req, res) => void api(req, res, () => void state(req, res, () => void ai(req, res, () => void files(req, res)))));
+  const server = createServer((req, res) => void api(req, res, () => void state(req, res, () => void ai(req, res, () => void activity(req, res, () => void files(req, res))))));
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);
