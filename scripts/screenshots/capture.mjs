@@ -19,7 +19,8 @@ import { SHOTS } from './shots.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const outDir = join(root, 'docs', 'screenshots');
 const only = process.argv.slice(2);
-const PORT = 5197;
+// To capture in parallel, give each run its own SCREENSHOTS_PORT and SCREENSHOTS_DATABASE_URL.
+const PORT = Number(process.env.SCREENSHOTS_PORT ?? 5197);
 const W = 1440;
 const H = 900;
 const OUT_WIDTH = 1200;
@@ -89,13 +90,22 @@ async function capture(page, shot) {
 
 mkdirSync(outDir, { recursive: true });
 const server = await startServer();
-const page = await launchChrome();
+let page = await launchChrome(PORT + 4000);
 const wanted = SHOTS.filter((s) => !only.length || only.includes(s.name));
 try {
   for (const empty of [true, false]) {
-    if (!empty) spawnSync('node', [...node, join(root, 'scripts/seed-demo.ts'), '--force'], { cwd: work, env, stdio: 'inherit' });
+    for (const [file, ...args] of empty ? [] : [['scripts/seed-demo.ts', '--force'], ['scripts/screenshots/demoStudy.ts']]) {
+      const { status } = spawnSync('node', [...node, join(root, file), ...args], { cwd: work, env, stdio: 'inherit' });
+      if (status !== 0) throw new Error(`${file} failed`);
+    }
     for (const shot of wanted.filter((s) => !!s.empty === empty)) {
-      writeFileSync(join(outDir, `${shot.name}.png`), await capture(page, shot));
+      // Headless Chrome sometimes stops drawing. A fresh one takes the picture again, once.
+      const png = await capture(page, shot).catch(async () => {
+        page.close();
+        page = await launchChrome(PORT + 4000);
+        return capture(page, shot);
+      });
+      writeFileSync(join(outDir, `${shot.name}.png`), png);
       console.log(`✔ docs/screenshots/${shot.name}.png`);
     }
   }
