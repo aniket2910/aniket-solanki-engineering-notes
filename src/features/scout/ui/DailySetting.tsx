@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TextInput } from '../../../design-system/form/Field';
+import { TimeInput } from '../../../design-system/form/Field';
 import { DEFAULT_TIME, TIME } from '../model/daily';
 import { setDaily } from '../model/edits';
 import type { Daily } from '../model/types';
@@ -25,14 +25,13 @@ export function DailySetting({ daily, web }: { daily: Daily | null; web: boolean
           <input type="checkbox" checked={!!daily} onChange={(e) => void toggle(e.target.checked)} className="size-4 cursor-pointer accent-accent" />
           Run every day at
         </label>
-        <TextInput
-          type="time"
+        <TimeInput
           aria-label="Time of the daily run"
           compact
-          className="w-auto"
+          className="w-28"
           disabled={!daily}
           value={daily?.at ?? DEFAULT_TIME}
-          onChange={(e) => daily && TIME.test(e.target.value) && scoutDoc.update(setDaily({ ...daily, at: e.target.value }))}
+          onChange={(at) => daily && TIME.test(at) && scoutDoc.update(setDaily({ ...daily, at }))}
         />
       </div>
       {daily && (

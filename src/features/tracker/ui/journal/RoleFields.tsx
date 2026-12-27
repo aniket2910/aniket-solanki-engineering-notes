@@ -1,5 +1,5 @@
 import { FormSection } from '../../../../design-system/Drawer';
-import { Field, TextArea, TextInput } from '../../../../design-system/form/Field';
+import { DateInput, Field, TextArea, TextInput } from '../../../../design-system/form/Field';
 import type { Role } from '../../model/types';
 
 type Props = { value: Role; onChange: (patch: Partial<Role>) => void };
@@ -16,10 +16,10 @@ export function RoleFields({ value: r, onChange }: Props) {
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Started">
-          <TextInput type="month" value={r.start} onChange={(e) => onChange({ start: e.target.value })} />
+          <DateInput mode="month" value={r.start} onChange={(start) => onChange({ start: start ?? '' })} />
         </Field>
         <Field label="Ended" hint="Empty means current.">
-          <TextInput type="month" value={r.end ?? ''} onChange={(e) => onChange({ end: e.target.value || undefined })} />
+          <DateInput mode="month" optional value={r.end} onChange={(end) => onChange({ end })} />
         </Field>
       </div>
       <Field label="Location">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../../../design-system/Button';
-import { TextArea, TextInput } from '../../../../design-system/form/Field';
+import { DateInput, TextArea } from '../../../../design-system/form/Field';
 import { Icon } from '../../../../design-system/Icon';
 import { Segmented } from '../../../../design-system/Segmented';
 import { addNote, removeEvent } from '../../model/edits';
@@ -78,7 +78,7 @@ export function Activity({ app, onOpenRound, onLogRound }: Props) {
             Log an interview
           </Button>
           <div className="flex items-center gap-2">
-            <TextInput type="date" aria-label="Date of the note" value={on} onChange={(e) => setOn(e.target.value)} compact className="w-auto" />
+            <DateInput aria-label="Date of the note" value={on} onChange={(v) => setOn(v ?? today)} compact className="w-auto" />
             <Button variant="primary" small type="submit" disabled={!text.trim()}>
               Add note
             </Button>

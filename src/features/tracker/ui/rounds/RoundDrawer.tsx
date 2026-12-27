@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../../../design-system/Button';
 import { Drawer, FormSection } from '../../../../design-system/Drawer';
 import { SingleChips } from '../../../../design-system/form/Chips';
-import { Field, Select, TextArea, TextInput } from '../../../../design-system/form/Field';
+import { DateInput, Field, NumberInput, Select, TextArea, TextInput, TimeInput } from '../../../../design-system/form/Field';
 import { saveRound } from '../../model/edits';
 import { isoToday } from '../../model/empty';
 import { topicFor } from '../../model/rounds';
@@ -56,18 +56,18 @@ export function RoundDrawer({ appId, round, isNew, onClose }: Props) {
                 <TextInput value={r.title} onChange={(e) => set({ title: e.target.value })} placeholder="Round 2, Bar raiser" />
               </Field>
               <Field label="Date">
-                <TextInput type="date" required value={r.on} onChange={(e) => set({ on: e.target.value })} />
+                <DateInput value={r.on} onChange={(on) => on && set({ on })} />
               </Field>
               <Field label="Time">
-                <TextInput type="time" value={r.time} onChange={(e) => set({ time: e.target.value })} />
+                <TimeInput optional value={r.time} onChange={(time) => set({ time })} />
               </Field>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Ran for (minutes)">
-                <TextInput type="number" min={1} value={r.minutes ?? ''} onChange={(e) => set({ minutes: Number(e.target.value) || undefined })} />
+                <NumberInput min={1} value={r.minutes} onChange={(minutes) => set({ minutes: minutes || undefined })} />
               </Field>
               <Field label="Planned (minutes)">
-                <TextInput type="number" min={1} value={r.plannedMinutes ?? ''} onChange={(e) => set({ plannedMinutes: Number(e.target.value) || undefined })} />
+                <NumberInput min={1} value={r.plannedMinutes} onChange={(m) => set({ plannedMinutes: m || undefined })} />
               </Field>
             </div>
             <Field label="Interviewer">
