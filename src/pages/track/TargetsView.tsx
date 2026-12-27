@@ -20,7 +20,7 @@ export default function TargetsView() {
   const remove = (t: Target) => {
     const n = data.applications.filter((a) => a.targetId === t.id).length;
     const note = n ? ` Its ${n} application${n === 1 ? '' : 's'} will stay, without a target.` : '';
-    if (window.confirm(`Delete the target “${t.title}”?${note}`)) apply(removeTarget(t.id));
+    if (window.confirm(`Delete the target “${t.title}”?${note}`)) apply(removeTarget(t.id), `Deleted “${t.title}”`);
   };
 
   return (

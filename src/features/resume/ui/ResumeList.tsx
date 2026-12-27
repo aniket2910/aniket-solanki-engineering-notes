@@ -20,7 +20,7 @@ export function ResumeList({ data, onOpen, onCopy, onEdit }: Props) {
         Press New resume: it starts with your saved roles, bullets, skills and education, ready to edit.
       </EmptyState>
     );
-  const remove = (r: ResumeVersion) => window.confirm(`Delete the resume “${r.name}”? Applications keep the name they list.`) && apply(removeResume(r.id));
+  const remove = (r: ResumeVersion) => window.confirm(`Delete the resume “${r.name}”? Applications keep the name they list.`) && apply(removeResume(r.id), `Deleted the resume “${r.name}”`);
 
   return (
     <ul className="flex flex-col gap-3">
