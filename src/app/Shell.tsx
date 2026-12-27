@@ -15,7 +15,7 @@ const CommandPalette = lazy(() => import('../features/search/CommandPalette').th
 
 const DailyScout = lazy(() => import('../features/scout/ui/DailyScout'));
 
-const END_LINK = 'grid size-8 place-items-center rounded-full text-ink-3 transition-colors duration-150 hover:bg-fill hover:text-ink';
+const END_LINK = 'size-8 place-items-center rounded-full text-ink-3 transition-colors duration-150 hover:bg-fill hover:text-ink';
 
 const UndoCenter = lazy(() => import('../features/tracker/ui/layout/UndoCenter'));
 
@@ -52,10 +52,10 @@ export function Shell() {
             <kbd className="rounded-full bg-fill px-1.5 font-mono text-[11px]">⌘K</kbd>
           </button>
           <IconButton icon="search" label="Search" onClick={palette.show} className="sm:hidden" />
-          <a href={REPO_URL} target="_blank" rel="noreferrer" aria-label="GitHub repository" title="GitHub" className={END_LINK}>
+          <a href={REPO_URL} target="_blank" rel="noreferrer" aria-label="GitHub repository" title="GitHub" className={`hidden sm:grid ${END_LINK}`}>
             <Icon name="github" size={17} />
           </a>
-          <Link to="/settings" aria-label="Settings" title="Settings" className={END_LINK}>
+          <Link to="/settings" aria-label="Settings" title="Settings" className={`grid ${END_LINK}`}>
             <Icon name="sliders" size={17} />
           </Link>
           <IconButton icon={theme === 'dark' ? 'sun' : 'moon'} label={theme === 'dark' ? 'Switch to light' : 'Switch to dark'} onClick={toggle} />

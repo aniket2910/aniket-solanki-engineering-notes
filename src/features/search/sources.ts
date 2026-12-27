@@ -19,6 +19,7 @@ const PAGES: SearchItem[] = [
   { id: 'p-play', title: 'Interview playbook', subtitle: 'Questions to ask, checklists, what to say', group: 'Go to', to: `${SD}/playbook`, keywords: 'checklist clarify questions mindset' },
   { id: 'p-drill', title: 'Drill', subtitle: 'Flashcards from every interview question', group: 'Go to', to: `${SD}/drill`, keywords: 'practice quiz flashcards questions' },
   { id: 'p-canvas', title: 'Canvas', subtitle: 'Blank practice board', group: 'Go to', to: `${SD}/canvas`, keywords: 'playground whiteboard draw' },
+  { id: 'p-plan', title: 'Plan', subtitle: "Today's revision", group: 'Go to', to: '/plan', keywords: 'schedule today revise timetable interview level' },
   { id: 'p-track', title: 'Track', subtitle: 'Your job search', group: 'Go to', to: '/track', keywords: 'jobs applications tracker' },
   { id: 'p-scout', title: 'Job Scout', subtitle: 'Track · find open jobs that fit you', group: 'Go to', to: '/track/scout', keywords: 'jobs search openings find salary company' },
   { id: 'p-me', title: 'Me', subtitle: 'Your private profile', group: 'Go to', to: mePath.home, keywords: 'profile about me private' },
