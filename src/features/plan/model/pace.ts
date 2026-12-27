@@ -3,6 +3,7 @@
 import { addDays } from '../../dsa/progress/dates.ts';
 import { daysLeft, endDay, REPEATS } from './build.ts';
 import { TRACKS, trackMinutes } from './shares.ts';
+import { testMinutesADay } from './testSchedule.ts';
 import type { PlanGroup, PlanSettings, Progress, Track } from './types.ts';
 
 /** Repeats may take the other half of a session (see build.ts), so this much always covers new items. */
@@ -21,6 +22,7 @@ export interface Pace {
 
 export function pace(groups: PlanGroup[], progress: Progress, settings: PlanSettings, today: string): Pace {
   const minutes = trackMinutes(settings.study, groups);
+  minutes.dsa -= testMinutesADay(minutes.dsa);
   const from = today > settings.start ? today : settings.start;
   const items = groups.flatMap((g) => g.items);
   const covered = items.filter((i) => progress[i.id]?.reviews).length;
