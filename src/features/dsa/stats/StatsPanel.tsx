@@ -19,7 +19,7 @@ function Stat({ value, label }: { value: number | string; label: string }) {
 export function StatsPanel() {
   const progress = useProgress();
   const { current, longest } = streaks(progress.days);
-  const items = Object.entries(progress.items);
+  const items = Object.entries(progress.items).filter(([id]) => id.startsWith('dsa:')); // the study plan rates every subject
   const due = allItems.filter((i) => isDue(progress.items[pageId.problem(i.slug)]));
   return (
     <section className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-6">
