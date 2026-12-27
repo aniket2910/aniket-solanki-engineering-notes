@@ -26,7 +26,7 @@ export default function AnswersView() {
   const shown = answersIn(generic, topic);
   const storyTitle = (id?: string) => data.stories.find((s) => s.id === id)?.title;
   const chips = [{ id: 'all' as const, label: 'All', n: generic.length }, ...TOPICS.map((t) => ({ ...t, n: answersIn(generic, t.id).length }))].filter((c) => c.id === 'all' || c.n);
-  const remove = (a: Answer) => window.confirm(`Delete your answer to “${a.question}”?`) && apply(removeAnswer(a.id));
+  const remove = (a: Answer) => window.confirm(`Delete your answer to “${a.question}”?`) && apply(removeAnswer(a.id), 'Deleted the answer');
 
   return (
     <div className="flex max-w-4xl flex-col gap-6">

@@ -27,7 +27,7 @@ export function AppAnswers({ app }: { app: Application }) {
     const g = tailorable.find((x) => x.id === id);
     if (g) setEditing({ item: tailorFrom(g, app.id), isNew: true });
   };
-  const remove = (a: Answer) => window.confirm(`Delete your ${app.company} answer to “${a.question}”?`) && apply(removeAnswer(a.id));
+  const remove = (a: Answer) => window.confirm(`Delete your ${app.company} answer to “${a.question}”?`) && apply(removeAnswer(a.id), 'Deleted the answer');
 
   return (
     <div className="flex flex-col gap-6">

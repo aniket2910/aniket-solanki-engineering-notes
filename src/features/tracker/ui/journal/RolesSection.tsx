@@ -16,7 +16,7 @@ export function RolesSection({ data }: { data: TrackerData }) {
   const [editing, setEditing] = useState<Editing<Role>>(null);
 
   const remove = (r: Role) => {
-    if (window.confirm(`Delete ${r.title} at ${r.company}? Its accomplishments stay, without a role.`)) apply(removeRole(r.id));
+    if (window.confirm(`Delete ${r.title} at ${r.company}? Its accomplishments stay, without a role.`)) apply(removeRole(r.id), `Deleted ${r.title}`);
   };
 
   return (

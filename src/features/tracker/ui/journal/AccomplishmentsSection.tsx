@@ -24,7 +24,7 @@ export function AccomplishmentsSection({ data, year }: { data: TrackerData; year
   const current = data.roles.find((r) => !r.end);
 
   const remove = (a: Accomplishment) => {
-    if (window.confirm(`Delete “${a.title}”? Stories built on it stay.`)) apply(removeAccomplishment(a.id));
+    if (window.confirm(`Delete “${a.title}”? Stories built on it stay.`)) apply(removeAccomplishment(a.id), `Deleted “${a.title}”`);
   };
 
   return (

@@ -31,7 +31,7 @@ export function RoundsTab({ app, selected, onSelect }: Props) {
   const index = steps.findIndex((s) => s.key === key);
   const step = steps[index];
   const toldIn = (id: string) => data.stories.filter((s) => s.roundIds.includes(id)).map((s) => s.title);
-  const remove = (r: Round) => window.confirm('Delete this round and its questions?') && apply(removeRound(app.id, r.id));
+  const remove = (r: Round) => window.confirm('Delete this round and its questions?') && apply(removeRound(app.id, r.id), 'Deleted the round');
   const startDebrief = () => {
     const { round, how } = toDebrief(app);
     debrief.start(app.id, round, how);

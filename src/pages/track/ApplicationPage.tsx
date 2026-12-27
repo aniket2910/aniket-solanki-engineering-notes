@@ -53,7 +53,7 @@ export default function ApplicationPage() {
   const remove = () => {
     if (!window.confirm(`Delete ${app.company}? Its timeline and the answers tailored for it go with it.`)) return;
     navigate(trackPath.home);
-    apply(removeApplication(app.id));
+    apply(removeApplication(app.id), `Deleted ${app.company}`);
   };
   const steps = roundSteps(app, isoToday());
   const tabs = [
