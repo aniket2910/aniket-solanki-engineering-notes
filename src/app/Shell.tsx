@@ -17,6 +17,8 @@ const DailyScout = lazy(() => import('../features/scout/ui/DailyScout'));
 
 const END_LINK = 'grid size-8 place-items-center rounded-full text-ink-3 transition-colors duration-150 hover:bg-fill hover:text-ink';
 
+const UndoCenter = lazy(() => import('../features/tracker/ui/layout/UndoCenter'));
+
 /** Global frame: a quiet translucent bar and the routed page beneath it. */
 export function Shell() {
   const { theme, toggle } = useTheme();
@@ -65,6 +67,7 @@ export function Shell() {
       {idle && (
         <Suspense fallback={null}>
           <DailyScout />
+          <UndoCenter />
         </Suspense>
       )}
       {palette.open && (

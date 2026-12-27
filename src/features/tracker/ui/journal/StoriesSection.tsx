@@ -24,7 +24,7 @@ export function StoriesSection({ data }: { data: TrackerData }) {
   const list = [...data.stories].sort((a, b) => a.roundIds.length - b.roundIds.length || a.title.localeCompare(b.title));
 
   const remove = (s: Story) => {
-    if (window.confirm(`Delete the story “${s.title}”?`)) apply(removeStory(s.id));
+    if (window.confirm(`Delete the story “${s.title}”?`)) apply(removeStory(s.id), `Deleted the story “${s.title}”`);
   };
 
   return (

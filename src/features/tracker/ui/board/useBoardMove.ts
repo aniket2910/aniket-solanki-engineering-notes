@@ -1,11 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ROUND_KIND } from '../../model/rounds';
-import { restoreApp, setStatus } from '../../model/edits';
+import { setStatus } from '../../model/edits';
 import { COLUMNS, STATUS } from '../../model/status';
 import type { Application, Status } from '../../model/types';
 import { apply } from '../../store/useTracker';
-
-export type Toast = { text: string; undo: () => void };
 
 /** The round an application most likely ended at: its last logged round, if any. */
 const lastRound = (a: Application) => {
@@ -15,23 +13,15 @@ const lastRound = (a: Application) => {
 
 /**
  * Moving cards between board columns. A drop on a stage column sets that stage; a drop on
- * Closed asks which ending first. Every move can be undone from the toast for a few seconds.
+ * Closed asks which ending first. Every move offers Undo.
  */
 export function useBoardMove(apps: Application[]) {
-  const [toast, setToast] = useState<Toast | null>(null);
   const [ending, setEnding] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!toast) return;
-    const t = window.setTimeout(() => setToast(null), 6000);
-    return () => window.clearTimeout(t);
-  }, [toast]);
-
-  const commit = useCallback((app: Application, status: Status) => {
+  const commit = (app: Application, status: Status) => {
     if (app.status === status) return;
-    apply(setStatus(app.id, status, status === 'rejected-after-interview' ? lastRound(app) : ''));
-    setToast({ text: `${app.company} moved to ${STATUS[status].label}`, undo: () => (apply(restoreApp(app)), setToast(null)) });
-  }, []);
+    apply(setStatus(app.id, status, status === 'rejected-after-interview' ? lastRound(app) : ''), `${app.company} moved to ${STATUS[status].label}`);
+  };
 
   const move = (appId: string, columnId: string) => {
     const app = apps.find((a) => a.id === appId);
@@ -56,5 +46,5 @@ export function useBoardMove(apps: Application[]) {
     if (app && status) commit(app, status);
   };
 
-  return { toast, dismiss: () => setToast(null), endingFor: apps.find((a) => a.id === ending), move, step, end };
+  return { endingFor: apps.find((a) => a.id === ending), move, step, end };
 }

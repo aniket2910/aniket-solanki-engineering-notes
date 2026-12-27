@@ -63,9 +63,6 @@ export const setStatus = (id: string, status: Status, said = ''): Edit =>
     return { ...a, status, appliedOn, endedAtRound: status === 'rejected-after-interview' ? round : '', events: [...a.events, event('status', text)] };
   });
 
-/** Puts one application back exactly as it was (undo after a board move). */
-export const restoreApp = (old: Application): Edit => (d) => ({ ...d, applications: d.applications.map((a) => (a.id === old.id ? old : a)) });
-
 export const addNote = (id: string, text: string, on = isoToday()): Edit =>
   patchApp(id, (a) => ({ ...a, events: [...a.events, event('note', text.trim(), on)] }));
 

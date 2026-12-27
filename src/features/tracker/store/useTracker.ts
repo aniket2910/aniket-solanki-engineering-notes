@@ -4,21 +4,14 @@
 // switching between the web and desktop apps shows the latest data instead of a stale copy.
 
 import { useEffect, useSyncExternalStore } from 'react';
-import { emptyTracker } from '../model/empty';
+import { emptyHistory, record, type History } from '../model/history';
 import type { TrackerData } from '../model/types';
 import { ConflictError, connect, type TrackerStore } from './backends';
+import { initialState, type TrackerState } from './state';
 
-export type TrackerState = {
-  phase: 'loading' | 'ready' | 'error';
-  data: TrackerData;
-  kind: TrackerStore['kind'];
-  where: string;
-  saving: boolean;
-  /** Last problem worth showing: a failed save, or a reload after another tab changed things. */
-  message: string;
-};
+export type { TrackerState };
 
-let state: TrackerState = { phase: 'loading', data: emptyTracker(), kind: 'postgres', where: '', saving: false, message: '' };
+let state = initialState();
 let store: TrackerStore | null = null;
 let booting: Promise<void> | null = null;
 let dirty = false;
@@ -49,7 +42,7 @@ async function refresh() {
   if (!store || dirty || inFlight) return;
   try {
     const latest = await store.load();
-    if (latest.rev > state.data.rev && !dirty && !inFlight) set({ data: latest });
+    if (latest.rev > state.data.rev && !dirty && !inFlight) set({ data: latest, history: emptyHistory(), notice: null }); // undoing past it would drop the other app's work
   } catch {
     /* offline for a moment: the next save or focus tries again */
   }
@@ -73,7 +66,7 @@ async function flush() {
   } catch (err) {
     if (err instanceof ConflictError) {
       dirty = false;
-      set({ data: err.latest, message: 'The tracker changed in another tab or app, so it was reloaded. Your last change was not saved.' });
+      set({ data: err.latest, history: emptyHistory(), notice: null, message: 'The tracker changed in another tab or app, so it was reloaded. Your last change was not saved.' });
     } else {
       dirty = true;
       set({ message: err instanceof Error ? err.message : 'Save failed' });
@@ -85,19 +78,27 @@ async function flush() {
   }
 }
 
-/** Applies a change from model/edits.ts and saves it. */
-export function apply(edit: (d: TrackerData) => TrackerData) {
-  set({ data: edit(state.data) });
+function commit(patch: Partial<TrackerState>) {
+  set(patch);
   dirty = true;
   void flush();
 }
 
+/** Applies a change from model/edits.ts and saves it. With a `label`, like "Deleted X", a message offers to undo it. */
+export function apply(edit: (d: TrackerData) => TrackerData, label = '') {
+  commit({ data: edit(state.data), history: record(state.history, state.data, label), notice: label ? { text: label, action: 'undo' } : null });
+}
+
+/** Puts back an earlier or later document (store/undo.ts). */
+export const restore = (data: TrackerData, history: History, notice: TrackerState['notice']) => commit({ data, history, notice, restores: state.restores + 1 });
+
 /** Replaces everything (import). Keeps the stored revision so the save is accepted. */
 export function replaceAll(next: TrackerData) {
-  apply(() => ({ ...next, rev: state.data.rev }));
+  apply(() => ({ ...next, rev: state.data.rev }), 'Replaced everything with a backup');
 }
 
 export const dismissMessage = () => set({ message: '' });
+export const dismissNotice = () => set({ notice: null });
 export const getTracker = () => state;
 
 function subscribe(listener: () => void) {
