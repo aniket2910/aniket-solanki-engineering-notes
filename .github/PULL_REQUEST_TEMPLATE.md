@@ -19,5 +19,7 @@
 - [ ] `npm run check` passes
 - [ ] Version and `CHANGELOG.md` updated, or not needed
 - [ ] README, `docs/FEATURES.md`, roadmap and screenshots match the change
-- [ ] No personal data, only made-up examples
+- [ ] Every new or changed screen has a picture in the README, taken with `npm run screenshots`
+- [ ] I looked at each new picture: no real names, accounts, companies or numbers
+- [ ] No personal data anywhere else, only made-up examples
 - [ ] Notes and text are in my own words
