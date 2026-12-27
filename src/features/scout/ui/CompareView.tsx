@@ -11,7 +11,9 @@ type Props = { jobs: Assessed[]; on: LeadHandlers; onRemove: (id: string) => voi
 export function CompareView({ jobs, on, onRemove, onBack }: Props) {
   // The panels above the list are tall, so bring the table to you.
   const top = useRef<HTMLElement>(null);
-  useEffect(() => top.current?.scrollIntoView(), []);
+  useEffect(() => {
+    top.current?.scrollIntoView();
+  }, []);
 
   return (
     <section ref={top} aria-label="Compare jobs" className="flex scroll-mt-20 flex-col gap-4">
