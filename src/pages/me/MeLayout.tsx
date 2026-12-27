@@ -10,6 +10,7 @@ import { cx } from '../../shared/lib/cx';
 
 const TABS = [
   { to: mePath.home, label: 'Profile', end: true },
+  { to: mePath.journey, label: 'Journey', end: false },
   { to: mePath.experience, label: 'Experience', end: false },
   { to: mePath.skills, label: 'Skills', end: false },
   { to: mePath.answers, label: 'Answers', end: false },

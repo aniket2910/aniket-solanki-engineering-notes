@@ -7,7 +7,7 @@ import type { WeeklyRead } from './weeklyRead.ts';
 import type { Round } from './roundTypes.ts';
 export type { Debrief, Difficulty, Link, Prep, PrepRound, QuickDraft, Research, Review } from './aiTypes.ts';
 export type { Question, Round, RoundKind, Topic, Went } from './roundTypes.ts';
-export type { Accomplishment, Answer, AnswerTopic, Lane, Profile, ProfileLink, ResumeVersion, Role, Story, WinKind } from './journalTypes.ts';
+export type { Accomplishment, Answer, AnswerTopic, Lane, Profile, ProfileLink, Quality, ResumeVersion, Role, Story, WinKind } from './journalTypes.ts';
 export type WorkMode = 'remote' | 'hybrid' | 'onsite';
 export type CompanySize = 'startup' | 'scaleup' | 'enterprise';
 export type Source = 'referral' | 'linkedin' | 'career-page' | 'recruiter' | 'job-board' | 'other';

@@ -2,7 +2,7 @@
 
 import { isoToday, newId } from './empty.ts';
 import type { ResumePage } from '../../resume/model/types.ts';
-import type { Accomplishment, Profile, ResumeVersion, Role, Story } from './journalTypes.ts';
+import type { Accomplishment, Profile, Quality, ResumeVersion, Role, Story } from './journalTypes.ts';
 import type { TrackerData } from './types.ts';
 
 type Edit = (d: TrackerData) => TrackerData;
@@ -64,6 +64,12 @@ export const removeAccomplishment = (id: string): Edit => (d) => ({
 export const toggleStrongest = (id: string): Edit => (d) => ({
   ...d,
   accomplishments: d.accomplishments.map((a) => (a.id === id ? { ...a, strongest: !a.strongest } : a)),
+});
+
+/** What entries show about you, for several entries at once. */
+export const saveQualities = (by: Record<string, Quality[]>): Edit => (d) => ({
+  ...d,
+  accomplishments: d.accomplishments.map((a) => (by[a.id] ? { ...a, qualities: by[a.id] } : a)),
 });
 
 export const saveStory = (s: Story): Edit => (d) => ({ ...d, stories: upsert(d.stories, s) });

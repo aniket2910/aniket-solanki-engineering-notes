@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { EmptyState } from '../../../../design-system/EmptyState';
 import { Stagger, StaggerItem } from '../../../../design-system/Stagger';
+import { confirmed } from '../../../journey/model/qualities';
 import { blankAccomplishment, removeAccomplishment, saveAccomplishment, saveStory, storyFrom, toggleStrongest } from '../../model/journal';
 import type { Accomplishment, Story, TrackerData } from '../../model/types';
 import { apply } from '../../store/useTracker';
@@ -57,7 +58,7 @@ export function AccomplishmentsSection({ data, year }: { data: TrackerData; year
           Add what you shipped, fixed or led this year, even the small things. In a year you will not remember the numbers.
         </EmptyState>
       )}
-      <EditDrawer editing={editing} noun="accomplishment" valid={(d) => !!d.title.trim()} onSave={(d) => apply(saveAccomplishment({ ...d, title: d.title.trim() }))} onClose={() => setEditing(null)}>
+      <EditDrawer editing={editing} noun="accomplishment" valid={(d) => !!d.title.trim()} onSave={(d) => apply(saveAccomplishment({ ...confirmed(d), title: d.title.trim() }))} onClose={() => setEditing(null)}>
         {(d, set) => <AccomplishmentFields value={d} roles={data.roles} onChange={set} />}
       </EditDrawer>
       <EditDrawer editing={story} noun="story" valid={(d) => !!d.title.trim()} onSave={(d) => apply(saveStory({ ...d, title: d.title.trim() }))} onClose={() => setStory(null)}>
