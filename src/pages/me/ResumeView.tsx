@@ -28,7 +28,7 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
 
 /** Me → Resume: every resume you made, one editor for all of it, and a builder that picks bullets for a job. */
 export default function ResumeView() {
-  const { data } = useTracker();
+  const { data, restores } = useTracker();
   const { year } = useTrackView();
   const draft = useResumeDraft();
   const [params, setParams] = useSearchParams();
@@ -48,7 +48,7 @@ export default function ResumeView() {
   };
   const everything = data.accomplishments.map((a) => a.id);
 
-  if (open?.page) return <ResumeEditor key={open.id} id={open.id} name={open.name} initial={open.page} data={data} onBack={() => setParams({})} />;
+  if (open?.page) return <ResumeEditor key={open.id} id={open.id} name={open.name} initial={open.page} data={data} restores={restores} onBack={() => setParams({})} />;
 
   return (
     <div className="flex flex-col gap-6">

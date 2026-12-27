@@ -2,7 +2,6 @@ import { AnimatePresence } from 'motion/react';
 import { COLUMNS } from '../../model/status';
 import { BoardColumn } from './BoardColumn';
 import { EndingChooser } from './EndingChooser';
-import { MoveToast } from './MoveToast';
 import type { Row } from './rows';
 import { useBoardMove } from './useBoardMove';
 
@@ -27,7 +26,6 @@ export function Board({ rows }: { rows: Row[] }) {
         ))}
       </div>
       <AnimatePresence>{moves.endingFor && <EndingChooser key="ending" app={moves.endingFor} onPick={moves.end} />}</AnimatePresence>
-      <AnimatePresence>{moves.toast && <MoveToast key={moves.toast.text} toast={moves.toast} onClose={moves.dismiss} />}</AnimatePresence>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { ProfileCard3D } from '../../features/me/ui/card/ProfileCard3D';
 import { FinishPicker } from '../../features/me/ui/card/FinishPicker';
 import { saveProfile } from '../../features/tracker/model/journal';
 import { apply, getTracker, useTracker } from '../../features/tracker/store/useTracker';
+import { useRestored } from '../../features/tracker/store/undo';
 import { cx } from '../../shared/lib/cx';
 import { download } from '../../shared/lib/download';
 import { useAutosave } from '../../shared/lib/useAutosave';
@@ -16,11 +17,13 @@ const MAX_STACK = 6;
 
 /** Me → Card: your professional card in 3D. Pick a finish, a headline and your stack; download it as an image. */
 export default function CardView() {
-  const { data } = useTracker();
-  const [card, setCard] = useState<CardPrefs>(() => data.profile.card ?? defaultCard());
+  const { data, restores } = useTracker();
+  const stored = () => data.profile.card ?? defaultCard();
+  const [card, setCard] = useState<CardPrefs>(stored);
+  useRestored(restores, () => setCard(stored()));
   const [flipped, setFlipped] = useState(false);
   const [note, setNote] = useState('');
-  useAutosave(card, (c) => apply(saveProfile({ ...getTracker().data.profile, card: c })));
+  useAutosave(card, (c) => apply(saveProfile({ ...getTracker().data.profile, card: c })), restores);
   const d = cardData(data.profile, data.roles, card);
   const skills = allSkills(data.profile);
   const toggle = (s: string) => {

@@ -19,7 +19,7 @@ export function StorageSettings() {
   };
 
   const startOver = () => {
-    if (window.confirm('Delete every target and application in the tracker? Export a backup first if you might want them back.')) apply(resetAll());
+    if (window.confirm('Delete every target and application in the tracker? Export a backup first if you might want them back.')) apply(resetAll(), 'Started over');
   };
 
   if (state.phase === 'error') return <span className="max-w-sm text-sm text-ink-3">{state.message}</span>;
