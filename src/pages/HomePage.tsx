@@ -1,43 +1,33 @@
-import { Card } from '../design-system/Card';
-import { Icon, type IconName } from '../design-system/Icon';
-import { Page, PageHeader, Section } from '../design-system/Page';
-import { Stagger, StaggerItem } from '../design-system/Stagger';
+import { Page, Section } from '../design-system/Page';
+import { ConnectButton } from '../features/journey/ui/ConnectButton';
+import { JourneyBoard } from '../features/journey/ui/JourneyBoard';
+import { LogWin } from '../features/journey/ui/LogWin';
+import { Places, Welcome } from '../features/journey/ui/Welcome';
+import { useJourney } from '../features/journey/useJourney';
 
-const LOOP: { icon: IconName; title: string; blurb: string }[] = [
-  { icon: 'book', title: 'Read', blurb: 'Learn the topic the way an interviewer asks it.' },
-  { icon: 'chat', title: 'Interview', blurb: 'Log each round: what was asked and how it went.' },
-  { icon: 'target', title: 'Reflect', blurb: 'See your weak spots and revise exactly those.' },
-];
-
+/** The app opens on your journey. Before there is one, it says what the app is for. */
 export default function HomePage() {
+  const j = useJourney();
+  if (!j.ready) return <Page><div className="min-h-[60vh]" /></Page>;
   return (
     <Page>
-      <PageHeader
-        eyebrow="Engineering Notes"
-        title="Prepare for the next role. Track the road to it."
-        lead="Interview notes to read, and a private tracker for every application, round and win, year by year."
-      />
-      <Stagger className="grid gap-4 sm:grid-cols-2">
-        <StaggerItem>
-          <Card icon="book" to="/read" title="Read" blurb="DSA, System Design, and question banks for JavaScript, React, Node.js, design patterns, cloud and messaging, written for the interview room." />
-        </StaggerItem>
-        <StaggerItem>
-          <Card icon="briefcase" to="/track" title="Track" blurb="Say what happened and the tracker files it: applications, interview rounds, targets, and a career journal for your next resume." />
-        </StaggerItem>
-      </Stagger>
-      <Section title="How the two halves fit">
-        <Stagger className="grid gap-6 sm:grid-cols-3">
-          {LOOP.map((step) => (
-            <StaggerItem key={step.title} className="flex gap-3">
-              <Icon name={step.icon} size={18} className="mt-0.5 shrink-0 text-accent" />
+      <div className="flex flex-col gap-8">
+        {j.values.length ? (
+          <>
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="font-medium text-ink">{step.title}</p>
-                <p className="text-sm text-ink-3">{step.blurb}</p>
+                <span className="text-xs font-semibold tracking-widest text-accent uppercase">Your journey</span>
+                <h1 className="mt-2 text-3xl font-semibold text-ink sm:text-4xl">Every day counts here.</h1>
               </div>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </Section>
+              <div className="flex flex-wrap gap-2"><ConnectButton /><LogWin roles={j.data.roles} /></div>
+            </div>
+            <JourneyBoard j={j} />
+          </>
+        ) : (
+          <Welcome />
+        )}
+        <Section title="Go to"><Places /></Section>
+      </div>
     </Page>
   );
 }
