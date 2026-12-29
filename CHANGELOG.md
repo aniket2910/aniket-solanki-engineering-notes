@@ -4,6 +4,15 @@ Every notable change to this project. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-29
+
+Databases, from the first definition to the questions that test real depth.
+
+### Added
+
+- **DBMS and SQL**, a new subject in Read: 71 questions in 12 topics, from the ER model, keys and normalization to transactions, locking, indexing, window functions, joins and changing a big table safely. Each answer has a one-line definition first, and the follow-ups an interviewer asks next.
+- **13 interactive diagrams** in those notes. Crash a money transfer, compare isolation levels, check a schedule, find a key, normalize a table, or search with and without an index.
+
 ## [2.0.0] - 2026-12-27
 
 From notes and a tracker to a daily plan and a picture of your whole career. Nothing to move: your data from 1.1.0 works as it is.
@@ -97,7 +106,8 @@ These stages had no version numbers. The dates come from the commit history.
 - **September 2026:** notes on React, JavaScript, AI engineering, research papers and storytelling, and a React practice playground.
 - **May to July 2026:** the start, as a repository of DSA notes and solved problems.
 
-[Unreleased]: ../../compare/v2.0.0...HEAD
+[Unreleased]: ../../compare/v2.1.0...HEAD
+[2.1.0]: ../../compare/v2.0.0...v2.1.0
 [2.0.0]: ../../compare/v1.1.0...v2.0.0
 [1.1.0]: ../../compare/v1.0.0...v1.1.0
 [1.0.0]: ../../releases/tag/v1.0.0
