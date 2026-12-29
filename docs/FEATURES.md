@@ -46,6 +46,16 @@ Many System Design pages and every **DBMS and SQL** topic have a diagram you can
 
 A note adds one with a fenced `widget` block. `npm run check:dbms` checks the rules behind the DBMS diagrams.
 
+## The path bar
+
+Pages inside Read and Plan show their place in the app under the menu, for example `Read / System Design / Fundamentals / Caching`.
+
+- **A name** opens that page, so any level above is one click away.
+- **The arrow beside a name** lists every page at that level. With ten pages or more it has a search box. The up and down keys move through the list, and Escape closes it.
+- **Go to** appears on the main page of a section and lists the pages inside it.
+
+The list is built from the notes, so a new note, subject or system joins it by itself. Track and Me have their own tabs, so they do not show the bar.
+
 ## Undo and redo
 
 ⌘Z and ⇧⌘Z, or Ctrl on other systems, and the arrows beside the save status. It covers the last 100 changes on Track, Me and Settings until the app is reloaded. In a text field, ⌘Z still undoes your typing. If the other app saves a change, the history starts again so its work is never lost.

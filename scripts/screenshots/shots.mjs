@@ -13,9 +13,9 @@ const click = (text) => `[...document.querySelectorAll('button, [role=radio]')].
 const scrollTo = (text) => `const h = [...document.querySelectorAll('h2, h3')].find((x) => x.textContent.trim().startsWith('${text}'));
   scrollTo(0, h.getBoundingClientRect().top + scrollY - 90);`;
 
-/** Puts the page's nth interactive explainer at the top, under the bar, then runs `then`. */
+/** Puts the page's nth interactive explainer at the top, under the menu and the path bar, then runs `then`. */
 const scrollToWidget = (n, then = '') => `const w = document.querySelectorAll('.widget')[${n}];
-  scrollTo(0, w.getBoundingClientRect().top + scrollY - 90); ${then}`;
+  scrollTo(0, w.getBoundingClientRect().top + scrollY - 130); ${then}`;
 
 export const SHOTS = [
   { name: 'track-empty', hash: '#/track', mode: 'web', empty: true },
@@ -34,6 +34,7 @@ export const SHOTS = [
   { name: 'low-level-design', hash: '#/read/low-level-design/classic-problems', mode: 'web' },
 
   { name: 'read', hash: '#/read', mode: 'web' },
+  { name: 'path-bar', hash: '#/read/system-design/fundamentals/caching', mode: 'web', run: `document.querySelector('[aria-label="Pages beside Fundamentals"]').click();` },
   { name: 'dsa-home', hash: '#/read/dsa', mode: 'web' },
   { name: 'dsa-concept', hash: '#/read/dsa/concept/time-complexity', mode: 'web' },
   { name: 'dsa-problem', hash: '#/read/dsa/best-time-to-buy-and-sell-stock', mode: 'web' },
