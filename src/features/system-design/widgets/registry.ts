@@ -1,17 +1,5 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-
-export interface WidgetDef {
-  title: string;
-  caption: string;
-  Component: LazyExoticComponent<ComponentType>;
-}
-
-/** Factory: each widget is code-split and only downloaded when a page embeds it. */
-const widget = <K extends string>(title: string, caption: string, load: () => Promise<Record<K, ComponentType>>, name: K): WidgetDef => ({
-  title,
-  caption,
-  Component: lazy(() => load().then((m) => ({ default: m[name] }))),
-});
+import { widget, type WidgetDef } from './define';
+import { dbmsWidgets } from './dbms/registry';
 
 /** Embed in Markdown with a fenced block: ```widget kafka``` */
 export const widgets: Record<string, WidgetDef> = {
@@ -25,4 +13,5 @@ export const widgets: Record<string, WidgetDef> = {
   architecture: widget('Monolith vs microservices', 'Run the same scenario against both and compare the blast radius.', () => import('./architecture/ArchitectureWidget'), 'ArchitectureWidget'),
   deploy: widget('From commit to production', 'Step through a GitLab pipeline, the registry, and a Kubernetes rolling update.', () => import('./deploy/DeployPipelineWidget'), 'DeployPipelineWidget'),
   http: widget('HTTP request explorer', 'Pick a method and an outcome; see the exchange and the semantics.', () => import('./http/HttpWidget'), 'HttpWidget'),
+  ...dbmsWidgets,
 };
