@@ -3,6 +3,7 @@
 
 import { mePath } from '@/features/me/paths';
 import { allItems, concepts, dsaPath, notes } from '@/features/dsa/data';
+import { playgroundPath, problems } from '@/features/playground/problems';
 import { questionPath, subjects } from '@/features/questions/bank';
 import type { ContentRepository } from '@/features/system-design/content/repository';
 import { extractToc } from '@/features/system-design/docs/extractToc';
@@ -18,7 +19,9 @@ const PAGES: SearchItem[] = [
   { id: 'p-fund', title: 'Fundamentals', subtitle: 'All System Design topics', group: 'Go to', to: `${SD}/fundamentals`, keywords: 'topics learn' },
   { id: 'p-play', title: 'Interview playbook', subtitle: 'Questions to ask, checklists, what to say', group: 'Go to', to: `${SD}/playbook`, keywords: 'checklist clarify questions mindset' },
   { id: 'p-drill', title: 'Drill', subtitle: 'Flashcards from every interview question', group: 'Go to', to: `${SD}/drill`, keywords: 'practice quiz flashcards questions' },
-  { id: 'p-canvas', title: 'Canvas', subtitle: 'Blank practice board', group: 'Go to', to: `${SD}/canvas`, keywords: 'playground whiteboard draw' },
+  { id: 'p-playground', title: 'Playground', subtitle: 'System Design · break a system, then fix it', group: 'Go to', to: playgroundPath.home, keywords: 'simulator failure scenario practice' },
+  ...problems.map((p) => ({ id: `p-pg-${p.slug}`, title: p.title, subtitle: 'Playground · simulator', group: 'Go to' as const, to: playgroundPath.problem(p.slug), keywords: `${p.blurb} ${p.skills.join(' ')} cache stampede`.toLowerCase() })),
+  { id: 'p-canvas', title: 'Canvas', subtitle: 'Blank practice board', group: 'Go to', to: `${SD}/canvas`, keywords: 'whiteboard draw' },
   { id: 'p-tests', title: 'Tests', subtitle: 'Timed DSA tests', group: 'Go to', to: '/plan/tests', keywords: 'contest weekly unit exam timed dsa' },
   { id: 'p-plan', title: 'Plan', subtitle: "Today's revision", group: 'Go to', to: '/plan', keywords: 'schedule today revise timetable interview level' },
   { id: 'p-track', title: 'Track', subtitle: 'Your job search', group: 'Go to', to: '/track', keywords: 'jobs applications tracker' },

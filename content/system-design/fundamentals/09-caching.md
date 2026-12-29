@@ -80,6 +80,8 @@ Race to know: *read miss → read old DB value → (concurrent write + delete) �
 | **Hot key** | One key overloads a single cache shard | Local in-process cache, key replication (`key#1..n`) |
 | **Inconsistency** | Users see stale data | TTL + invalidation; don't cache what must be exact (balances) |
 
+You can watch a stampede happen, and try each fix, in the [thundering herd playground](/read/system-design/playground/thundering-herd).
+
 ## Redis vs Memcached
 
 | | Redis | Memcached |
