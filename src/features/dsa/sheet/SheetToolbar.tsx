@@ -6,7 +6,7 @@ type Props = { query: string; onQuery: (q: string) => void; filter: SheetFilter;
 
 export function SheetToolbar({ query, onQuery, filter, onFilter }: Props) {
   return (
-    <div className="sticky top-13 z-10 -mx-6 flex flex-col gap-3 bg-bg/85 px-6 py-3 backdrop-blur-xl sm:flex-row sm:items-center">
+    <div className="sticky top-(--header-h) z-10 -mx-6 flex flex-col gap-3 bg-bg/85 px-6 py-3 backdrop-blur-xl sm:flex-row sm:items-center">
       <label className="flex flex-1 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 focus-within:border-line-strong">
         <Icon name="search" size={15} className="text-ink-4" />
         <input

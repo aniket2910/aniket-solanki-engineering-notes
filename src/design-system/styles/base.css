@@ -20,6 +20,8 @@
     /* A long word, link or file name breaks onto the next line rather than leaving its card. */
     overflow-wrap: break-word;
   }
+  /* Below the path bar (2.5rem), everything that sticks under the header sits lower. */
+  .with-path-bar { --header-h: calc(52px + 2.5rem); }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.015em; line-height: 1.15; }
   a { color: var(--link); }
   code { font-family: var(--mono); font-size: 0.88em; background: var(--fill); padding: 0.12em 0.4em; border-radius: 6px; }

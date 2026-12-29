@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../../design-system/Button';
 import { Icon } from '../../design-system/Icon';
 import { Segmented } from '../../design-system/Segmented';
-import { questionPath, subjectOf } from '../../features/questions/bank';
+import { subjectOf } from '../../features/questions/bank';
 import { LEVELS, type Level } from '../../features/questions/parse';
 import { QuestionBlock } from '../../features/questions/ui/QuestionBlock';
 import { SectionPager } from '../../features/questions/ui/SectionPager';
@@ -46,10 +46,6 @@ export default function SectionPage() {
   return (
     <div className="doc">
       <article className="doc__main">
-        <Link to={questionPath(s.id)} className="doc__back">
-          <Icon name="chevronLeft" size={14} strokeWidth={2} />
-          {s.title}
-        </Link>
         <header className="doc__header">
           <div className="eyebrow">
             {s.title} · {sec.questions.length} questions
