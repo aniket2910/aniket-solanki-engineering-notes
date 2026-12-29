@@ -64,7 +64,7 @@ export function TestRoom({ t, byId }: { t: DsaTest; byId: Map<string, PlanItem> 
             </div>
             <UnderstandSection key={problem.id} note={note} />
           </div>
-          <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
+          <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.75rem)]">
             <TestEditor key={problem.id} test={t.id} id={problem.id} note={note} item={item} onPass={() => pass('app')} />
             {!problem.result && (
               <p className="flex flex-wrap items-center gap-3 border-t border-line pt-4 text-sm text-ink-3">

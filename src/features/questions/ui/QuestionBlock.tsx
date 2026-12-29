@@ -11,7 +11,7 @@ export function QuestionBlock({ q, n, quiz, labels }: Props) {
   const [shown, setShown] = useState(false);
   const open = !quiz || shown;
   return (
-    <section id={q.id} className="scroll-mt-24 border-t border-line pt-10 first:border-t-0 first:pt-0">
+    <section id={q.id} className="scroll-mt-[calc(var(--header-h)+1.5rem)] border-t border-line pt-10 first:border-t-0 first:pt-0">
       <div className="flex items-start gap-3">
         <span className="pt-1.5 font-mono text-xs text-ink-4">{String(n).padStart(2, '0')}</span>
         <div className="flex min-w-0 flex-col gap-2">

@@ -132,6 +132,12 @@ A contest on Wednesdays and Fridays, a weekly test on Mondays, and a unit test a
 
 ![Tests taken, cleared and missed](docs/screenshots/plan-tests.png)
 
+### Moving around
+
+Every page inside Read and Plan has a path bar. Click a name to go up a level, or its arrow to jump to any page beside it: from a caching note straight to the interview playbook, or from DBMS to React. Long lists have a search box, and new notes appear in it by themselves.
+
+![The path bar on the caching note, with the list of System Design sections open](docs/screenshots/path-bar.png)
+
 ### Read: DSA
 
 Complexity first, then 165 problems grouped by pattern, each with the idea in one line, hints, an approach, a TypeScript solution and an editor that runs your answer against tests in the browser. A cheat sheet and spaced repetition bring problems back when they are due.
@@ -291,6 +297,7 @@ src/
   design-system/    tokens + Tailwind theme, icons, cards, badges, motion presets
   features/         one folder per feature (content, dsa, tracker, ...)
   features/dsa/     sheet, concept and problem pages, the editor, the test runner (Web Worker), progress
+  features/path-bar/ where a page sits in the app, and the lists to move between pages
   features/system-design/  docs reader, interactive widgets, reference and practice canvas, playbook, drill
   features/search/  the ⌘K palette across every topic
   features/plan/    the daily plan and timed tests: model/ (pure functions), ui/

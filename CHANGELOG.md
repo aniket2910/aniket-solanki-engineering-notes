@@ -4,6 +4,18 @@ Every notable change to this project. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-29
+
+Move between subjects, sections and pages without going back to the start.
+
+### Added
+
+- **Path bar** on every page inside Read and Plan. It shows where you are, for example Read / System Design / Fundamentals / Caching. Click a name to go up, use its arrow to open another page at the same level, or use **Go to** for the pages inside a section. Long lists have a search box.
+
+### Changed
+
+- The path bar replaces the separate back links on notes, problems, systems and question pages.
+
 ## [2.1.0] - 2026-12-29
 
 Databases, from the first definition to the questions that test real depth.
@@ -106,7 +118,8 @@ These stages had no version numbers. The dates come from the commit history.
 - **September 2026:** notes on React, JavaScript, AI engineering, research papers and storytelling, and a React practice playground.
 - **May to July 2026:** the start, as a repository of DSA notes and solved problems.
 
-[Unreleased]: ../../compare/v2.1.0...HEAD
+[Unreleased]: ../../compare/v2.2.0...HEAD
+[2.2.0]: ../../compare/v2.1.0...v2.2.0
 [2.1.0]: ../../compare/v2.0.0...v2.1.0
 [2.0.0]: ../../compare/v1.1.0...v2.0.0
 [1.1.0]: ../../compare/v1.0.0...v1.1.0

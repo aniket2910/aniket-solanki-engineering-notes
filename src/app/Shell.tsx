@@ -2,8 +2,10 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Icon } from '../design-system/Icon';
 import { IconButton } from '../design-system/IconButton';
+import { hasPathBar } from '../features/path-bar/path';
 import { useCommandPalette } from '../features/search/useCommandPalette';
 import { useTheme } from '../shared/hooks/useTheme';
+import { cx } from '../shared/lib/cx';
 import { whenIdle } from '../shared/lib/whenIdle';
 import { AnimatedOutlet } from './AnimatedOutlet';
 import { Brand } from './Brand';
@@ -12,6 +14,8 @@ import { NavItem } from './NavItem';
 import { preloadPages } from './routes';
 
 const CommandPalette = lazy(() => import('../features/search/CommandPalette').then((m) => ({ default: m.CommandPalette })));
+
+const PathBar = lazy(() => import('../features/path-bar/PathBar'));
 
 const DailyScout = lazy(() => import('../features/scout/ui/DailyScout'));
 
@@ -24,6 +28,7 @@ export function Shell() {
   const { theme, toggle } = useTheme();
   const { pathname } = useLocation();
   const palette = useCommandPalette();
+  const withPath = hasPathBar(pathname);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -61,7 +66,14 @@ export function Shell() {
           <IconButton icon={theme === 'dark' ? 'sun' : 'moon'} label={theme === 'dark' ? 'Switch to light' : 'Switch to dark'} onClick={toggle} />
         </div>
       </header>
-      <main className="flex flex-1 flex-col">
+      {withPath && (
+        <div className="sticky top-13 z-[15] h-10 border-b border-line bg-bg/90 px-4 backdrop-blur-xl">
+          <Suspense fallback={null}>
+            <PathBar path={pathname} />
+          </Suspense>
+        </div>
+      )}
+      <main className={cx('flex flex-1 flex-col', withPath && 'with-path-bar')}>
         <AnimatedOutlet />
       </main>
       {idle && (
