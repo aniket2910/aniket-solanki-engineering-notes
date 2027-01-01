@@ -11,6 +11,7 @@ I am a full-stack developer, and I am learning this step by step. After I learn 
 | No. | Chapter | What it covers | Status |
 | :--- | :--- | :--- | :--- |
 | 01 | [The Evolution of AI](./01-evolution-of-ai.md) | How AI started, what each stage could not do, and how it reached LLMs and agents | Done |
+| 02 | [Does ChatGPT Know, or Does It Guess?](./02-does-chatgpt-know-or-guess.md) | Search engines and LLMs, why models hallucinate, how to check an answer, and how tools help | Done |
 
 More chapters will be added here as I learn them.
 
