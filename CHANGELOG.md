@@ -4,6 +4,16 @@ Every notable change to this project. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [2.4.0] - 2027-01-02
+
+The start of a course on how AI works.
+
+### Added
+
+- **AI Engineer**, a new course in Read, in simple English. The first three chapters are the evolution of AI, whether ChatGPT knows or guesses, and the secret language of LLMs (Large Language Models). Each ends with questions and an exercise.
+- **A live tokenizer** in the third chapter: type any text and see the tokens a GPT model reads, with their IDs and counts. It runs on your computer.
+- The chapters are in the search and the path bar.
+
 ## [2.3.0] - 2027-01-02
 
 A place to break a system and learn how to fix it.
@@ -128,7 +138,8 @@ These stages had no version numbers. The dates come from the commit history.
 - **September 2026:** notes on React, JavaScript, AI engineering, research papers and storytelling, and a React practice playground.
 - **May to July 2026:** the start, as a repository of DSA notes and solved problems.
 
-[Unreleased]: ../../compare/v2.3.0...HEAD
+[Unreleased]: ../../compare/v2.4.0...HEAD
+[2.4.0]: ../../compare/v2.3.0...v2.4.0
 [2.3.0]: ../../compare/v2.2.0...v2.3.0
 [2.2.0]: ../../compare/v2.1.0...v2.2.0
 [2.1.0]: ../../compare/v2.0.0...v2.1.0
