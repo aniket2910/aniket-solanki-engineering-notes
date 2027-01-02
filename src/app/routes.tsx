@@ -19,7 +19,6 @@ const DsaHomePage = page(() => import('../pages/dsa/DsaHomePage'));
 const ConceptPage = page(() => import('../pages/dsa/ConceptPage'));
 const ProblemPage = page(() => import('../pages/dsa/ProblemPage'));
 const CheatSheetPage = page(() => import('../pages/dsa/CheatSheetPage'));
-
 const SubjectPage = page(() => import('../pages/questions/SubjectPage'));
 const SectionPage = page(() => import('../pages/questions/SectionPage'));
 
@@ -37,7 +36,9 @@ const SystemsPage = named(() => import('../pages/system-design/SystemsPage'), 'S
 const SystemPage = named(() => import('../pages/system-design/SystemPage'), 'SystemPage');
 const PlaybookPage = named(() => import('../pages/system-design/PlaybookPage'), 'PlaybookPage');
 const DrillPage = named(() => import('../pages/system-design/DrillPage'), 'DrillPage');
-const PlaygroundPage = named(() => import('../pages/system-design/PlaygroundPage'), 'PlaygroundPage');
+const CanvasPage = named(() => import('../pages/system-design/CanvasPage'), 'CanvasPage');
+const PlaygroundHomePage = page(() => import('../pages/system-design/PlaygroundHomePage'));
+const PlaygroundProblemPage = page(() => import('../pages/system-design/PlaygroundProblemPage'));
 
 /** Read → DSA, System Design, and the question banks (JavaScript, React, Node.js, design patterns). */
 export const readRoutes = (
@@ -53,7 +54,9 @@ export const readRoutes = (
     <Route path="read/system-design/systems/:slug/:tab?" element={<SystemPage />} />
     <Route path="read/system-design/playbook" element={<PlaybookPage />} />
     <Route path="read/system-design/drill" element={<DrillPage />} />
-    <Route path="read/system-design/canvas" element={<PlaygroundPage />} />
+    <Route path="read/system-design/canvas" element={<CanvasPage />} />
+    <Route path="read/system-design/playground" element={<PlaygroundHomePage />} />
+    <Route path="read/system-design/playground/:slug" element={<PlaygroundProblemPage />} />
     <Route path="read/:subject" element={<SubjectPage />} />
     <Route path="read/:subject/:section" element={<SectionPage />} />
   </>

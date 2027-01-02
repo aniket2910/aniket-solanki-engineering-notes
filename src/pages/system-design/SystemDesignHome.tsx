@@ -2,6 +2,7 @@ import { Card } from '@/design-system/Card';
 import { Page, PageHeader, Section } from '@/design-system/Page';
 import { Stagger, StaggerItem } from '@/design-system/Stagger';
 import type { IconName } from '@/design-system/Icon';
+import { playgroundPath } from '@/features/playground/problems';
 import { content } from '@/features/system-design/content/repository';
 import { drillSources } from '@/features/system-design/drill/sources';
 import { playbook } from '@/features/system-design/playbook/playbook';
@@ -14,6 +15,7 @@ const checks = playbook.sections.reduce((n, s) => n + s.items.length, 0);
 const AREAS: { to: string; icon: IconName; title: string; blurb: string }[] = [
   { to: `${SD}/fundamentals`, icon: 'layers', title: 'Fundamentals', blurb: `${content.fundamentals.length} topics through trade-offs, from scaling and caching to consensus and security.` },
   { to: `${SD}/systems`, icon: 'nodes', title: 'Systems', blurb: `${ready} full case studies with clickable reference designs, and ${content.systems.length - ready} more on the way.` },
+  { to: playgroundPath.home, icon: 'pulse', title: 'Playground', blurb: 'Send traffic to a system, watch it break, and compare the fixes and their trade-offs.' },
   { to: `${SD}/playbook`, icon: 'check', title: 'Interview playbook', blurb: `${checks} things to ask, check and say, each with why it matters.` },
   { to: `${SD}/drill`, icon: 'spark', title: 'Drill', blurb: `${questions} interview questions as flashcards. Answer out loud; the ones you miss come back.` },
   { to: `${SD}/canvas`, icon: 'grid', title: 'Practice canvas', blurb: 'A blank whiteboard with the component library, a phase timer and undo.' },

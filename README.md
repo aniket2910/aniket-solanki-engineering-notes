@@ -32,7 +32,7 @@ Take a deep breath. You’ve got this. Let's make this preparation journey a lit
 
 - **Your journey:** the app opens on one line that rises and falls with your work each day, built from your roles, your wins, your study days, and GitHub, LeetCode, GitLab or Codeforces.
 - **Plan:** what to revise today, built around your hours, your level in each topic and your next interview, with timed DSA tests.
-- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 165 DSA problems with a code runner, 67 System Design fundamentals with reference designs and a practice canvas, and 521 questions for JavaScript, React, Node.js, DBMS and SQL, design patterns, low-level design, cloud and DevOps, and messaging.
+- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 165 DSA problems with a code runner, 67 System Design fundamentals with reference designs, a practice canvas and a playground where you break a system and fix it, and 521 questions for JavaScript, React, Node.js, DBMS and SQL, design patterns, low-level design, cloud and DevOps, and messaging.
 - **Track:** a private tracker for your job search and career: what you are aiming for this year, every application, every interview round, offers, and a journal of your wins for the next resume. **Job Scout** finds open jobs that fit you, through your own Claude.
 
 Clone it and run it: the notes are there, and the tracker starts **empty**. Everything you add stays on your machine.
@@ -163,6 +163,16 @@ Complexity first, then 165 problems grouped by pattern, each with the idea in on
 |---|---|
 | ![System Design fundamentals](docs/screenshots/system-design-topic.png) | ![The practice canvas](docs/screenshots/system-design-canvas.png) |
 | The fundamentals, in the order an interview uses them. | A canvas to sketch and practise your own designs. |
+
+### Read: system design playground
+
+Send traffic to a small system, watch it break, then fix it. The first problem is the thundering herd: a cached item expires and thousands of requests reach the database together. Pick the cause, play 30 seconds, and move over the charts to see any moment.
+
+![Many items expire together: more than 2,000 queries line up at the database and page errors start](docs/screenshots/playground-herd.png)
+
+Then switch on any of six fixes and compare the result with the same traffic without them. Each fix says how it works, why, why not and what it costs. It is a simple model for learning, not for planning real capacity.
+
+![The result with random expiry times: the goals are met, beside the numbers without fixes](docs/screenshots/playground-fix.png)
 
 ### Read: question banks
 
@@ -299,6 +309,7 @@ src/
   features/dsa/     sheet, concept and problem pages, the editor, the test runner (Web Worker), progress
   features/path-bar/ where a page sits in the app, and the lists to move between pages
   features/system-design/  docs reader, interactive widgets, reference and practice canvas, playbook, drill
+  features/playground/ the system design simulators: the model (pure functions) and its page
   features/search/  the ⌘K palette across every topic
   features/plan/    the daily plan and timed tests: model/ (pure functions), ui/
   features/journey/ the journey line, medals and streak

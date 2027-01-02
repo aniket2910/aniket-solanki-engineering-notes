@@ -17,6 +17,10 @@ const scrollTo = (text) => `const h = [...document.querySelectorAll('h2, h3')].f
 const scrollToWidget = (n, then = '') => `const w = document.querySelectorAll('.widget')[${n}];
   scrollTo(0, w.getBoundingClientRect().top + scrollY - 130); ${then}`;
 
+/** In a playground problem: picks the cause, runs `then`, and moves the time to the end of the run. */
+const playHerd = (then = '') => `${click('Many items expire together')} ${then}
+  setTimeout(() => document.querySelector('input[aria-valuetext="0.0 s"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })), 300);`;
+
 export const SHOTS = [
   { name: 'track-empty', hash: '#/track', mode: 'web', empty: true },
   { name: 'home-empty', hash: '#/', mode: 'web', empty: true },
@@ -43,6 +47,23 @@ export const SHOTS = [
   { name: 'system-design-topic', hash: '#/read/system-design/fundamentals', mode: 'web' },
   { name: 'system-design-system', hash: '#/read/system-design/systems/ride-booking/design', mode: 'web' },
   { name: 'system-design-canvas', hash: '#/read/system-design/canvas', mode: 'web' },
+  {
+    name: 'playground-herd',
+    hash: '#/read/system-design/playground/thundering-herd',
+    mode: 'web',
+    // Points at the chart where the errors start, so the system above it shows that moment.
+    run: `${playHerd()} setTimeout(() => {
+      const lab = document.querySelector('[aria-label=Simulator]'); scrollTo(0, lab.getBoundingClientRect().top + scrollY - 110);
+      const chart = lab.querySelector('svg[role=img]'); const r = chart.getBoundingClientRect();
+      chart.dispatchEvent(new PointerEvent('pointermove', { clientX: r.left + 44 + (r.width - 52) * 0.42, clientY: r.top + 40, bubbles: true })); }, 900);`,
+  },
+  {
+    name: 'playground-fix',
+    hash: '#/read/system-design/playground/thundering-herd',
+    mode: 'web',
+    run: `${playHerd("document.querySelector('main input[type=checkbox]').click();")} setTimeout(() => {
+      const chart = document.querySelector('[aria-label=Simulator] figure'); scrollTo(0, chart.getBoundingClientRect().top + scrollY - 120); }, 900);`,
+  },
   { name: 'questions-subject', hash: '#/read/javascript', mode: 'web' },
   { name: 'questions-section', hash: '#/read/react/hooks', mode: 'web' },
   { name: 'dbms-subject', hash: '#/read/dbms', mode: 'web' },

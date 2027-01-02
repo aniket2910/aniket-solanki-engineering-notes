@@ -4,6 +4,16 @@ Every notable change to this project. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [2.3.0] - 2027-01-02
+
+A place to break a system and learn how to fix it.
+
+### Added
+
+- **System design playground**, in System Design. Pick what goes wrong, send 30 seconds of traffic, watch the system fail, then switch on fixes and compare the result with the run without them.
+- **Thundering herd**, the first problem: a hot item expires, many items expire together, or the cache restarts empty. Six fixes, each with how it works, why, why not and what it costs. You can change the traffic, the rebuild time, the database connections and the number of servers. An answer to say in an interview and five follow-up questions are below it.
+- The caching note links to the playground, and it is in the search.
+
 ## [2.2.0] - 2027-01-02
 
 Move between subjects, sections and pages without going back to the start.
@@ -118,7 +128,8 @@ These stages had no version numbers. The dates come from the commit history.
 - **September 2026:** notes on React, JavaScript, AI engineering, research papers and storytelling, and a React practice playground.
 - **May to July 2026:** the start, as a repository of DSA notes and solved problems.
 
-[Unreleased]: ../../compare/v2.2.0...HEAD
+[Unreleased]: ../../compare/v2.3.0...HEAD
+[2.3.0]: ../../compare/v2.2.0...v2.3.0
 [2.2.0]: ../../compare/v2.1.0...v2.2.0
 [2.1.0]: ../../compare/v2.0.0...v2.1.0
 [2.0.0]: ../../compare/v1.1.0...v2.0.0
