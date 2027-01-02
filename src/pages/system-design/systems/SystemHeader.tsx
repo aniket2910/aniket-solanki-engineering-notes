@@ -13,7 +13,7 @@ const TABS = [
 export function SystemHeader({ meta, tab }: { meta: SystemMeta; tab: SystemTab }) {
   return (
     <CaseHeader
-      back={{ to: '/read/system-design/systems', label: meta.title.split(' (')[0] }}
+      title={meta.title.split(' (')[0]}
       base={`/read/system-design/systems/${meta.slug}`}
       tabs={TABS}
       active={tab}

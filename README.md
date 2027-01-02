@@ -28,11 +28,11 @@ Take a deep breath. You’ve got this. Let's make this preparation journey a lit
 
 ![The main page: a journey line that goes up and down each day, with a year of activity](docs/screenshots/home.png)
 
-![The Read page: DSA, System Design and question banks for JavaScript, React, Node.js and design patterns](docs/screenshots/read.png)
+![The Read page: DSA, System Design and question banks for JavaScript, React, Node.js, DBMS and more](docs/screenshots/read.png)
 
 - **Your journey:** the app opens on one line that rises and falls with your work each day, built from your roles, your wins, your study days, and GitHub, LeetCode, GitLab or Codeforces.
 - **Plan:** what to revise today, built around your hours, your level in each topic and your next interview, with timed DSA tests.
-- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 165 DSA problems with a code runner, 67 System Design fundamentals with reference designs and a practice canvas, and 450 questions for JavaScript, React, Node.js, design patterns, low-level design, cloud and DevOps, and messaging.
+- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 165 DSA problems with a code runner, 67 System Design fundamentals with reference designs and a practice canvas, and 521 questions for JavaScript, React, Node.js, DBMS and SQL, design patterns, low-level design, cloud and DevOps, and messaging.
 - **Track:** a private tracker for your job search and career: what you are aiming for this year, every application, every interview round, offers, and a journal of your wins for the next resume. **Job Scout** finds open jobs that fit you, through your own Claude.
 
 Clone it and run it: the notes are there, and the tracker starts **empty**. Everything you add stays on your machine.
@@ -132,6 +132,12 @@ A contest on Wednesdays and Fridays, a weekly test on Mondays, and a unit test a
 
 ![Tests taken, cleared and missed](docs/screenshots/plan-tests.png)
 
+### Moving around
+
+Every page inside Read and Plan has a path bar. Click a name to go up a level, or its arrow to jump to any page beside it: from a caching note straight to the interview playbook, or from DBMS to React. Long lists have a search box, and new notes appear in it by themselves.
+
+![The path bar on the caching note, with the list of System Design sections open](docs/screenshots/path-bar.png)
+
 ### Read: DSA
 
 Complexity first, then 165 problems grouped by pattern, each with the idea in one line, hints, an approach, a TypeScript solution and an editor that runs your answer against tests in the browser. A cheat sheet and spaced repetition bring problems back when they are due.
@@ -160,12 +166,25 @@ Complexity first, then 165 problems grouped by pattern, each with the idea in on
 
 ### Read: question banks
 
-JavaScript, React, Node.js, design patterns, cloud and DevOps (AWS, Docker, Kubernetes) and messaging (Kafka, RabbitMQ, SQS), 450 questions in all with low-level design, plus **Interview communication**: how to answer out loud, from the introduction and career gaps to defending resume bullets, behavioral stories, the HR call, salary negotiation and the questions to ask. Every question is tagged basic, intermediate or advanced and answered the way you would say it in the room: one line first, then a picture to think with, why it matters, and code. Hide the answers to test yourself.
+JavaScript, React, Node.js, DBMS and SQL, design patterns, cloud and DevOps (AWS, Docker, Kubernetes) and messaging (Kafka, RabbitMQ, SQS), 521 questions in all with low-level design, plus **Interview communication**: how to answer out loud, from the introduction and career gaps to defending resume bullets, behavioral stories, the HR call, salary negotiation and the questions to ask. Every question is tagged basic, intermediate or advanced and answered the way you would say it in the room: one line first, then a picture to think with, why it matters, and code. Hide the answers to test yourself.
 
 | | |
 |---|---|
 | ![The JavaScript question bank](docs/screenshots/questions-subject.png) | ![React hooks questions](docs/screenshots/questions-section.png) |
 | Each subject is split into sections with their question counts. | Filter by level, hide answers, jump from the outline. |
+
+### Read: DBMS and SQL
+
+Twelve topics, from what a database is to normalization, transactions, locking, indexing, window functions and safe schema changes. One food delivery example runs through them, and every topic has an interactive diagram: crash a money transfer, run two transactions at different isolation levels, check a schedule, find a key, or search with and without an index.
+
+![Two transactions at the same time: pick a problem and an isolation level](docs/screenshots/dbms-isolation.png)
+
+| | |
+|---|---|
+| ![Normalizing one table step by step](docs/screenshots/dbms-normalization.png) | ![The join explorer](docs/screenshots/dbms-join.png) |
+| From one wide table to 3NF, with the problem marked in each step. | Change the join type and see which rows stay. |
+
+![The twelve DBMS and SQL topics](docs/screenshots/dbms-subject.png)
 
 ### Read: low-level design
 
@@ -278,6 +297,7 @@ src/
   design-system/    tokens + Tailwind theme, icons, cards, badges, motion presets
   features/         one folder per feature (content, dsa, tracker, ...)
   features/dsa/     sheet, concept and problem pages, the editor, the test runner (Web Worker), progress
+  features/path-bar/ where a page sits in the app, and the lists to move between pages
   features/system-design/  docs reader, interactive widgets, reference and practice canvas, playbook, drill
   features/search/  the ⌘K palette across every topic
   features/plan/    the daily plan and timed tests: model/ (pure functions), ui/
@@ -292,7 +312,7 @@ src/
   shared/           framework-free helpers and generic hooks
 server/             the tracker API (a Vite plugin in dev, app.ts + main.ts in production), file and Postgres storage, ai/ providers and tasks, activity/ readers for each coding site
 desktop/            the Electron app: main process, menu, preload, paths and PATH helpers, icon, esbuild and electron-builder config
-scripts/            check-source.mjs (120-line and no-inline-style rules), check-content.ts, check-lld.ts (runs the low-level design code), check-tracker.ts, seed-demo.ts
+scripts/            check-source.mjs (120-line and no-inline-style rules), check-content.ts, check-lld.ts (runs the low-level design code), check-dbms.ts (the rules behind the DBMS diagrams), check-tracker.ts, seed-demo.ts
   screenshots/      npm run screenshots: the README images, captured from the real app in headless Chrome, with made-up data
 docs/               FEATURES.md (every feature in detail), RELEASING.md (the release checklist) and screenshots/
 ```

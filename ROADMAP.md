@@ -17,10 +17,10 @@ Engineering Notes is being built in the open, one piece at a time. This page say
 |---|---|
 | Read: DSA (165 problems, concepts, code runner, spaced repetition) | Done |
 | Read: System Design (67 fundamentals, 8 reference systems, practice canvas, drill) | Done |
-| Read: question banks for JavaScript, React, Node.js, design patterns, low-level design, cloud and messaging (450 questions by level) | Done |
+| Read: question banks for JavaScript, React, Node.js, DBMS and SQL, design patterns, low-level design, cloud and messaging (521 questions by level) | Done |
 | Your journey: the daily line, coding accounts, streak and medals | Done |
 | Plan: daily revision, level check, interview mode, timed DSA tests | Done |
-| ⌘K search across every note | Done |
+| ⌘K search across every note, and a path bar to move between pages | Done |
 | Track: targets, applications, rounds, offers, insights, calendar | Done |
 | Undo and redo on Track, Me and Settings | Done |
 | Me: profile, experience, skills, answers, card, and the resume editor with PDF | Done |

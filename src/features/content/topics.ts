@@ -22,6 +22,7 @@ export const topics: Topic[] = [
   { id: 'javascript', title: 'JavaScript', blurb: 'Types, scope and closures, this, async and the event loop, the browser, performance and security.', icon: 'braces', status: 'live' },
   { id: 'react', title: 'React', blurb: 'Rendering and reconciliation, every hook, state and context, performance, SSR and server components.', icon: 'atom', status: 'live' },
   { id: 'node', title: 'Node.js', blurb: 'The event loop and libuv, streams and buffers, processes and threads, security and production.', icon: 'server', status: 'live' },
+  { id: 'dbms', title: 'DBMS and SQL', blurb: 'ER model, keys, normalization, transactions, locking, indexing and SQL up to window functions, with interactive diagrams.', icon: 'database', status: 'live' },
   { id: 'design-patterns', title: 'Design patterns', blurb: 'OOP, design principles, and the creational, structural and behavioural patterns.', icon: 'layers', status: 'live' },
   { id: 'low-level-design', title: 'Low-level design', blurb: 'How to run the round, then rate limiters, login, booking, parking lots and more, each with working code.', icon: 'grid', status: 'live' },
   { id: 'cloud', title: 'Cloud and DevOps', blurb: 'AWS (EC2, ECS, EKS, S3, RDS, Secrets Manager), Docker, Kubernetes, CI/CD and observability.', icon: 'cube', status: 'live' },

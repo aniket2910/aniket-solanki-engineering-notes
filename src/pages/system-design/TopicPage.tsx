@@ -34,7 +34,6 @@ export function TopicPage() {
   return (
     <DocLayout
       key={slug}
-      back={{ to: '/read/system-design/fundamentals', label: 'Fundamentals' }}
       eyebrow={topic.category}
       title={topic.title}
       lead={topic.summary}

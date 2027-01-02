@@ -13,6 +13,10 @@ const click = (text) => `[...document.querySelectorAll('button, [role=radio]')].
 const scrollTo = (text) => `const h = [...document.querySelectorAll('h2, h3')].find((x) => x.textContent.trim().startsWith('${text}'));
   scrollTo(0, h.getBoundingClientRect().top + scrollY - 90);`;
 
+/** Puts the page's nth interactive explainer at the top, under the menu and the path bar, then runs `then`. */
+const scrollToWidget = (n, then = '') => `const w = document.querySelectorAll('.widget')[${n}];
+  scrollTo(0, w.getBoundingClientRect().top + scrollY - 130); ${then}`;
+
 export const SHOTS = [
   { name: 'track-empty', hash: '#/track', mode: 'web', empty: true },
   { name: 'home-empty', hash: '#/', mode: 'web', empty: true },
@@ -30,6 +34,7 @@ export const SHOTS = [
   { name: 'low-level-design', hash: '#/read/low-level-design/classic-problems', mode: 'web' },
 
   { name: 'read', hash: '#/read', mode: 'web' },
+  { name: 'path-bar', hash: '#/read/system-design/fundamentals/caching', mode: 'web', run: `document.querySelector('[aria-label="Pages beside Fundamentals"]').click();` },
   { name: 'dsa-home', hash: '#/read/dsa', mode: 'web' },
   { name: 'dsa-concept', hash: '#/read/dsa/concept/time-complexity', mode: 'web' },
   { name: 'dsa-problem', hash: '#/read/dsa/best-time-to-buy-and-sell-stock', mode: 'web' },
@@ -40,6 +45,10 @@ export const SHOTS = [
   { name: 'system-design-canvas', hash: '#/read/system-design/canvas', mode: 'web' },
   { name: 'questions-subject', hash: '#/read/javascript', mode: 'web' },
   { name: 'questions-section', hash: '#/read/react/hooks', mode: 'web' },
+  { name: 'dbms-subject', hash: '#/read/dbms', mode: 'web' },
+  { name: 'dbms-normalization', hash: '#/read/dbms/normalization', mode: 'web', run: scrollToWidget(0, click('1NF: one value in each cell')) },
+  { name: 'dbms-isolation', hash: '#/read/dbms/concurrency-control', mode: 'web', run: scrollToWidget(0) },
+  { name: 'dbms-join', hash: '#/read/dbms/joins-grouping-schema-changes', mode: 'web', run: scrollToWidget(0, click('LEFT')) },
   {
     name: 'search',
     hash: '#/read',
