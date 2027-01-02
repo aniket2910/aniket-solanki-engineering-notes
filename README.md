@@ -32,7 +32,7 @@ Take a deep breath. You’ve got this. Let's make this preparation journey a lit
 
 - **Your journey:** the app opens on one line that rises and falls with your work each day, built from your roles, your wins, your study days, and GitHub, LeetCode, GitLab or Codeforces.
 - **Plan:** what to revise today, built around your hours, your level in each topic and your next interview, with timed DSA tests.
-- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 165 DSA problems with a code runner, 67 System Design fundamentals with reference designs, a practice canvas and a playground where you break a system and fix it, and 521 questions for JavaScript, React, Node.js, DBMS and SQL, design patterns, low-level design, cloud and DevOps, and messaging.
+- **Read:** interview notes, one topic at a time: the concept, how to answer it, and the follow-ups that come up. 165 DSA problems with a code runner, 67 System Design fundamentals with reference designs, a practice canvas and a playground where you break a system and fix it, and 521 questions for JavaScript, React, Node.js, DBMS and SQL, design patterns, low-level design, cloud and DevOps, and messaging. The **AI Engineer course** is being written there too, chapter by chapter.
 - **Track:** a private tracker for your job search and career: what you are aiming for this year, every application, every interview round, offers, and a journal of your wins for the next resume. **Job Scout** finds open jobs that fit you, through your own Claude.
 
 Clone it and run it: the notes are there, and the tracker starts **empty**. Everything you add stays on your machine.
@@ -196,6 +196,16 @@ Twelve topics, from what a database is to normalization, transactions, locking, 
 
 ![The twelve DBMS and SQL topics](docs/screenshots/dbms-subject.png)
 
+### Read: the AI Engineer course
+
+How AI works and how to build products with it, in simple English, written as I learn it. Three chapters are ready: the evolution of AI, whether ChatGPT knows or guesses, and the secret language of LLMs (Large Language Models). Each one starts with the problem people had, explains the idea, and ends with questions and a small exercise. More chapters are coming.
+
+![The AI Engineer course, with its chapters in reading order](docs/screenshots/ai-course.png)
+
+The third chapter has a live tokenizer. Type any text and see the pieces a model reads. It runs on your computer, so the text is not sent anywhere.
+
+![A sentence split into tokens, with the counts](docs/screenshots/ai-tokenizer.png)
+
 ### Read: low-level design
 
 How to run the round, the building blocks, the classic problems (parking lot, elevator, splitting expenses) and product features (login, booking, notifications). Each design has its scope, working code, the trade-offs and the change the interviewer asks for next.
@@ -302,6 +312,7 @@ content/            the notes, as data (exempt from the line rule)
   types.ts          shapes of a problem page and a concept page
   dsa/              the DSA sheet: concepts/, notes/ (one file per problem), sheet.ts
   system-design/    fundamentals/ (Markdown), systems/ (write-ups + diagrams), playbook/
+  ai-engineer/      the AI Engineer course, one Markdown file per chapter
 src/
   app/              router, shell, top bar, page transitions
   design-system/    tokens + Tailwind theme, icons, cards, badges, motion presets
@@ -323,7 +334,7 @@ src/
   shared/           framework-free helpers and generic hooks
 server/             the tracker API (a Vite plugin in dev, app.ts + main.ts in production), file and Postgres storage, ai/ providers and tasks, activity/ readers for each coding site
 desktop/            the Electron app: main process, menu, preload, paths and PATH helpers, icon, esbuild and electron-builder config
-scripts/            check-source.mjs (120-line and no-inline-style rules), check-content.ts, check-lld.ts (runs the low-level design code), check-dbms.ts (the rules behind the DBMS diagrams), check-tracker.ts, seed-demo.ts
+scripts/            check-source.mjs (120-line and no-inline-style rules), check-content.ts, check-lld.ts (runs the low-level design code), check-dbms.ts (the rules behind the DBMS diagrams), check-course.ts (the AI Engineer chapters and the tokenizer), check-tracker.ts, seed-demo.ts
   screenshots/      npm run screenshots: the README images, captured from the real app in headless Chrome, with made-up data
 docs/               FEATURES.md (every feature in detail), RELEASING.md (the release checklist) and screenshots/
 ```

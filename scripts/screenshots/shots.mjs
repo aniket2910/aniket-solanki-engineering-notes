@@ -66,6 +66,8 @@ export const SHOTS = [
   },
   { name: 'questions-subject', hash: '#/read/javascript', mode: 'web' },
   { name: 'questions-section', hash: '#/read/react/hooks', mode: 'web' },
+  { name: 'ai-course', hash: '#/read/ai-engineer', mode: 'web' },
+  { name: 'ai-tokenizer', hash: '#/read/ai-engineer/secret-language-of-llms', mode: 'web', run: scrollToWidget(0, click('Convert to tokens')) },
   { name: 'dbms-subject', hash: '#/read/dbms', mode: 'web' },
   { name: 'dbms-normalization', hash: '#/read/dbms/normalization', mode: 'web', run: scrollToWidget(0, click('1NF: one value in each cell')) },
   { name: 'dbms-isolation', hash: '#/read/dbms/concurrency-control', mode: 'web', run: scrollToWidget(0) },
