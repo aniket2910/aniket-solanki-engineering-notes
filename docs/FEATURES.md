@@ -46,6 +46,16 @@ Many System Design pages and every **DBMS and SQL** topic have a diagram you can
 
 A note adds one with a fenced `widget` block. `npm run check:dbms` checks the rules behind the DBMS diagrams.
 
+## The AI Engineer course
+
+Read → AI Engineer is a course in simple English on how AI works and how to build products with it. Chapters are added one by one; three are ready.
+
+- **Each chapter** starts with the problem and the story behind an idea, then how it works, where it goes wrong, questions with answers, and a small exercise. Links at the end go to the chapters beside it.
+- **The tokenizer**, in chapter 3, splits any text the way OpenAI's GPT models do. Pick one of three tokenizers, and see the pieces or their token IDs, with counts of tokens, words and characters. It runs on your computer.
+- The chapters are in the search and in the path bar.
+
+A chapter is one numbered Markdown file in `content/ai-engineer/`. `npm run check:course` checks the chapters and the tokenizer.
+
 ## The system design playground
 
 Read → System Design → Playground has problems you can break and fix. The first is the **thundering herd**.

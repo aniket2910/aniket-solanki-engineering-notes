@@ -3,6 +3,7 @@
 
 import { mePath } from '@/features/me/paths';
 import { allItems, concepts, dsaPath, notes } from '@/features/dsa/data';
+import { courseItems } from '@/features/ai-engineer/searchItems';
 import { playgroundPath, problems } from '@/features/playground/problems';
 import { questionPath, subjects } from '@/features/questions/bank';
 import type { ContentRepository } from '@/features/system-design/content/repository';
@@ -104,5 +105,5 @@ function questionItems(): SearchItem[] {
 }
 
 export function buildSearchIndex(content: ContentRepository): SearchItem[] {
-  return [...PAGES, ...questionItems(), ...dsaItems(), ...systemDesignItems(content)];
+  return [...PAGES, ...courseItems(), ...questionItems(), ...dsaItems(), ...systemDesignItems(content)];
 }

@@ -19,6 +19,7 @@ Engineering Notes is being built in the open, one piece at a time. This page say
 | Read: System Design (67 fundamentals, 8 reference systems, practice canvas, drill) | Done |
 | Read: system design playground (first problem: thundering herd) | Started |
 | Read: question banks for JavaScript, React, Node.js, DBMS and SQL, design patterns, low-level design, cloud and messaging (521 questions by level) | Done |
+| Read: AI Engineer course (3 chapters so far) | Started |
 | Your journey: the daily line, coding accounts, streak and medals | Done |
 | Plan: daily revision, level check, interview mode, timed DSA tests | Done |
 | ⌘K search across every note, and a path bar to move between pages | Done |

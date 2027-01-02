@@ -1,5 +1,6 @@
 import { MotionConfig } from 'motion/react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
+import { courseRoutes } from './courseRoutes';
 import { meRoutes, page, planRoutes, readRoutes, trackRoutes } from './routes';
 import { Shell } from './Shell';
 
@@ -18,6 +19,7 @@ export function App() {
             <Route index element={<HomePage />} />
             <Route path="read" element={<ReadPage />} />
             {readRoutes}
+            {courseRoutes}
             {planRoutes}
             {trackRoutes}
             {meRoutes}

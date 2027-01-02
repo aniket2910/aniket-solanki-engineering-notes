@@ -13,5 +13,6 @@ export const widgets: Record<string, WidgetDef> = {
   architecture: widget('Monolith vs microservices', 'Run the same scenario against both and compare the blast radius.', () => import('./architecture/ArchitectureWidget'), 'ArchitectureWidget'),
   deploy: widget('From commit to production', 'Step through a GitLab pipeline, the registry, and a Kubernetes rolling update.', () => import('./deploy/DeployPipelineWidget'), 'DeployPipelineWidget'),
   http: widget('HTTP request explorer', 'Pick a method and an outcome; see the exchange and the semantics.', () => import('./http/HttpWidget'), 'HttpWidget'),
+  tokenizer: widget('Tokenizer', 'Type any text, convert it, and see how a model splits it. It runs on your computer, so the text is not sent anywhere.', () => import('./tokenizer/TokenizerWidget'), 'TokenizerWidget'),
   ...dbmsWidgets,
 };
