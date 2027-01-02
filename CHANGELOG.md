@@ -4,7 +4,7 @@ Every notable change to this project. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
-## [2.3.0] - 2026-12-29
+## [2.3.0] - 2027-01-02
 
 A place to break a system and learn how to fix it.
 
@@ -14,7 +14,7 @@ A place to break a system and learn how to fix it.
 - **Thundering herd**, the first problem: a hot item expires, many items expire together, or the cache restarts empty. Six fixes, each with how it works, why, why not and what it costs. You can change the traffic, the rebuild time, the database connections and the number of servers. An answer to say in an interview and five follow-up questions are below it.
 - The caching note links to the playground, and it is in the search.
 
-## [2.2.0] - 2026-12-29
+## [2.2.0] - 2027-01-02
 
 Move between subjects, sections and pages without going back to the start.
 
@@ -26,7 +26,7 @@ Move between subjects, sections and pages without going back to the start.
 
 - The path bar replaces the separate back links on notes, problems, systems and question pages.
 
-## [2.1.0] - 2026-12-29
+## [2.1.0] - 2027-01-02
 
 Databases, from the first definition to the questions that test real depth.
 
