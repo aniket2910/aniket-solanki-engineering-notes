@@ -4,7 +4,7 @@ Every notable change to this project. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
-## [2.2.0] - 2026-12-29
+## [2.2.0] - 2027-01-02
 
 Move between subjects, sections and pages without going back to the start.
 
@@ -16,7 +16,7 @@ Move between subjects, sections and pages without going back to the start.
 
 - The path bar replaces the separate back links on notes, problems, systems and question pages.
 
-## [2.1.0] - 2026-12-29
+## [2.1.0] - 2027-01-02
 
 Databases, from the first definition to the questions that test real depth.
 
