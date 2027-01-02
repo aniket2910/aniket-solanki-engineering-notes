@@ -1,5 +1,6 @@
 // The whole app as a tree of pages. New notes, subjects and systems join it by themselves.
 
+import { chapterPath, chapters } from '@/features/ai-engineer/chapters';
 import { topics } from '@/features/content/topics';
 import { allItems, dsaPath, sectionConcepts, sheet } from '@/features/dsa/data';
 import { planPath } from '@/features/plan/paths';
@@ -33,6 +34,7 @@ const systemDesign: PathNode[] = [
 const sections: Record<string, PathNode[]> = {
   dsa,
   'system-design': systemDesign,
+  'ai-engineer': chapters.map((c) => ({ label: c.title, to: chapterPath(c.slug) })),
   ...Object.fromEntries(subjects.map((s) => [s.id, s.sections.map((sec) => ({ label: sec.title, to: questionPath(s.id, sec.slug) }))])),
 };
 
