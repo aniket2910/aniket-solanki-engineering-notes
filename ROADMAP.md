@@ -17,10 +17,11 @@ Engineering Notes is being built in the open, one piece at a time. This page say
 |---|---|
 | Read: DSA (165 problems, concepts, code runner, spaced repetition) | Done |
 | Read: System Design (67 fundamentals, 8 reference systems, practice canvas, drill) | Done |
-| Read: question banks for JavaScript, React, Node.js, design patterns, low-level design, cloud and messaging (450 questions by level) | Done |
+| Read: system design playground (first problem: thundering herd) | Started |
+| Read: question banks for JavaScript, React, Node.js, DBMS and SQL, design patterns, low-level design, cloud and messaging (521 questions by level) | Done |
 | Your journey: the daily line, coding accounts, streak and medals | Done |
 | Plan: daily revision, level check, interview mode, timed DSA tests | Done |
-| ⌘K search across every note | Done |
+| ⌘K search across every note, and a path bar to move between pages | Done |
 | Track: targets, applications, rounds, offers, insights, calendar | Done |
 | Undo and redo on Track, Me and Settings | Done |
 | Me: profile, experience, skills, answers, card, and the resume editor with PDF | Done |
@@ -73,6 +74,17 @@ The notes in `content/` are the default set. Everyone should be able to trim it 
 - [ ] Test and fix `npm run desktop` on Windows and Linux.
 - [ ] Optional signed and notarized builds, and updates, for people who would rather not run from source.
 - [ ] A per-launch token on the local API, so other programs on the machine cannot call it.
+
+### 6. More of the playground
+
+The simulator is there with one problem. Next, in order:
+
+- [ ] Capacity and scaling: memory for each pod, requests for each pod, and bigger machines against more machines.
+- [ ] AWS and Kubernetes: EC2, ECS or EKS, and where each part belongs, with its trade-offs.
+- [ ] More problems: retry storms, hot keys, queue backlogs, and running out of database connections.
+- [ ] The next problem picked from the skills in your profile, which stays on your machine.
+- [ ] New areas: mobile, desktop, web bundlers, and AI workflows.
+- [ ] Draw your own system and send traffic through it.
 
 ## How to follow along or help
 

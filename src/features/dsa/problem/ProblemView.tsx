@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import type { ProblemNote } from '@content/types.ts';
-import { BackLink } from '../blocks/BackLink';
 import { Locked } from '../blocks/Locked';
 import { ModeSwitch } from '../blocks/ModeSwitch';
 import { Pager } from '../blocks/Pager';
@@ -35,8 +34,7 @@ export function ProblemView({ note }: { note: ProblemNote }) {
   return (
     <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <article className="flex min-w-0 flex-col gap-10">
-        <div className="flex items-center justify-between gap-4">
-          <BackLink to={dsaPath.home} label={item.section.title} />
+        <div className="flex justify-end">
           <ModeSwitch />
         </div>
         <ProblemHeader item={item} note={note} solved={solved} />

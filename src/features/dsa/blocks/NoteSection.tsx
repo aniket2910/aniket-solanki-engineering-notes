@@ -13,7 +13,7 @@ export function NoteSection({ id, title, kicker, children }: Props) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.35, ease }}
-      className="flex scroll-mt-24 flex-col gap-4 border-t border-line pt-10"
+      className="flex scroll-mt-[calc(var(--header-h)+1.5rem)] flex-col gap-4 border-t border-line pt-10"
     >
       {kicker && <span className="text-xs font-semibold tracking-widest text-accent uppercase">{kicker}</span>}
       <h2 className="text-2xl font-semibold text-ink">{title}</h2>

@@ -13,6 +13,14 @@ const click = (text) => `[...document.querySelectorAll('button, [role=radio]')].
 const scrollTo = (text) => `const h = [...document.querySelectorAll('h2, h3')].find((x) => x.textContent.trim().startsWith('${text}'));
   scrollTo(0, h.getBoundingClientRect().top + scrollY - 90);`;
 
+/** Puts the page's nth interactive explainer at the top, under the menu and the path bar, then runs `then`. */
+const scrollToWidget = (n, then = '') => `const w = document.querySelectorAll('.widget')[${n}];
+  scrollTo(0, w.getBoundingClientRect().top + scrollY - 130); ${then}`;
+
+/** In a playground problem: picks the cause, runs `then`, and moves the time to the end of the run. */
+const playHerd = (then = '') => `${click('Many items expire together')} ${then}
+  setTimeout(() => document.querySelector('input[aria-valuetext="0.0 s"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })), 300);`;
+
 export const SHOTS = [
   { name: 'track-empty', hash: '#/track', mode: 'web', empty: true },
   { name: 'home-empty', hash: '#/', mode: 'web', empty: true },
@@ -30,6 +38,7 @@ export const SHOTS = [
   { name: 'low-level-design', hash: '#/read/low-level-design/classic-problems', mode: 'web' },
 
   { name: 'read', hash: '#/read', mode: 'web' },
+  { name: 'path-bar', hash: '#/read/system-design/fundamentals/caching', mode: 'web', run: `document.querySelector('[aria-label="Pages beside Fundamentals"]').click();` },
   { name: 'dsa-home', hash: '#/read/dsa', mode: 'web' },
   { name: 'dsa-concept', hash: '#/read/dsa/concept/time-complexity', mode: 'web' },
   { name: 'dsa-problem', hash: '#/read/dsa/best-time-to-buy-and-sell-stock', mode: 'web' },
@@ -38,8 +47,29 @@ export const SHOTS = [
   { name: 'system-design-topic', hash: '#/read/system-design/fundamentals', mode: 'web' },
   { name: 'system-design-system', hash: '#/read/system-design/systems/ride-booking/design', mode: 'web' },
   { name: 'system-design-canvas', hash: '#/read/system-design/canvas', mode: 'web' },
+  {
+    name: 'playground-herd',
+    hash: '#/read/system-design/playground/thundering-herd',
+    mode: 'web',
+    // Points at the chart where the errors start, so the system above it shows that moment.
+    run: `${playHerd()} setTimeout(() => {
+      const lab = document.querySelector('[aria-label=Simulator]'); scrollTo(0, lab.getBoundingClientRect().top + scrollY - 110);
+      const chart = lab.querySelector('svg[role=img]'); const r = chart.getBoundingClientRect();
+      chart.dispatchEvent(new PointerEvent('pointermove', { clientX: r.left + 44 + (r.width - 52) * 0.42, clientY: r.top + 40, bubbles: true })); }, 900);`,
+  },
+  {
+    name: 'playground-fix',
+    hash: '#/read/system-design/playground/thundering-herd',
+    mode: 'web',
+    run: `${playHerd("document.querySelector('main input[type=checkbox]').click();")} setTimeout(() => {
+      const chart = document.querySelector('[aria-label=Simulator] figure'); scrollTo(0, chart.getBoundingClientRect().top + scrollY - 120); }, 900);`,
+  },
   { name: 'questions-subject', hash: '#/read/javascript', mode: 'web' },
   { name: 'questions-section', hash: '#/read/react/hooks', mode: 'web' },
+  { name: 'dbms-subject', hash: '#/read/dbms', mode: 'web' },
+  { name: 'dbms-normalization', hash: '#/read/dbms/normalization', mode: 'web', run: scrollToWidget(0, click('1NF: one value in each cell')) },
+  { name: 'dbms-isolation', hash: '#/read/dbms/concurrency-control', mode: 'web', run: scrollToWidget(0) },
+  { name: 'dbms-join', hash: '#/read/dbms/joins-grouping-schema-changes', mode: 'web', run: scrollToWidget(0, click('LEFT')) },
   {
     name: 'search',
     hash: '#/read',

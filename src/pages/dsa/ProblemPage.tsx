@@ -1,7 +1,6 @@
 import { useParams } from 'react-router-dom';
-import { BackLink } from '../../features/dsa/blocks/BackLink';
 import { NoteTitle, ReadingColumn } from '../../features/dsa/blocks/ReadingColumn';
-import { dsaPath, findItem, notes, practiceSite } from '../../features/dsa/data';
+import { findItem, notes, practiceSite } from '../../features/dsa/data';
 import { ProblemView } from '../../features/dsa/problem/ProblemView';
 import NotFoundPage from '../NotFoundPage';
 
@@ -15,7 +14,6 @@ export default function ProblemPage() {
 
   return (
     <ReadingColumn>
-      <BackLink to={dsaPath.home} label={item.section.title} />
       <NoteTitle
         kicker="Notes coming"
         title={item.title}

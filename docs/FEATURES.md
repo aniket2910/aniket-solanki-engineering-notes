@@ -36,6 +36,37 @@ There is no sign-in. Removing an account removes everything read from it. LeetCo
 
 No AI is needed for any of it.
 
+## Interactive diagrams in the notes
+
+Many System Design pages and every **DBMS and SQL** topic have a diagram you can change. In the DBMS notes:
+
+- **Design:** the three levels of a database, relationships as tables, `ON DELETE` rules, a closure and key finder, and normalization step by step.
+- **Transactions:** a crash in the middle of a transfer, five problems at four isolation levels, and a checker that reads any schedule you type, such as `R1(A) W2(A) C1 C2`, draws its precedence graph and names its recovery type.
+- **Queries:** relational algebra and SQL one step at a time, an index search with page counts, ranking functions, and joins.
+
+A note adds one with a fenced `widget` block. `npm run check:dbms` checks the rules behind the DBMS diagrams.
+
+## The system design playground
+
+Read → System Design → Playground has problems you can break and fix. The first is the **thundering herd**.
+
+1. **Pick what goes wrong:** one hot item expires, many items expire together, or the cache restarts empty.
+2. **Send traffic.** 30 seconds play in 10. Pause, move the time, or point at a chart to see that moment in the system above it.
+3. **Try fixes:** merge the same requests, random expiry times, refresh before expiry, serve the old answer, limit the rebuilds, keep a spare cache. They work together, and each one lists its trade-offs.
+4. **Read the result:** three goals, what happened and why, and the numbers beside the same traffic without fixes. The grey line in the charts is that same run.
+
+The traffic, the rebuild time, the number of database connections and the number of servers can be changed too. Every request is followed one by one, and the same settings always give the same run. The model is simple on purpose: every query takes the same time, the cache answers at once, and users do not retry. Nothing here is saved.
+
+## The path bar
+
+Pages inside Read and Plan show their place in the app under the menu, for example `Read / System Design / Fundamentals / Caching`.
+
+- **A name** opens that page, so any level above is one click away.
+- **The arrow beside a name** lists every page at that level. With ten pages or more it has a search box. The up and down keys move through the list, and Escape closes it.
+- **Go to** appears on the main page of a section and lists the pages inside it.
+
+The list is built from the notes, so a new note, subject or system joins it by itself. Track and Me have their own tabs, so they do not show the bar.
+
 ## Undo and redo
 
 ⌘Z and ⇧⌘Z, or Ctrl on other systems, and the arrows beside the save status. It covers the last 100 changes on Track, Me and Settings until the app is reloaded. In a text field, ⌘Z still undoes your typing. If the other app saves a change, the history starts again so its work is never lost.

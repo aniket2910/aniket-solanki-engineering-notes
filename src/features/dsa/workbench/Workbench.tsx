@@ -31,7 +31,7 @@ export function Workbench({ note, item, id, revealed, onReveal }: Props) {
   };
 
   return (
-    <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+    <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+1.75rem)] lg:max-h-[calc(100vh-var(--header-h)-2.75rem)] lg:overflow-y-auto">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented id="workbench" label="Editor" value={tab} options={tabs} onChange={pick} />
         <span className="text-xs text-ink-4">TypeScript · ⌘/Ctrl + Enter to run</span>

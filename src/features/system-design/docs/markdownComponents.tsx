@@ -22,7 +22,8 @@ const heading = (Tag: 'h2' | 'h3' | 'h4') =>
 
 // Notes link to each other as /fundamentals/x or /systems/x; in this app those live under Read → System Design.
 const SECTION_BASE = '/read/system-design';
-const internalPath = (href: string) => (href.startsWith('/playground') ? `${SECTION_BASE}/canvas` : `${SECTION_BASE}${href}`);
+// Links that already start with /read/ point at another subject and stay as they are.
+const internalPath = (href: string) => (href.startsWith('/read/') ? href : href.startsWith('/playground') ? `${SECTION_BASE}/canvas` : `${SECTION_BASE}${href}`);
 
 function SmartLink({ href = '', children }: { href?: string; children?: ReactNode }) {
   if (href.startsWith('/')) return <Link to={internalPath(href)}>{children}</Link>;

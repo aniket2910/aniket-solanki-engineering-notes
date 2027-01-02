@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { type Chapter, chapterPath, chapters, COURSE_PATH } from '@/features/ai-engineer/chapters';
+import { type Chapter, chapterPath, chapters } from '@/features/ai-engineer/chapters';
 import { DocLayout } from '@/features/system-design/docs/DocLayout';
 import NotFoundPage from '../NotFoundPage';
 
@@ -33,7 +33,6 @@ export default function ChapterPage() {
   return (
     <DocLayout
       key={slug}
-      back={{ to: COURSE_PATH, label: 'AI Engineer' }}
       eyebrow={`Chapter ${chapter.number}`}
       title={chapter.title}
       lead={chapter.summary}

@@ -1,0 +1,73 @@
+/* Small tables, steps, timelines and graphs for the DBMS explainers. */
+.widget .dt-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+.widget .dt { flex: 0 1 auto; min-width: 0; max-width: 100%; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--bg); overflow: hidden; }
+.widget .dt__name { padding: 7px 12px; font: 600 12px var(--mono); color: var(--ink-3); background: var(--fill); }
+.widget .dt__scroll { overflow-x: auto; }
+.widget .dt__empty { margin: 0; padding: 10px 12px; color: var(--ink-4); }
+.widget .dt table { width: 100%; border-collapse: collapse; font: 12.5px/1.4 var(--mono); }
+.widget .dt th { padding: 7px 12px; text-align: left; font: 600 11.5px var(--mono); letter-spacing: 0; text-transform: none; color: var(--ink-3); border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+.widget .dt td { padding: 6px 12px; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 400; white-space: nowrap; transition: background 0.2s, opacity 0.2s; }
+.widget .dt tr:last-child td { border-bottom: 0; }
+.widget .dt td.is-null { color: var(--ink-4); font-style: italic; }
+.widget .dt tr.is-dim td { opacity: 0.35; text-decoration: line-through; }
+.widget .dt tr.is-hot td, .widget .dt td.is-hot, .widget .dt td.is-good { background: var(--accent-soft); }
+.widget .dt td.is-bad { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+
+.widget .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
+.widget .steps li { margin: 0; }
+.widget .steps__item { padding: 5px 11px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--ink-3); cursor: pointer; text-align: left; }
+.widget .steps__item.is-done { border-color: var(--line-strong); color: var(--ink); }
+.widget .steps__item.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 500; }
+.widget .steps__code { margin-bottom: 14px; }
+.widget .steps__nav { display: flex; justify-content: space-between; margin-top: 14px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.chip { padding: 5px 11px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--bg); font-family: var(--mono); color: var(--ink-3); cursor: pointer; }
+.chip.is-picked { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.chip.is-known { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.widget .rules { margin: 0; padding: 0; list-style: none; font: 12.5px/1.8 var(--mono); color: var(--ink-3); }
+.widget .rules li { margin: 0; }
+.widget .rules .is-used { color: var(--ink); font-weight: 600; }
+
+.tl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tl__head { padding-bottom: 4px; font-weight: 600; color: var(--ink); }
+.tl__cell { min-height: 38px; padding: 8px 12px; border-radius: var(--r-s); font-size: 13px; color: var(--ink); }
+.tl__cell.has-text { background: var(--fill); }
+.tl__cell.is-bad { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.tl__cell.is-good { background: var(--accent-soft); }
+
+.sched { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; margin-top: 14px; }
+.sched__ops { margin: 10px 0 0; font: 12px var(--mono); color: var(--ink-3); }
+.graph { width: 100%; max-width: 220px; }
+.graph__edge { fill: none; stroke: var(--ink-3); stroke-width: 1.8; }
+.graph__tip { fill: var(--ink-3); }
+.graph__node, .er__box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.graph__label { fill: var(--ink); font: 600 13px var(--font); text-anchor: middle; dominant-baseline: central; }
+
+.er { display: block; width: 100%; max-width: 460px; margin: 0 auto 16px; }
+.er__line { stroke: var(--ink-3); stroke-width: 1.5; }
+.er__end { fill: var(--ink); font: 700 14px var(--mono); text-anchor: middle; }
+
+.levels { display: grid; gap: 8px; }
+.levels__row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--bg); }
+.levels__row span { display: block; font-size: 13px; color: var(--ink-3); }
+.levels__row em { flex: none; font: 600 12px var(--font); color: var(--ink-4); }
+.levels__row.is-changed { border-color: var(--accent); background: var(--accent-soft); }
+.levels__row.is-mapping { border-style: dashed; border-color: var(--accent); }
+.levels__row.is-changed em, .levels__row.is-mapping em { color: var(--ink); }
+
+.btree { display: grid; justify-items: center; gap: 18px; }
+.btree__leaves { display: grid; grid-template-columns: repeat(4, auto); gap: 10px; }
+.btree__node { display: flex; gap: 2px; padding: 5px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--bg); font: 600 13px var(--mono); color: var(--ink-3); opacity: 0.5; }
+.btree__node span { padding: 3px 7px; border-radius: 5px; }
+.btree__node.is-read { border-color: var(--accent); color: var(--ink); opacity: 1; }
+.btree__node .is-hit { background: var(--accent); color: var(--bg); }
+.btree__pick { display: inline-flex; align-items: center; gap: 6px; font: 13px var(--mono); }
+.btree__pick select { padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--bg); color: var(--ink); }
+.btree__size { margin: 20px 0 10px; }
+
+@media (max-width: 640px) {
+  .sched { grid-template-columns: 1fr; }
+  .btree__leaves { grid-template-columns: repeat(2, auto); }
+  .doc-prose .widget .w-choice { flex-wrap: wrap; }
+}
